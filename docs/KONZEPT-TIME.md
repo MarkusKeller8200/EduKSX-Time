@@ -1,0 +1,209 @@
+# Konzept: EduKSX-Time – Zeiterfassung
+
+Stand: 2026-12-24 · Modulschlüssel `time` · Status: **ENTWURF** · Verantwortlich: Markus Keller
+
+**Verbindlichkeit** (nach [KONZEPT-VORLAGE](https://github.com/MarkusKeller8200/EduKSX-Architektur/blob/main/docs/KONZEPT-VORLAGE.md)): **BESCHLOSSEN** = Vorgabe von Markus Keller mit Datum,
+**EMPFOHLEN** = Vorschlag, **OFFEN** = vor der Umsetzung zu entscheiden, **ZU PRÜFEN** = Recht, Technik, Lizenz oder Kosten klären.
+Der **Status** nennt den Stand der Arbeit: Offen, In Arbeit, Im Test, Erledigt. Ein Konzept ist keine Freigabe: Umgesetzt wird
+erst, was als Issue mit `_1 bereit` freigegeben ist.
+
+## 1. Ziel
+
+Mitarbeitende erfassen ihre Arbeitszeit einfach mit dem Handy. Die App lässt sich installieren, funktioniert offline und zeigt
+Soll, Ist und Saldo. In späteren Schritten folgen Abwesenheiten, Korrekturen, Monatsübersicht mit Ferien und der Monatsabschluss
+mit Visum. EduKSX-Time kann Zeiten auch aus einem externen System übernehmen.
+
+**Nichtziele:** keine Lohnabrechnung, keine Einsatz- und Pensenplanung (→ `staffing` im Repo EduKSX-Planner), kein Stundenplan
+(→ `timetable`), keine Überwachung von Standort, Gerät oder Leistung.
+
+## 2. Ablauf
+
+1. **Kommen:** Buchungsart wählen (Arbeitszeit oder Homeoffice), grosse Taste antippen.
+2. **Eingestempelt:** Die Uhr zeigt den laufenden Block und die Gesamtzeit heute. Der Ring ist eine Tagesachse ab dem ersten
+   Kommen (mindestens 10 Stunden) mit Soll-Marke und «noch h:mm · bis hh:mm».
+3. **Pause:** Die Uhr steht still, die Taste wird bernsteinfarben und zeigt eine Kaffeetasse («Pause beenden – weiterarbeiten»).
+4. **Gehen:** Der Tag erscheint mit Zeiten, Ist und Saldo im Verlauf (Woche und letzte 14 Tage).
+
+Jeder Zustand hat Farbe, Symbol und Text: Kommen grün (Tür, Pfeil hinein), Pause bernstein, Gehen rot (Tür, Pfeil nach links).
+Die letzte Buchung lässt sich 2 Minuten lang zurücknehmen; ein vergessenes Gehen wird nachgetragen und so gekennzeichnet.
+
+```text
+aus ──Kommen──► ein ──Pause──► pause ──Pause beenden──► ein ──Gehen──► aus
+                 └── offene Buchung am Vortag ──► vergessen ──Gehen nachtragen──► aus
+```
+
+### Schritte der Umsetzung
+
+| Schritt | Inhalt | Anforderungen | Status |
+| --- | --- | --- | --- |
+| 1 | Stempeln, Tagesübersicht, Verlauf, offline, installierbar, Arbeitsmodell | TIM-F-01 bis 10 | Offen |
+| 2 | Abwesenheiten, Korrekturen, Feiertage, Monatsübersicht mit Saldo und Ferien | TIM-F-11 bis 13, 15 | Offen |
+| 3 | Monat einreichen, Visum, Teamübersicht | TIM-F-14, 16 | Offen |
+| 4 | Lehrpersonen mit Jahresarbeitszeit nach Berufsauftrag | TIM-F-17 | Offen |
+
+## 3. Entscheide
+
+| Nr. | Frage | Entscheid | Verbindlichkeit | Status |
+| --- | --- | --- | --- | --- |
+| TI1 | Womit beginnen? | installierbare Mobil-App zum Ein- und Ausstempeln, der Rest folgt später | BESCHLOSSEN 17.11.2026 | Erledigt 🟢 |
+| TI2 | Gesetzliche Pause | nach 5 Stunden Arbeit 30 Minuten, zählt nicht als Arbeitszeit; alle gestempelten Pausen des Tages, auch spätere und die laufende, reduzieren sie, ab 30 Minuten entfällt sie | BESCHLOSSEN 17.11.2026; Abgleich mit dem Personalrecht ZU PRÜFEN | Offen |
+| TI3 | Für wen? | stufenweise: zuerst Verwaltung, Betreuung und Assistenzen, später Lehrpersonen mit Jahresarbeitszeit nach Berufsauftrag | BESCHLOSSEN 24.12.2026 (Kachel) | Erledigt 🟢 |
+| TI4 | Sitzung auf dem Handy | lange, widerrufbare Gerätesitzung nur fürs Stempeln und den heutigen Tag; alles andere nach AN5 (8 Stunden, höchstens 12). Ausnahme zu AN5, in EduKSX-Architektur nachzuführen | BESCHLOSSEN 24.12.2026 (Kachel) | Offen |
+| TI5 | Stempeln per NFC-Tag | Vorschlag: Adresse auf dem Tag öffnet «Kommen/Gehen», geht auf Android und iPhone; gegen Missbrauch nur mit signierten Tags | OFFEN (Idee vom 17.11.2026) | Offen |
+| TI6 | Buchungshistorie aus der bisherigen Zeiterfassung | Vorschlag: nur Saldovortrag und Ferienguthaben zum Stichtag | OFFEN | Offen |
+| TI7 | Wer ist «vorgesetzt»? | aus Rollen und Organisation oder aus dem Funktionendiagramm | OFFEN | Offen |
+
+## 4. Abgleich mit EduKSX-Architektur
+
+Die Architektur wurde nach dem Prototyp weiterentwickelt. Diese Punkte sind im Konzept bereits angepasst:
+
+| Stand im Prototyp | Gilt für dieses Konzept | Grundlage | Status |
+| --- | --- | --- | --- |
+| Zielgruppe Lehrpersonen offen | stufenweise nach TI3 | Kachel 24.12.2026 | Erledigt 🟢 |
+| Langlebige Sitzung für die ganze App (TIM-NF-06) | nur fürs Stempeln nach TI4 | Kachel 24.12.2026 | Erledigt 🟢 |
+| Pensum aus «EduKSX-Staffing» | unverändert Modul `staffing`, es liegt neu im Repo EduKSX-Planner | Kachel 24.12.2026 | Erledigt 🟢 |
+| Feiertage und Ferien aus Core | Ferien und unterrichtsfreie Tage aus `planner`, Schuljahr aus `connect` | #112, #115 | Erledigt 🟢 |
+| Anmeldung nur über EduKSX-Ident, keine lokalen Konten | Lokales Login ist Standard in jedem Modul, Erwachsene mit Passkey (AN1, AN13); vor dem Echtbetrieb OIDC mit dem Mandanten der Schule (AN12); Ident ist ein weiterer Anbieter | [KONZEPT-ANMELDUNG](https://github.com/MarkusKeller8200/EduKSX-Architektur/blob/main/docs/KONZEPT-ANMELDUNG.md) | Erledigt 🟢 |
+| Personen, Organisation und Schuljahre aus EduKSX-Core | `core` ist nur eine Bibliothek ohne Daten. Personen, Klassen und Schuljahr führt `connect`, Konten und Rollen `ident`. Bis `connect` produktiv ist, darf ein eigenständiges Modul Stammdaten befristet selbst führen, mit `platform_id` | [MODULE-UEBERSICHT](https://github.com/MarkusKeller8200/EduKSX-Architektur/blob/main/docs/MODULE-UEBERSICHT.md), #135 | Erledigt 🟢 |
+| PostgreSQL 16, DB-Standard 1.3, API-Standard 1.2 | PHP 8.5, Laravel 13, Inertia/React/TypeScript, Node 26, PostgreSQL 18; DB-Standard 1.6 und API-Standard 1.4 (Stand 20.12.2026). SQL und OpenAPI des Prototyps sind vor der Übernahme daran anzugleichen | [KONZEPT-STACK](https://github.com/MarkusKeller8200/EduKSX-Architektur/blob/main/docs/KONZEPT-STACK.md) | Erledigt 🟢 |
+| Eigene Oberflächen-Bausteine des Prototyps | Bausteine und Farben aus `@eduksx/ui` (DS32, DS34) | [KONZEPT-DESIGN](https://github.com/MarkusKeller8200/EduKSX-Architektur/blob/main/docs/KONZEPT-DESIGN.md) | Erledigt 🟢 |
+
+## 5. Anforderungen
+
+### 5.1 Fachlich
+
+| ID | Anforderung | Priorität | Herkunft im Prototyp | Status |
+| --- | --- | --- | --- | --- |
+| TIM-F-01 | Stempeln mit grossen Tasten: Kommen → Pause / Gehen → Pause beenden; Buchungsart vor dem Kommen (Arbeitszeit, Homeoffice). | MUSS | Stempeln | Offen |
+| TIM-F-02 | Status mit laufender Zeit (Block seit Kommen/Pausenende, Gesamtzeit heute), Tagesliste der Buchungen. | MUSS | Startseite, Uhr | Offen |
+| TIM-F-03 | Soll = Pensum × 8:24 je Arbeitstag (Regel je Mandant), Ist, Saldo heute; Soll-Markierung «noch h:mm · bis hh:mm». | MUSS | Uhr als Tagesachse | Offen |
+| TIM-F-04 | Gesetzliche Pause: nach 5 h Arbeit 30 Min., zählt nicht als Arbeitszeit; gestempelte Pausen des Tages reduzieren sie, ab 30 Min. entfällt sie. | MUSS (BESCHLOSSEN 2026-11-17, Abgleich Personalrecht ZU PRÜFEN) | Gesetzliche Pause | Offen |
+| TIM-F-05 | Letzte Buchung 2 Min. lang rückgängig (Storno, nicht löschen). | MUSS | Rückgängig | Offen |
+| TIM-F-06 | Vergessenes Gehen nachtragen (Kennzeichen «nachgetragen»); Hinweis bei offener Buchung eines früheren Tags. | MUSS | Gehen nachtragen | Offen |
+| TIM-F-07 | Offline stempeln; Buchungen werden mit Verbindung übertragen, Kennzeichen je Buchung; keine Doppelbuchungen. | MUSS | Offline | Offen |
+| TIM-F-08 | Verlauf: Woche und letzte 14 Tage mit Zeiten, Ist und Saldo. | MUSS | Verlauf | Offen |
+| TIM-F-09 | Installierbar (Manifest, Icons, Hinweis iPhone), hell/dunkel, «Bewegung reduzieren» beachtet. | MUSS | PWA | Offen |
+| TIM-F-10 | Arbeitsmodell je Person (Pensum, Arbeitstage, abweichendes Tagessoll), übernommen aus dem freigegebenen Pensum aus dem Modul `staffing` (Repo EduKSX-Planner). | MUSS | Person, Pensum | Offen |
+| TIM-F-11 | Abwesenheiten (Ferien, Krankheit, Unfall, Weiterbildung, Militär, Urlaub) beantragen und bewilligen; Soll gilt als erfüllt. | SOLL | «Folgt» | Offen |
+| TIM-F-12 | Buchungen korrigieren bzw. ergänzen per Antrag mit Begründung, Bestätigung durch vorgesetzte Person. | SOLL | «Folgt» | Offen |
+| TIM-F-13 | Monatsübersicht mit Zeitsaldo (Vortrag) und Ferienguthaben. | SOLL | «Folgt» | Offen |
+| TIM-F-14 | Monat einreichen, Visum der Schulleitung (optional mit EduKSX-Sign), Werte eingefroren. | SOLL | «Folgt» | Offen |
+| TIM-F-15 | Feiertage Kanton Zürich und Schulferien (aus `planner`) im Soll berücksichtigen, je Arbeitsmodell. | SOLL | – | Offen |
+| TIM-F-16 | Teamübersicht für Vorgesetzte: offene Anträge, Monate zum Visieren. | KANN | – | Offen |
+| TIM-F-17 | Lehrpersonen: Jahresarbeitszeit nach Berufsauftrag (Unterricht, Schule, Zusammenarbeit, Weiterbildung), Kürzung bei Absenzen über einem Monat, Übertrag des Saldos höchstens +300 h bzw. −50 h (ST-Z21; Werte ZU PRÜFEN). | SOLL (Schritt 4) | – (TI3) | Offen |
+
+### 5.2 Nicht fachlich
+
+| ID | Anforderung | Priorität | Status |
+| --- | --- | --- | --- |
+| TIM-NF-01 | Buchungs-ID wird auf dem Gerät erzeugt; Übertragung idempotent (gleiche ID = gleiche Buchung). | MUSS | Offen |
+| TIM-NF-02 | Buchungen werden nie überschrieben (Storno/Korrektur mit Verweis) – vollständige Nachvollziehbarkeit. | MUSS | Offen |
+| TIM-NF-03 | Zeitprüfung: Gerätezeit gegen Serverzeit, Abweichung > 5 Min. wird markiert; keine Buchungen in der Zukunft. | MUSS | Offen |
+| TIM-NF-04 | Kein Standort, keine Gerätekennung ausser einer App-Installations-ID; keine Leistungsüberwachung. | MUSS | Offen |
+| TIM-NF-05 | Stempeln < 300 ms Antwort, App startet offline < 1 s. | SOLL | Offen |
+| TIM-NF-06 | Anmeldung nach KONZEPT-ANMELDUNG. Fürs Stempeln eine lange, je Gerät widerrufbare Sitzung mit kleinstem Recht (stempeln, heutiger Tag); Verlauf, Anträge und Verwaltung verlangen eine normale Anmeldung (TI4). | MUSS | Offen |
+
+## 6. Umsetzung
+
+- **App:** PWA mit Service Worker; offene Buchungen liegen in einer Warteschlange auf dem Gerät (IndexedDB). Die Buchungs-ID
+  entsteht auf dem Gerät, gleiche ID heisst gleiche Buchung.
+- **Berechnung** von Ist, Pause und Saldo als reine Funktion auf dem Server. Referenz sind `assets/app.js` des Prototyps und die
+  Ansicht `time.daily_totals`. Beispiel: 7:30–12:00 und 12:10–17:00 ergeben 560 Min. Anwesenheit, 10 Min. Pause, 20 Min.
+  gesetzliche Pause und 540 Min. Ist.
+- **Regeln mit Gültigkeit** (`valid_from`), damit eine Änderung vergangene Monate nicht verändert.
+- **Tabellen** (Schema `time`): `working_time_rules`, `work_schedules`, `booking_types`, `bookings`; Ausbau `absence_types`,
+  `absences`, `booking_corrections`, `vacation_entitlements`, `month_closings`.
+- **API:** eigene Zeiten unter `/api/v1/me/…` (`/status`, `/bookings`, `/bookings/batch`, `…/cancellation`,
+  `/bookings/clock-out-backdate`, `/days/{date}`, `/history`), Team und Verwaltung unter `/api/v1/org/…`. Ereignis
+  `time.month_closing.changed`.
+
+### Rechte
+
+| Recht (Scopes) | Mitarbeitende | Schulleitung (vorgesetzt) | Schulverwaltung |
+|---|---|---|---|
+| Stempeln – `time:bookings.read/.write`, `time:days.read` | eigene | eigene | eigene |
+| Anträge – `time:{absences,booking-corrections,month-closings}.write` | eigene | eigene | eigene |
+| Visum – `time:{absences,booking-corrections,month-closings}.admin` | – | eigenes Team | – |
+| Verwaltung – `time:{working-time-rules,booking-types,work-schedules}.write` | – | – | ✓ |
+
+### Schnittstellen
+
+| Partner | Richtung | Inhalt |
+| --- | --- | --- |
+| `staffing` (Repo EduKSX-Planner) | ← | Pensum und Arbeitsmodell aus dem Ereignis `staffing.release.employed` bzw. der freigegebenen Planung |
+| `connect` | ← | Personen, Schuljahr |
+| `planner` | ← | Ferien, Feiertage, unterrichtsfreie Tage |
+| `sign` | ↔ | Monatsvisum als Signaturanfrage (freiwillig) |
+| `flow` | → | Erinnerung «Monat einreichen», Ereignis `time.month_closing.changed` |
+| Lohn- und Personalsysteme | → | Saldi und Abwesenheiten, nur über EduKSX-Connectors (ZU PRÜFEN) |
+
+### Datenschutz
+
+Abwesenheiten wegen Krankheit oder Unfall sind besonders schützenswert: nur Kategorie, nie eine Diagnose. Damit wird die
+Folgenabschätzung bzw. Vorabkontrolle ein fester Schritt vor dem Echtbetrieb (DZ8). Zweck, Auswertungen und Fristen werden mit
+den Mitarbeitenden besprochen.
+
+## 7. Prüfpunkte vor dem Echtbetrieb
+
+| Nr. | Prüfpunkt | Bereich | Status |
+| --- | --- | --- | --- |
+| TIM-P-01 | Pausenregel mit dem anwendbaren Personalrecht (kantonales/kommunales Personalrecht, ArG Art. 15) abgeglichen und als Regel hinterlegt. | Recht | Offen |
+| TIM-P-02 | Sollzeit (42-h-Woche, 8:24), Arbeitstage, Feiertage und Behandlung der Schulferien je Personalkategorie geklärt. | Fachlich | Offen |
+| TIM-P-03 | Zeiterfassung ist mit Personalvertretung/Mitarbeitenden besprochen; Zweck (keine Leistungs-/Verhaltensüberwachung) dokumentiert. | Datenschutz | Offen |
+| TIM-P-04 | Aufbewahrungsfrist der Buchungen (ArGV 1 Art. 73: 5 Jahre, ZU PRÜFEN für öffentliches Personal) umgesetzt. | Datenschutz | Offen |
+| TIM-P-05 | Offline-Tests: Flugmodus, mehrere Tage offline, doppelte Übertragung, Uhrzeit des Geräts falsch, App neu installiert. | Tests | Offen |
+| TIM-P-06 | Berechnungstests: Tage über Mitternacht, Zeitumstellung März/Oktober, Pausen vor/nach 5 h, nachgetragenes Gehen, Storno. | Tests | Offen |
+| TIM-P-07 | PWA auf iOS und Android installiert und geprüft (Startbildschirm, Offline, Benachrichtigungen falls genutzt). | Tests | Offen |
+| TIM-P-08 | Gerät verloren: Gerätesitzung auf dem Server widerrufbar, sie erlaubt nur Stempeln und den heutigen Tag; lokale Daten verschlüsselt bzw. ohne Personendaten. | Sicherheit | Offen |
+| TIM-P-09 | Übernahme Saldovorträge/Ferien aus dem bisherigen System abgestimmt (Stichtag, Kontrolle durch Schulverwaltung). | Betrieb | Offen |
+| TIM-P-10 | Pilot mit mind. 5 Personen über einen vollen Monat inkl. Monatsabschluss. | Abnahme | Offen |
+
+Gemeinsame Prüfpunkte aller Module:
+
+| Nr. | Prüfpunkt | Bereich | Status |
+| --- | --- | --- | --- |
+| G-01 | Datenschutz-Folgenabschätzung bzw. Vorabkontrolle nach IDG Kanton Zürich geprüft; Verzeichnis der Bearbeitungstätigkeiten nachgeführt. | Datenschutz | Offen |
+| G-02 | ISDS-Konzept (Schutzbedarf, Massnahmen) erstellt; Personendaten nur so viele wie nötig (Datenminimierung). | Datenschutz | Offen |
+| G-03 | Datenhaltung und Sicherungen in der Schweiz; Auftragsbearbeitungsvertrag mit dem Betreiber. | Datenschutz | Offen |
+| G-04 | Aufbewahrungs- und Löschfristen je Tabelle festgelegt (Archivgesetz, Personalrecht), Löschung bzw. Anonymisierung automatisiert. | Datenschutz | Offen |
+| G-05 | Anmeldung nach KONZEPT-ANMELDUNG umgesetzt: Passkey für Erwachsene (AN13), vor dem Echtbetrieb OIDC mit dem Mandanten der Schule (AN12), Ident als weiterer Anbieter; zwei Notfallkonten. | Sicherheit | Offen |
+| G-06 | Mandantentrennung technisch durchgesetzt (Row-Level-Security o. ä.) und mit Tests über zwei Mandanten belegt. | Sicherheit | Offen |
+| G-07 | Rechte-Matrix umgesetzt und je Rolle automatisiert getestet (positiv und negativ). | Sicherheit | Offen |
+| G-08 | Änderungsprotokoll (wer, wann, alt/neu) für alle fachlichen Tabellen; Protokolle manipulationssicher und mit Frist. | Sicherheit | Offen |
+| G-09 | Sicherheitsprüfung (OWASP ASVS Stufe 2, Penetrationstest) ohne offene hohe Befunde; CodeQL und Abhängigkeitsprüfung grün. | Sicherheit | Offen |
+| G-10 | OpenAPI-Beschreibung vollständig, Konformitätstests gegen die laufende API grün (Fehlerformat, ETag/If-Match, Seiten). | Schnittstellen | Offen |
+| G-11 | Ereignisse an andere Module beschrieben, mit Wiederholung bei Ausfall und Idempotenz. | Schnittstellen | Offen |
+| G-12 | Barrierefreiheit WCAG 2.1 AA geprüft (Tastatur, Screenreader, Kontrast, Status nicht nur über Farbe). | Bedienung | Offen |
+| G-13 | Auftritt nach CI MarKusSXCH; keine Fremd-/Herstellernamen; Begriffe über EduKSX-Glossary. | Bedienung | Offen |
+| G-14 | Sicherung und Wiederherstellung getestet; RTO/RPO dokumentiert und eingehalten. | Betrieb | Offen |
+| G-15 | Überwachung (Verfügbarkeit, Fehler, Laufzeiten) ohne Personendaten in Protokollen; Betriebshandbuch vorhanden. | Betrieb | Offen |
+| G-16 | Datenübernahme aus Prototyp bzw. Altsystem getestet; Testdaten des Prototyps nicht in der Produktion. | Betrieb | Offen |
+| G-17 | Abnahme durch Projektverantwortliche:r mit Pilotschule; Schulung und Hilfetexte bereit. | Abnahme | Offen |
+
+## 8. Offene Punkte
+
+| Punkt | Verbindlichkeit | Status |
+| --- | --- | --- |
+| Pausenregel gegen das anwendbare Personalrecht prüfen. Zum Vergleich ArG Art. 15: mehr als 5,5 h 15 Min., mehr als 7 h 30 Min., mehr als 9 h 60 Min. | ZU PRÜFEN | Offen |
+| Sollzeit (42-Stunden-Woche, 8:24 je Tag), Arbeitstage und Schulferien je Personalkategorie | ZU PRÜFEN | Offen |
+| Aufbewahrung der Buchungen (ArGV 1 Art. 73: 5 Jahre; gilt das für öffentliches Personal?) | ZU PRÜFEN | Offen |
+| NFC-Tag (TI5), Buchungshistorie (TI6), vorgesetzte Person (TI7) | OFFEN | Offen |
+
+## 9. Quellen
+
+| Was | Wo |
+| --- | --- |
+| Klickbarer Prototyp | <https://markuskeller8200.github.io/EduKSX-Prototyp/zeiterfassung/> |
+| Code und README des Prototyps | [`prototypen/zeiterfassung`](https://github.com/MarkusKeller8200/EduKSX-Prototyp/tree/68d93d22215ca56be4c53d2a5ce634650fb8dbab/prototypen/zeiterfassung) |
+| Pflichtenheft (Ausgangslage dieses Konzepts) | [`docs/umsetzung/time/PFLICHTENHEFT.md`](https://github.com/MarkusKeller8200/EduKSX-Prototyp/blob/68d93d22215ca56be4c53d2a5ce634650fb8dbab/docs/umsetzung/time/PFLICHTENHEFT.md) |
+| Datenbankstruktur (SQL) | [`docs/umsetzung/time/datenbank.sql`](https://github.com/MarkusKeller8200/EduKSX-Prototyp/blob/68d93d22215ca56be4c53d2a5ce634650fb8dbab/docs/umsetzung/time/datenbank.sql) |
+| API-Beschreibung (OpenAPI) | [`docs/umsetzung/time/openapi.yaml`](https://github.com/MarkusKeller8200/EduKSX-Prototyp/blob/68d93d22215ca56be4c53d2a5ce634650fb8dbab/docs/umsetzung/time/openapi.yaml) |
+| Konventionen Datenbank und API | [`docs/umsetzung/README.md`](https://github.com/MarkusKeller8200/EduKSX-Prototyp/blob/68d93d22215ca56be4c53d2a5ce634650fb8dbab/docs/umsetzung/README.md) |
+
+Die Links zeigen auf den Stand 68d93d2 vom 17.12.2026. SQL und OpenAPI sind bewusst nur verlinkt, damit es keine zweite Fassung
+gibt; sie kommen erst mit dem Grundgerüst als Migrationen und `openapi/time-v1.json` in dieses Repository. Dazu ausgewertet:
+die Chats des Projekts «EduKSX-Prototyp» bis 15.12.2026.
+
+## 10. Verlauf
+
+- 2026-12-24: Konzeptentwurf aus Prototyp 0.4.4, Pflichtenheft und Chats zusammengeführt; TI3 und TI4 per Kachel entschieden.
