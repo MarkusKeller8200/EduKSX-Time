@@ -1,0 +1,467 @@
+{
+    "beschreibung": "Gemeinsame Fälle für DayCalculator (PHP) und calculate.ts (App). Zeiten in UTC.",
+    "cases": [
+        {
+            "name": "Beispiel aus KONZEPT-TIME: 7:30–12:00, 12:10–17:00",
+            "break_steps": [
+                {
+                    "after_minutes": 300,
+                    "break_minutes": 30
+                }
+            ],
+            "points": [
+                {
+                    "kind": "clock_in",
+                    "at": "2027-01-12T06:30:00Z"
+                },
+                {
+                    "kind": "break_start",
+                    "at": "2027-01-12T11:00:00Z"
+                },
+                {
+                    "kind": "break_end",
+                    "at": "2027-01-12T11:10:00Z"
+                },
+                {
+                    "kind": "clock_out",
+                    "at": "2027-01-12T16:00:00Z"
+                }
+            ],
+            "now": null,
+            "expected": {
+                "present_minutes": 560,
+                "stamped_break_minutes": 10,
+                "legal_break_minutes": 20,
+                "actual_minutes": 540,
+                "is_open": false
+            }
+        },
+        {
+            "name": "genug Pause gestempelt: kein Abzug",
+            "break_steps": [
+                {
+                    "after_minutes": 300,
+                    "break_minutes": 30
+                }
+            ],
+            "points": [
+                {
+                    "kind": "clock_in",
+                    "at": "2027-01-12T07:00:00Z"
+                },
+                {
+                    "kind": "break_start",
+                    "at": "2027-01-12T11:00:00Z"
+                },
+                {
+                    "kind": "break_end",
+                    "at": "2027-01-12T11:45:00Z"
+                },
+                {
+                    "kind": "clock_out",
+                    "at": "2027-01-12T16:00:00Z"
+                }
+            ],
+            "now": null,
+            "expected": {
+                "present_minutes": 495,
+                "stamped_break_minutes": 45,
+                "legal_break_minutes": 0,
+                "actual_minutes": 495,
+                "is_open": false
+            }
+        },
+        {
+            "name": "unter der Schwelle: kein Abzug",
+            "break_steps": [
+                {
+                    "after_minutes": 300,
+                    "break_minutes": 30
+                }
+            ],
+            "points": [
+                {
+                    "kind": "clock_in",
+                    "at": "2027-01-12T07:00:00Z"
+                },
+                {
+                    "kind": "clock_out",
+                    "at": "2027-01-12T11:59:00Z"
+                }
+            ],
+            "now": null,
+            "expected": {
+                "present_minutes": 299,
+                "stamped_break_minutes": 0,
+                "legal_break_minutes": 0,
+                "actual_minutes": 299,
+                "is_open": false
+            }
+        },
+        {
+            "name": "genau an der Schwelle: kein Abzug",
+            "break_steps": [
+                {
+                    "after_minutes": 300,
+                    "break_minutes": 30
+                }
+            ],
+            "points": [
+                {
+                    "kind": "clock_in",
+                    "at": "2027-01-12T07:00:00Z"
+                },
+                {
+                    "kind": "clock_out",
+                    "at": "2027-01-12T12:00:00Z"
+                }
+            ],
+            "now": null,
+            "expected": {
+                "present_minutes": 300,
+                "stamped_break_minutes": 0,
+                "legal_break_minutes": 0,
+                "actual_minutes": 300,
+                "is_open": false
+            }
+        },
+        {
+            "name": "kurz nach der Schwelle: Abzug wächst bis zur Mindestpause",
+            "break_steps": [
+                {
+                    "after_minutes": 300,
+                    "break_minutes": 30
+                }
+            ],
+            "points": [
+                {
+                    "kind": "clock_in",
+                    "at": "2027-01-12T07:00:00Z"
+                },
+                {
+                    "kind": "clock_out",
+                    "at": "2027-01-12T12:12:00Z"
+                }
+            ],
+            "now": null,
+            "expected": {
+                "present_minutes": 312,
+                "stamped_break_minutes": 0,
+                "legal_break_minutes": 12,
+                "actual_minutes": 300,
+                "is_open": false
+            }
+        },
+        {
+            "name": "Tag ohne Pause",
+            "break_steps": [
+                {
+                    "after_minutes": 300,
+                    "break_minutes": 30
+                }
+            ],
+            "points": [
+                {
+                    "kind": "clock_in",
+                    "at": "2027-01-12T07:00:00Z"
+                },
+                {
+                    "kind": "clock_out",
+                    "at": "2027-01-12T16:00:00Z"
+                }
+            ],
+            "now": null,
+            "expected": {
+                "present_minutes": 540,
+                "stamped_break_minutes": 0,
+                "legal_break_minutes": 30,
+                "actual_minutes": 510,
+                "is_open": false
+            }
+        },
+        {
+            "name": "spätere Pause zählt mit",
+            "break_steps": [
+                {
+                    "after_minutes": 300,
+                    "break_minutes": 30
+                }
+            ],
+            "points": [
+                {
+                    "kind": "clock_in",
+                    "at": "2027-01-12T07:00:00Z"
+                },
+                {
+                    "kind": "break_start",
+                    "at": "2027-01-12T13:00:00Z"
+                },
+                {
+                    "kind": "break_end",
+                    "at": "2027-01-12T13:30:00Z"
+                },
+                {
+                    "kind": "clock_out",
+                    "at": "2027-01-12T15:00:00Z"
+                }
+            ],
+            "now": null,
+            "expected": {
+                "present_minutes": 450,
+                "stamped_break_minutes": 30,
+                "legal_break_minutes": 0,
+                "actual_minutes": 450,
+                "is_open": false
+            }
+        },
+        {
+            "name": "Lücke zwischen Gehen und Kommen zählt als Pause",
+            "break_steps": [
+                {
+                    "after_minutes": 300,
+                    "break_minutes": 30
+                }
+            ],
+            "points": [
+                {
+                    "kind": "clock_in",
+                    "at": "2027-01-12T07:00:00Z"
+                },
+                {
+                    "kind": "clock_out",
+                    "at": "2027-01-12T11:00:00Z"
+                },
+                {
+                    "kind": "clock_in",
+                    "at": "2027-01-12T12:00:00Z"
+                },
+                {
+                    "kind": "clock_out",
+                    "at": "2027-01-12T15:00:00Z"
+                }
+            ],
+            "now": null,
+            "expected": {
+                "present_minutes": 420,
+                "stamped_break_minutes": 60,
+                "legal_break_minutes": 0,
+                "actual_minutes": 420,
+                "is_open": false
+            }
+        },
+        {
+            "name": "zwei Stufen: 30 Minuten ab 5 Stunden, 60 Minuten ab 9 Stunden",
+            "break_steps": [
+                {
+                    "after_minutes": 300,
+                    "break_minutes": 30
+                },
+                {
+                    "after_minutes": 540,
+                    "break_minutes": 60
+                }
+            ],
+            "points": [
+                {
+                    "kind": "clock_in",
+                    "at": "2027-01-12T06:00:00Z"
+                },
+                {
+                    "kind": "clock_out",
+                    "at": "2027-01-12T16:00:00Z"
+                }
+            ],
+            "now": null,
+            "expected": {
+                "present_minutes": 600,
+                "stamped_break_minutes": 0,
+                "legal_break_minutes": 60,
+                "actual_minutes": 540,
+                "is_open": false
+            }
+        },
+        {
+            "name": "ohne Pausenregel",
+            "break_steps": [],
+            "points": [
+                {
+                    "kind": "clock_in",
+                    "at": "2027-01-12T06:00:00Z"
+                },
+                {
+                    "kind": "clock_out",
+                    "at": "2027-01-12T16:00:00Z"
+                }
+            ],
+            "now": null,
+            "expected": {
+                "present_minutes": 600,
+                "stamped_break_minutes": 0,
+                "legal_break_minutes": 0,
+                "actual_minutes": 600,
+                "is_open": false
+            }
+        },
+        {
+            "name": "über Mitternacht",
+            "break_steps": [
+                {
+                    "after_minutes": 300,
+                    "break_minutes": 30
+                }
+            ],
+            "points": [
+                {
+                    "kind": "clock_in",
+                    "at": "2027-01-12T20:00:00Z"
+                },
+                {
+                    "kind": "clock_out",
+                    "at": "2027-01-13T01:00:00Z"
+                }
+            ],
+            "now": null,
+            "expected": {
+                "present_minutes": 300,
+                "stamped_break_minutes": 0,
+                "legal_break_minutes": 0,
+                "actual_minutes": 300,
+                "is_open": false
+            }
+        },
+        {
+            "name": "laufende Arbeit",
+            "break_steps": [
+                {
+                    "after_minutes": 300,
+                    "break_minutes": 30
+                }
+            ],
+            "points": [
+                {
+                    "kind": "clock_in",
+                    "at": "2027-01-12T07:00:00Z"
+                }
+            ],
+            "now": "2027-01-12T09:00:00Z",
+            "expected": {
+                "present_minutes": 120,
+                "stamped_break_minutes": 0,
+                "legal_break_minutes": 0,
+                "actual_minutes": 120,
+                "is_open": true
+            },
+            "target": {
+                "minutes": 504,
+                "reached_at": "2027-01-12T15:54:00Z"
+            }
+        },
+        {
+            "name": "laufende Pause zählt an die Mindestpause",
+            "break_steps": [
+                {
+                    "after_minutes": 300,
+                    "break_minutes": 30
+                }
+            ],
+            "points": [
+                {
+                    "kind": "clock_in",
+                    "at": "2027-01-12T07:00:00Z"
+                },
+                {
+                    "kind": "break_start",
+                    "at": "2027-01-12T12:30:00Z"
+                }
+            ],
+            "now": "2027-01-12T12:45:00Z",
+            "expected": {
+                "present_minutes": 330,
+                "stamped_break_minutes": 15,
+                "legal_break_minutes": 15,
+                "actual_minutes": 315,
+                "is_open": true
+            },
+            "target": {
+                "minutes": 504,
+                "reached_at": "2027-01-12T15:54:00Z"
+            }
+        },
+        {
+            "name": "vergangener Tag mit offener Buchung: der offene Block zählt nicht",
+            "break_steps": [
+                {
+                    "after_minutes": 300,
+                    "break_minutes": 30
+                }
+            ],
+            "points": [
+                {
+                    "kind": "clock_in",
+                    "at": "2027-01-12T07:00:00Z"
+                },
+                {
+                    "kind": "break_start",
+                    "at": "2027-01-12T11:00:00Z"
+                },
+                {
+                    "kind": "break_end",
+                    "at": "2027-01-12T11:30:00Z"
+                }
+            ],
+            "now": null,
+            "expected": {
+                "present_minutes": 240,
+                "stamped_break_minutes": 0,
+                "legal_break_minutes": 0,
+                "actual_minutes": 240,
+                "is_open": true
+            }
+        },
+        {
+            "name": "keine Buchung",
+            "break_steps": [
+                {
+                    "after_minutes": 300,
+                    "break_minutes": 30
+                }
+            ],
+            "points": [],
+            "now": "2027-01-12T09:00:00Z",
+            "expected": {
+                "present_minutes": 0,
+                "stamped_break_minutes": 0,
+                "legal_break_minutes": 0,
+                "actual_minutes": 0,
+                "is_open": false
+            }
+        },
+        {
+            "name": "Rundung je Tag auf ganze Minuten",
+            "break_steps": [
+                {
+                    "after_minutes": 300,
+                    "break_minutes": 30
+                }
+            ],
+            "points": [
+                {
+                    "kind": "clock_in",
+                    "at": "2027-01-12T07:00:00Z"
+                },
+                {
+                    "kind": "clock_out",
+                    "at": "2027-01-12T08:00:31Z"
+                }
+            ],
+            "now": null,
+            "expected": {
+                "present_minutes": 61,
+                "stamped_break_minutes": 0,
+                "legal_break_minutes": 0,
+                "actual_minutes": 61,
+                "is_open": false
+            }
+        }
+    ]
+}

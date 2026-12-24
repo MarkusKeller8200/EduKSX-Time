@@ -1,0 +1,49 @@
+{
+    "name": "EduKSX-Time",
+    "short_name": "Time",
+    "description": "Arbeitszeit mit einem Tipp stempeln, auch ohne Verbindung.",
+    "id": "/stempeln",
+    "start_url": "/stempeln",
+    "scope": "/",
+    "display": "standalone",
+    "lang": "de-CH",
+    "background_color": "#ffffff",
+    "theme_color": "#222222",
+    "icons": [
+        {
+            "src": "/icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "/icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "/icon-maskable-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
+        }
+    ],
+    "shortcuts": [
+        {
+            "name": "Kommen",
+            "url": "/stempeln?aktion=kommen",
+            "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+        },
+        {
+            "name": "Pause",
+            "url": "/stempeln?aktion=pause",
+            "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+        },
+        {
+            "name": "Gehen",
+            "url": "/stempeln?aktion=gehen",
+            "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+        }
+    ]
+}
