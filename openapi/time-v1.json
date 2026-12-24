@@ -5572,6 +5572,98 @@
         ]
       }
     },
+    "/api/v1/org/opening-imports": {
+      "post": {
+        "operationId": "importOpenings",
+        "summary": "Saldo und Ferien aus einer CSV-Datei übernehmen",
+        "description": "Ohne `is_confirmed` nur die Vorschau mit Fehlern je Zeile. Gespeichert wird nur eine Datei ohne Fehler und dann ganz.",
+        "tags": [
+          "Personen"
+        ],
+        "x-eduksx-ability": "people.write_schedules",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpeningImportInput"
+              },
+              "example": {
+                "csv": "E-Mail;Stichtag;Saldo;Ferienanspruch;Ferienvortrag\nlea.muster@schule.example;01.01.2027;12:30;25;2.5",
+                "is_confirmed": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpeningImport"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nicht angemeldet",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Kein Recht oder Anfrage nicht aus der Anwendung",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Passt nicht zum Stand der Daten",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Angaben unvollständig oder falsch",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Zu viele Anfragen",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
     "/api/v1/org/balance-adjustments/{id}": {
       "delete": {
         "operationId": "deleteBalanceAdjustment",
@@ -10092,6 +10184,111 @@
           {
             "$ref": "#/components/schemas/TwoFactorLink"
           }
+        ]
+      },
+      "OpeningImportInput": {
+        "type": "object",
+        "properties": {
+          "csv": {
+            "type": "string",
+            "maxLength": 200000,
+            "description": "Spalten: E-Mail;Stichtag;Saldo;Ferienanspruch;Ferienvortrag"
+          },
+          "is_confirmed": {
+            "type": "boolean",
+            "description": "Nach der Vorschau speichern"
+          }
+        },
+        "required": [
+          "csv",
+          "is_confirmed"
+        ]
+      },
+      "OpeningImport": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "line": {
+                  "type": "integer"
+                },
+                "email": {
+                  "type": "string"
+                },
+                "user_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                },
+                "name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "effective_on": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date"
+                },
+                "minutes": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "description": "Minuten"
+                },
+                "entitlement_days": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "carried_over_days": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "replaces_entitlement": {
+                  "type": "boolean",
+                  "description": "Überschreibt ein erfasstes Ferienguthaben"
+                },
+                "errors": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "line",
+                "email",
+                "user_id",
+                "name",
+                "effective_on",
+                "minutes",
+                "entitlement_days",
+                "carried_over_days",
+                "replaces_entitlement",
+                "errors"
+              ]
+            }
+          },
+          "saved_count": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rows",
+          "saved_count"
         ]
       }
     }

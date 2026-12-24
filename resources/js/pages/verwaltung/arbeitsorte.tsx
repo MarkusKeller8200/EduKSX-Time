@@ -3,6 +3,7 @@ import {
     Badge,
     Button,
     Checkbox,
+    CopyField,
     Field,
     Input,
     Table,
@@ -96,7 +97,40 @@ export default function Workplaces({
                     )}
                 </Panel>
             </Section>
+            <NfcTag />
         </AppLayout>
+    );
+}
+
+/** Einfacher Tag (TI5): dieselbe Adresse für alle Eingänge, ohne Kennung von Ort oder Person. */
+function NfcTag() {
+    return (
+        <Section
+            title="NFC-Tag am Eingang"
+            description="Wer das Handy an den Tag hält, öffnet die Stempel-App mit «Kommen» oder «Gehen» zum Bestätigen."
+        >
+            <div className="max-w-xl">
+                <CopyField
+                    label="Adresse für den Tag"
+                    value={`${window.location.origin}/stempeln?aktion=tag`}
+                />
+            </div>
+            <ul className="flex list-disc flex-col gap-1 pl-5 text-sm">
+                <li>
+                    Mit einer App zum Beschreiben von NFC-Tags diese Adresse als
+                    «URL» speichern und den Tag danach gegen Überschreiben
+                    sperren. Einfache Tags (z. B. NTAG213) genügen.
+                </li>
+                <li>
+                    Der Tag beweist nicht, dass jemand vor Ort ist. Er speichert
+                    nichts, und die Buchung sieht aus wie jede andere.
+                </li>
+                <li>
+                    Beim ersten Mal öffnet das Handy den Browser: Dort einmal
+                    anmelden und das Gerät verbinden.
+                </li>
+            </ul>
+        </Section>
     );
 }
 
