@@ -25,7 +25,6 @@ danach wird er geschlossen.
 **Aufgaben für die nächste Version**
 
 - Die offenen Punkte aus [PROJEKTSTAND.md](PROJEKTSTAND.md), als Issue mit `triage` nach dem Test.
-- Nach dem Merge: Probelauf des Workflows «Einstellungen anwenden».
 - Erledigt (2026-12-24): GitHub Pages läuft, «Einstellungen anwenden» lief ohne Fehler, und alle Einstellungen «von Hand» samt
   `startseite` sind im Auftrag von Markus Keller gesetzt und in `[konformitaet] von_hand_erledigt` eingetragen.
 
