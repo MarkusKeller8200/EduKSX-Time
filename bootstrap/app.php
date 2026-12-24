@@ -68,5 +68,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->dontFlash(['code', 'current_password', 'password', 'password_confirmation']);
         $exceptions->shouldRenderJsonWhen(fn (Request $request): bool => $request->is('api/*') || $request->expectsJson());
         Problem::register($exceptions);
+        // Passkey-Routen antworten ausserhalb der API ebenfalls mit JSON
+        $exceptions->render(fn (Throwable $e, Request $request) => $request->wantsJson() ? Problem::fromThrowable($e, $request) : null);
         $exceptions->respond(ErrorPage::respond(...));
     })->create();

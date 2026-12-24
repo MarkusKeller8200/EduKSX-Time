@@ -119,6 +119,7 @@ Route::middleware(['auth', 'throttle:api'])->group(function (): void {
                 Route::put('users/{id}', 'update');
                 Route::put('users/{id}/active', 'setActive');
                 Route::post('users/{id}/setup-link', 'setupLink');
+                Route::post('users/{id}/two-factor-link', 'twoFactorLink');
                 Route::delete('users/{id}/two-factor', 'resetTwoFactor');
             });
         });

@@ -1,6 +1,7 @@
 import { useForm } from '@inertiajs/react';
 import { Alert, Button, CopyField, Field, Input } from '@eduksx/ui';
 import type { FormEvent } from 'react';
+import PasskeyForm from '@/components/passkey-form';
 import AuthLayout from '@/layouts/auth-layout';
 
 type Props = {
@@ -11,7 +12,7 @@ type Props = {
     needsPassword: boolean;
 };
 
-/** Zweiten Faktor (TOTP) einrichten; für Leitung und Verwaltung Pflicht. */
+/** Passkey (empfohlen) oder Code einer Authenticator-App einrichten; für Leitung und Verwaltung Pflicht. */
 export default function TwoFactorSetup({
     account,
     secret,
@@ -28,13 +29,31 @@ export default function TwoFactorSetup({
     };
 
     return (
-        <AuthLayout title="Zweiten Faktor einrichten">
+        <AuthLayout title="Passkey einrichten">
             {isRequired ? (
                 <Alert variant="info">
-                    Ihre Aufgabe verlangt einen zweiten Faktor. Das dauert etwa
-                    zwei Minuten.
+                    Ihre Aufgabe verlangt einen Passkey oder einen Code. Das
+                    dauert etwa zwei Minuten.
                 </Alert>
             ) : null}
+            <section className="flex flex-col gap-3">
+                <p>
+                    Empfohlen: Mit einem Passkey melden Sie sich künftig ohne
+                    Passwort an.
+                </p>
+                <PasskeyForm needsPassword={needsPassword} />
+                {!isRequired ? (
+                    <a
+                        href={needsPassword ? '/konto' : '/anmelden'}
+                        className="w-fit underline underline-offset-4"
+                    >
+                        Später einrichten
+                    </a>
+                ) : null}
+            </section>
+            <h2 className="border-t border-border pt-5 text-lg font-semibold">
+                Oder: Code aus einer Authenticator-App
+            </h2>
             <ol className="flex list-decimal flex-col gap-5 pl-6">
                 <li>
                     <p>

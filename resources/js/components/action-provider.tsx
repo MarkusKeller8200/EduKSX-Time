@@ -1,9 +1,11 @@
-import { router } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
 import { Alert, Button, Dialog, Field, Input, useToast } from '@eduksx/ui';
 import { createContext, use, useRef, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
+import PasskeyButton from '@/components/passkey-button';
 import { api } from '@/lib/api';
 import type { ApiResult } from '@/lib/api';
+import type { SharedProps } from '@/types/shared';
 
 type Method = 'POST' | 'PUT' | 'DELETE';
 type Send = <T>(
@@ -15,11 +17,15 @@ type Send = <T>(
 
 const SendContext = createContext<Send>((...args) => api(...args));
 
+/** Senden mit Nachfrage vor heiklen Aktionen; ausserhalb der Seiten mit Anmeldung ohne Nachfrage. */
+export const useSend = (): Send => use(SendContext);
+
 /**
  * Ändernde Anfragen der Seiten. Verlangt die API eine frische Bestätigung (423 `step_up_required`), fragt ein Dialog
- * nach dem Code der Authenticator-App und wiederholt die Anfrage danach einmal.
+ * nach Passkey oder Code und wiederholt die Anfrage danach einmal.
  */
 export function ActionProvider({ children }: { children: ReactNode }) {
+    const hasPasskey = usePage<SharedProps>().props.auth?.hasPasskey ?? false;
     const [isOpen, setIsOpen] = useState(false);
     const [code, setCode] = useState('');
     const [error, setError] = useState('');
@@ -68,14 +74,29 @@ export function ActionProvider({ children }: { children: ReactNode }) {
                 open={isOpen}
                 onOpenChange={(open) => (open ? undefined : settle(false))}
                 title="Bitte kurz bestätigen"
-                description="Diese Änderung betrifft Konten. Geben Sie den aktuellen Code Ihrer Authenticator-App ein."
+                description="Diese Änderung betrifft Konten oder die Anmeldung. Bitte zeigen Sie, dass Sie es sind."
                 size="sm"
             >
+                {hasPasskey ? (
+                    <div className="mb-4">
+                        <PasskeyButton
+                            path="/konto/bestaetigung"
+                            onDone={() => settle(true)}
+                        >
+                            Mit Passkey bestätigen
+                        </PasskeyButton>
+                    </div>
+                ) : null}
                 <form
                     onSubmit={(event) => void confirm(event)}
                     className="flex flex-col gap-4"
                 >
-                    <Field label="Code" error={error || undefined} required>
+                    <Field
+                        label="Code"
+                        hint="Aus der Authenticator-App oder ein Wiederherstellungscode."
+                        error={error || undefined}
+                        required
+                    >
                         <Input
                             inputMode="numeric"
                             autoComplete="one-time-code"
@@ -83,8 +104,12 @@ export function ActionProvider({ children }: { children: ReactNode }) {
                             onChange={(e) => setCode(e.target.value)}
                         />
                     </Field>
-                    <Button type="submit" loading={isBusy}>
-                        Bestätigen
+                    <Button
+                        type="submit"
+                        variant={hasPasskey ? 'outline' : 'default'}
+                        loading={isBusy}
+                    >
+                        Mit Code bestätigen
                     </Button>
                 </form>
             </Dialog>
@@ -107,6 +132,8 @@ export type Action = {
             body?: unknown;
             etag?: string;
             done?: string;
+            /** Danach folgt eine andere Seite: hier nicht auffrischen */
+            isLeaving?: boolean;
         },
     ) => Promise<{ data: T | null } | null>;
 };
@@ -130,7 +157,13 @@ export function useAction(): Action {
                 body,
                 etag,
                 done,
-            }: { body?: unknown; etag?: string; done?: string } = {},
+                isLeaving = false,
+            }: {
+                body?: unknown;
+                etag?: string;
+                done?: string;
+                isLeaving?: boolean;
+            } = {},
         ) => {
             setState({ isBusy: true, errors: {}, error: '' });
             const result = await send<T>(method, path, body, etag);
@@ -147,7 +180,9 @@ export function useAction(): Action {
             if (done) {
                 toast({ title: done, variant: 'success' });
             }
-            router.reload();
+            if (!isLeaving) {
+                router.reload();
+            }
 
             return { data: result.data };
         },

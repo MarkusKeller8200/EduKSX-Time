@@ -6,6 +6,8 @@ export type SharedProps = {
     auth: {
         user: { id: string; name: string };
         can: Record<string, boolean>;
+        /** Dialog vor heiklen Aktionen bietet den Passkey an */
+        hasPasskey: boolean;
     } | null;
     flash: { status: string | null };
     footer: Omit<AppFooterProps, 'widthClassName' | 'className'>;

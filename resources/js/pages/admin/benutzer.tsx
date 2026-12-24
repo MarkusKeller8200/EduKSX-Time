@@ -14,6 +14,7 @@ import {
     TableRow,
 } from '@eduksx/ui';
 import { useState } from 'react';
+import type { Action } from '@/components/action-provider';
 import { ConfirmButton, FormDialog, Panel } from '@/components/kit';
 import AppLayout from '@/layouts/app-layout';
 import { etagOf } from '@/lib/api';
@@ -44,9 +45,32 @@ export default function Users({
     users: User[];
     linkHours: number;
 }) {
-    const [link, setLink] = useState<{ name: string; url: string } | null>(
-        null,
-    );
+    const [link, setLink] = useState<{
+        name: string;
+        url: string;
+        isFactor?: boolean;
+    } | null>(null);
+
+    const factorLink = async (
+        action: Action,
+        method: 'POST' | 'DELETE',
+        user: User,
+    ) => {
+        const result = await action.run<{ two_factor_link: string }>(
+            method,
+            `org/users/${user.id}/${method === 'POST' ? 'two-factor-link' : 'two-factor'}`,
+            { etag: etagOf(user) },
+        );
+        if (result?.data) {
+            setLink({
+                name: user.name,
+                url: result.data.two_factor_link,
+                isFactor: true,
+            });
+        }
+
+        return result;
+    };
 
     return (
         <AppLayout
@@ -136,16 +160,31 @@ export default function Users({
                                                 variant="ghost"
                                                 ariaLabel={`2FA zurücksetzen: ${user.name}`}
                                                 title={`Zweiten Faktor von ${user.name} zurücksetzen?`}
-                                                description="Bitte zuerst persönlich prüfen, wer fragt. Die Person richtet ihn bei der nächsten Anmeldung neu ein."
+                                                description="Bitte zuerst persönlich prüfen, wer fragt. Entfernt Codes und Passkeys und meldet überall ab. Danach erhalten Sie einen Link zum Einrichten. Das Passwort kann in den nächsten 24 Stunden nur eine andere Person zurücksetzen."
                                                 confirmLabel="Zurücksetzen"
                                                 run={(action) =>
-                                                    action.run(
+                                                    factorLink(
+                                                        action,
                                                         'DELETE',
-                                                        `org/users/${user.id}/two-factor`,
-                                                        {
-                                                            etag: etagOf(user),
-                                                            done: 'Zweiter Faktor zurückgesetzt',
-                                                        },
+                                                        user,
+                                                    )
+                                                }
+                                            />
+                                        ) : null}
+                                        {!user.has_two_factor ? (
+                                            <ConfirmButton
+                                                label="2FA-Link"
+                                                variant="ghost"
+                                                ariaLabel={`Link für den zweiten Faktor von ${user.name}`}
+                                                title={`Link für den zweiten Faktor von ${user.name} erstellen?`}
+                                                description="Damit und mit dem eigenen Passwort richtet die Person einen Passkey oder Code ein. Das Passwort kann in den nächsten 24 Stunden nur eine andere Person zurücksetzen."
+                                                confirmLabel="Link erstellen"
+                                                tone="default"
+                                                run={(action) =>
+                                                    factorLink(
+                                                        action,
+                                                        'POST',
+                                                        user,
                                                     )
                                                 }
                                             />
@@ -202,16 +241,21 @@ export default function Users({
                 open={link !== null}
                 onOpenChange={() => setLink(null)}
                 title={`Link für ${link?.name ?? ''}`}
-                description={`Gilt ${linkHours} Stunden und nur einmal.`}
+                description={`Gilt ${linkHours} Stunden.`}
             >
                 <div className="flex flex-col gap-3">
                     <CopyField
-                        label="Link zum Passwort"
+                        label={
+                            link?.isFactor
+                                ? 'Link für den zweiten Faktor'
+                                : 'Link zum Passwort'
+                        }
                         value={link?.url ?? ''}
                     />
                     <Alert variant="warning">
-                        Wer den Link hat, setzt das Passwort. Bitte nur direkt
-                        an die Person senden.
+                        {link?.isFactor
+                            ? 'Der Link wirkt nur zusammen mit dem Passwort der Person. Bitte nur direkt an sie geben.'
+                            : 'Wer den Link hat, setzt das Passwort. Bitte nur direkt an die Person geben.'}
                     </Alert>
                 </div>
             </Dialog>

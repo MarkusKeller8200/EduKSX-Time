@@ -2,7 +2,8 @@
 
 namespace App\Http\Controllers\Auth;
 
-use App\Auth\DeviceSessions;
+use App\Auth\SecondFactor;
+use App\Auth\Sessions;
 use App\Auth\SetupLink;
 use App\Http\Controllers\Controller;
 use App\Models\User;
@@ -11,7 +12,7 @@ use EduKSX\Core\Auth\PasswordRules;
 use EduKSX\Core\Data\Actor;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -32,7 +33,16 @@ class PasswordController extends Controller
         $account = SetupLink::account($request, $user);
         $this->change($account, $request->validate(['password' => ['required', 'string', 'confirmed', PasswordRules::rule($account->needsTwoFactor())]])['password']);
 
-        return redirect()->route('login')->with('status', 'Passwort gesetzt. Bitte melden Sie sich an.');
+        Auth::guard('web')->logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+        if ($account->hasTwoFactor()) {
+            return redirect()->route('login')->with('status', 'Passwort gesetzt. Bitte melden Sie sich an.');
+        }
+        // neues Konto: gleich den Passkey einrichten (KONZEPT-ANMELDUNG PP11)
+        SecondFactor::begin($request, $account, mayEnroll: true);
+
+        return redirect()->route('two-factor.setup')->with('status', 'Passwort gesetzt.');
     }
 
     public function update(Request $request): RedirectResponse
@@ -40,22 +50,21 @@ class PasswordController extends Controller
         $user = $this->me();
         $data = $request->validate([
             'current_password' => ['required', 'string', 'max:'.PasswordRules::MAX],
-            'password' => ['required', 'string', 'confirmed', PasswordRules::rule($user->hasTwoFactor())],
+            'password' => ['required', 'string', 'confirmed', PasswordRules::rule($user->needsTwoFactor())],
         ]);
         if (! Hash::check((string) $data['current_password'], $user->password)) {
             throw ValidationException::withMessages(['current_password' => 'Das bisherige Passwort stimmt nicht.']);
         }
         $this->change($user, $data['password'], $request->session()->getId());
 
-        return back()->with('status', 'Passwort geändert. Andere Sitzungen und verbundene Geräte sind abgemeldet.');
+        return back()->with('status', 'Passwort geändert. Andere Sitzungen und verbundene Geräte sind abgemeldet.'.($user->hasPasskey() ? ' Passkeys gelten weiter: Bitte prüfen Sie die Liste unten.' : ''));
     }
 
     /** Ein neues Passwort beendet alle anderen Sitzungen und verbundenen Geräte. */
     private function change(User $user, string $password, ?string $keepSession = null): void
     {
-        $user->update(['password' => $password]);
-        DB::table((string) config('session.table', 'sessions'))->where('user_id', $user->id)->when($keepSession, fn ($query) => $query->where('id', '<>', $keepSession))->delete();
-        DeviceSessions::revokeAll($user, $user);
+        $user->update(['password' => $password, 'passkey_notice_at' => $user->hasPasskey() ? now() : null]);
+        Sessions::endEverywhere($user, $user, $keepSession);
         LocalLogin::log('password.reset', $user->organization_id, new Actor('user', $user->id));
     }
 

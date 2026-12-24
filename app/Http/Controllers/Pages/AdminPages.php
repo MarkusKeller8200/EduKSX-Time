@@ -139,7 +139,7 @@ class AdminPages extends Controller
     public function users(): Response
     {
         return Inertia::render('admin/benutzer', [
-            'users' => User::query()->inOrganization()->orderBy('name')->get()->map(Present::user(...))->all(),
+            'users' => User::query()->withPasskeyState()->inOrganization()->orderBy('name')->get()->map(Present::user(...))->all(),
             'linkHours' => (int) config('time.accounts.setup_link_hours'),
         ]);
     }

@@ -13,8 +13,9 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 
 /**
- * Zweiter Faktor (TOTP) der lokalen Konten mit den Bausteinen von eduksx/core: einrichten, prüfen, begrenzen. Pflicht
- * für alle Rechte über die eigenen Zeiten hinaus; Mitarbeitende können ihn freiwillig einrichten.
+ * Zweiter Faktor der lokalen Konten mit den Bausteinen von eduksx/core: Passkey (PasskeyController) oder Code der
+ * Authenticator-App (TOTP), dazu Wiederherstellungscodes. Pflicht für alle Rechte über die eigenen Zeiten hinaus;
+ * Mitarbeitende können ihn freiwillig einrichten.
  */
 final class SecondFactor
 {
@@ -26,6 +27,9 @@ final class SecondFactor
 
     private const PENDING_SECONDS = 600;
 
+    /** Zum Einrichten bleibt mehr Zeit, z. B. um eine Authenticator-App zu installieren. */
+    private const ENROLL_SECONDS = 1800;
+
     public static function confirmed(): bool
     {
         $request = request();
@@ -33,16 +37,17 @@ final class SecondFactor
         return $request->hasSession() && $request->session()->has(self::CONFIRMED);
     }
 
-    public static function begin(Request $request, User $user): void
+    /** `$mayEnroll` nur nach einem Link der Administration: Ein Passwort allein richtet keinen zweiten Faktor ein (ZF5). */
+    public static function begin(Request $request, User $user, bool $mayEnroll = false): void
     {
-        $request->session()->put(self::PENDING, ['id' => $user->id, 'at' => now()->getTimestamp()]);
+        $request->session()->put(self::PENDING, ['id' => $user->id, 'at' => now()->getTimestamp(), 'may_enroll' => $mayEnroll]);
     }
 
     public static function pendingUser(Request $request): ?User
     {
-        /** @var array{id: string, at: int}|null $pending */
+        /** @var array{id: string, at: int, may_enroll: bool}|null $pending */
         $pending = $request->session()->get(self::PENDING);
-        if ($pending === null || now()->getTimestamp() - $pending['at'] > self::PENDING_SECONDS) {
+        if ($pending === null || now()->getTimestamp() - $pending['at'] > ($pending['may_enroll'] ? self::ENROLL_SECONDS : self::PENDING_SECONDS)) {
             return null;
         }
         $user = User::query()->find($pending['id']);
@@ -50,17 +55,38 @@ final class SecondFactor
         return $user?->isActive() ? $user : null;
     }
 
-    /** Anmeldung abschliessen: neue Sitzungs-ID, Bestätigung merken, Protokoll. */
-    public static function signIn(Request $request, User $user, bool $confirmed): void
+    /** Konto, das im ersten Schritt der Anmeldung einen zweiten Faktor einrichten darf; nie, wenn schon einer besteht. */
+    public static function enrollingUser(Request $request): ?User
+    {
+        $user = self::pendingUser($request);
+
+        return $user !== null && $request->session()->get(self::PENDING.'.may_enroll') === true && ! $user->hasTwoFactor() ? $user : null;
+    }
+
+    /**
+     * Anmeldung abschliessen: neue Sitzungs-ID, Bestätigung merken, Protokoll. Mit einem Passkey hat eduksx/core die
+     * Bestätigung und den Eintrag im Protokoll schon gesetzt.
+     */
+    public static function signIn(Request $request, User $user, bool $confirmed, bool $withPasskey = false): void
     {
         $request->session()->forget(self::PENDING);
         Auth::guard('web')->login($user);
         $request->session()->regenerate();
-        if ($confirmed) {
+        if ($withPasskey) {
+            $request->session()->put(self::CONFIRMED, now()->getTimestamp());
+        } elseif ($confirmed) {
             self::confirm($request, $user);
         }
         $user->forceFill(['last_login_on' => now()->format('Y-m-d')])->saveQuietly();
-        LocalLogin::log('login.succeeded', $user->organization_id, new Actor('user', $user->id));
+        if (! $withPasskey) {
+            LocalLogin::log('login.succeeded', $user->organization_id, new Actor('user', $user->id));
+        }
+    }
+
+    /** Adresse nach der Anmeldung; seit der letzten Prüfung neue Passkeys zeigt zuerst die Seite «Konto». */
+    public static function destination(User $user): string
+    {
+        return $user->passkey_notice_at !== null ? url('/konto') : redirect()->intended('/stempeln')->getTargetUrl();
     }
 
     public static function confirm(Request $request, User $user): void
@@ -69,7 +95,14 @@ final class SecondFactor
         StepUp::confirmed($request, false, $user->id);
     }
 
-    /** Neuer, noch unbestätigter Schlüssel. */
+    /** Die Bestätigung gilt nicht weiter, z. B. nach dem Entfernen des letzten Faktors. */
+    public static function forget(Request $request): void
+    {
+        $request->session()->forget(self::CONFIRMED);
+        StepUp::forget($request);
+    }
+
+    /** Neuer, noch unbestätigter Schlüssel; nur für Konten ohne zweiten Faktor. */
     public static function start(User $user): string
     {
         $secret = Totp::secret();
@@ -84,9 +117,18 @@ final class SecondFactor
         if ($user->two_factor_secret === null || ! self::verifyTotp($user, $code)) {
             return null;
         }
-        ['plain' => $plain, 'hashes' => $hashes] = RecoveryCodes::generate();
-        $user->forceFill(['two_factor_confirmed_at' => now(), 'two_factor_recovery_codes' => $hashes])->save();
+        $user->forceFill(['two_factor_confirmed_at' => now()])->save();
         LocalLogin::log('mfa.enabled', $user->organization_id, new Actor('user', $user->id));
+
+        return self::renewRecoveryCodes($user);
+    }
+
+    /** @return list<string> neue Wiederherstellungscodes im Klartext (nur dieses eine Mal); bisherige gelten nicht mehr */
+    public static function renewRecoveryCodes(User $user): array
+    {
+        ['plain' => $plain, 'hashes' => $hashes] = RecoveryCodes::generate();
+        $user->forceFill(['two_factor_recovery_codes' => $hashes])->save();
+        LocalLogin::log('mfa.recovery_renewed', $user->organization_id, new Actor('user', $user->id));
 
         return $plain;
     }
@@ -96,7 +138,8 @@ final class SecondFactor
         if (! $user->hasTwoFactor()) {
             return false;
         }
-        if (self::verifyTotp($user, $code)) {
+        // hasTotp ist Bedingung: Bei einem Konto nur mit Passkey ist der Schlüssel leer, sein Code wäre berechenbar
+        if ($user->hasTotp() && self::verifyTotp($user, $code)) {
             return true;
         }
         $remaining = RecoveryCodes::use($code, $user->two_factor_recovery_codes ?? []);
@@ -144,7 +187,8 @@ final class SecondFactor
 
     private static function verifyTotp(User $user, string $code): bool
     {
-        $step = Totp::verify((string) $user->two_factor_secret, $code, $user->two_factor_last_step);
+        $secret = (string) $user->two_factor_secret;
+        $step = $secret === '' ? null : Totp::verify($secret, $code, $user->two_factor_last_step);
         if ($step === null) {
             return false;
         }

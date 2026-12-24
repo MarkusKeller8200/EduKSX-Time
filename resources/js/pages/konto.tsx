@@ -1,6 +1,5 @@
 import { useForm } from '@inertiajs/react';
 import {
-    Alert,
     Button,
     buttonClasses,
     Field,
@@ -14,13 +13,19 @@ import {
 } from '@eduksx/ui';
 import type { FormEvent } from 'react';
 import { ConfirmButton, EmptyRow, Panel, Section } from '@/components/kit';
+import PasskeySection from '@/components/passkey-section';
+import type { Passkey } from '@/components/passkey-section';
 import AppLayout from '@/layouts/app-layout';
 import { dateNumeric, dateOf, WEEKDAYS } from '@/time/format';
 import type { Schedule } from '@/time/types';
 
 type Props = {
-    account: { name: string; email: string; has_two_factor: boolean };
+    account: { name: string; email: string };
     needsTwoFactor: boolean;
+    hasTotp: boolean;
+    passkeys: Passkey[];
+    isPasskeyNotice: boolean;
+    recoveryCodesLeft: number;
     schedule: Schedule | null;
     devices: {
         id: string;
@@ -34,9 +39,9 @@ type Props = {
 /** Eigenes Konto: Arbeitsmodell, verbundene Geräte (TI4), Passwort, zweiter Faktor, Auskunft (IDG). */
 export default function Account({
     account,
-    needsTwoFactor,
     schedule,
     devices,
+    ...security
 }: Props) {
     return (
         <AppLayout
@@ -135,31 +140,7 @@ export default function Account({
                     </p>
                 )}
             </Section>
-            <Section
-                title="Zweiter Faktor"
-                description="Ein Code aus einer Authenticator-App zusätzlich zum Passwort."
-            >
-                {account.has_two_factor ? (
-                    <p>✓ Eingerichtet</p>
-                ) : (
-                    <>
-                        {needsTwoFactor ? (
-                            <Alert variant="warning">
-                                Ihre Aufgabe verlangt einen zweiten Faktor.
-                            </Alert>
-                        ) : null}
-                        <a
-                            href="/anmelden/einrichten"
-                            className={buttonClasses({
-                                variant: 'outline',
-                                className: 'w-fit',
-                            })}
-                        >
-                            Jetzt einrichten
-                        </a>
-                    </>
-                )}
-            </Section>
+            <PasskeySection {...security} />
             <Section title="Passwort ändern">
                 <PasswordForm />
             </Section>

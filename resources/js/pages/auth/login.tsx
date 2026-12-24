@@ -1,11 +1,16 @@
 import { useForm } from '@inertiajs/react';
 import { Button, Field, Input } from '@eduksx/ui';
 import type { FormEvent } from 'react';
+import PasskeyButton, {
+    follow,
+    useCanUsePasskeys,
+} from '@/components/passkey-button';
 import AuthLayout from '@/layouts/auth-layout';
 
-/** Anmeldung mit lokalem Konto; Leitung und Verwaltung bestätigen danach mit einem Code (KONZEPT-ANMELDUNG §3). */
+/** Anmeldung mit Passkey oder mit Passwort und zweitem Faktor (KONZEPT-ANMELDUNG §3, §3a). */
 export default function Login() {
     const form = useForm({ email: '', password: '' });
+    const hasPasskeys = useCanUsePasskeys();
     const submit = (event: FormEvent): void => {
         event.preventDefault();
         form.post('/anmelden', { onFinish: () => form.reset('password') });
@@ -13,6 +18,16 @@ export default function Login() {
 
     return (
         <AuthLayout title="Anmelden">
+            {hasPasskeys ? (
+                <>
+                    <PasskeyButton path="/anmelden/passkey" onDone={follow}>
+                        Mit Passkey anmelden
+                    </PasskeyButton>
+                    <p className="flex items-center gap-3 text-sm text-muted-foreground before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">
+                        oder mit Passwort
+                    </p>
+                </>
+            ) : null}
             <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
                 <Field label="E-Mail" error={form.errors.email} required>
                     <Input
@@ -33,7 +48,11 @@ export default function Login() {
                         }
                     />
                 </Field>
-                <Button type="submit" loading={form.processing}>
+                <Button
+                    type="submit"
+                    variant={hasPasskeys ? 'outline' : 'default'}
+                    loading={form.processing}
+                >
                     Anmelden
                 </Button>
             </form>

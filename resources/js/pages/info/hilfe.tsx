@@ -94,6 +94,13 @@ export default function Help() {
                     <a href="/konto">Konto</a>.
                 </p>
                 <p>
+                    Ohne Passwort anmelden? Richten Sie unter{' '}
+                    <a href="/konto">Konto</a> einen Passkey ein. Danach genügen
+                    PIN, Finger oder Gesicht. Bitte nicht auf einem gemeinsam
+                    genutzten Computer. Bewahren Sie die Wiederherstellungscodes
+                    sicher auf.
+                </p>
+                <p>
                     Hell oder dunkel? Wählen Sie oben rechts Sonne, Mond oder
                     «Wie System». Die Wahl gilt auf allen Seiten in diesem
                     Browser.
@@ -249,8 +256,16 @@ export default function Help() {
                         verloren.
                     </li>
                     <li>
-                        Passwort vergessen: Die Administration Ihrer Schule
-                        sendet Ihnen einen neuen Link.
+                        Passwort vergessen: Die Administration Ihrer Schule gibt
+                        Ihnen einen neuen Link.
+                    </li>
+                    <li>
+                        Gerät mit dem Passkey verloren: Melden Sie sich mit
+                        Passwort und einem Wiederherstellungscode an und
+                        entfernen Sie den Passkey unter{' '}
+                        <a href="/konto">Konto</a>. Fehlen auch die Codes, gibt
+                        Ihnen die Administration einen Link. Damit und mit Ihrem
+                        Passwort richten Sie einen neuen Passkey ein.
                     </li>
                     <li>
                         Das Soll stimmt nicht: Melden Sie sich bei der

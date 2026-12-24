@@ -2,7 +2,8 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Auth\DeviceSessions;
+use App\Auth\AccountRecovery;
+use App\Auth\Sessions;
 use App\Auth\SetupLink;
 use App\Enums\Role;
 use App\Http\Controllers\Controller;
@@ -15,7 +16,6 @@ use EduKSX\Core\Http\ETag;
 use EduKSX\Core\Problem\ProblemException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
@@ -24,13 +24,14 @@ class UserController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
-        return $this->json(CursorPagination::paginate(User::query()->inOrganization(), $request, ['name'], 'name', Present::user(...)));
+        return $this->json(CursorPagination::paginate(User::query()->withPasskeyState()->inOrganization(), $request, ['name'], 'name', Present::user(...)));
     }
 
     public function store(Request $request): JsonResponse
     {
         $data = $this->validateUser($request);
         $user = User::query()->create([...$data, 'organization_id' => $this->me()->organization_id, 'password' => Str::random(64)]);
+        AccountRecovery::record($user, $this->me(), AccountRecovery::PASSWORD);
         $this->log('account.created', $user);
 
         return $this->json([...Present::user($user), 'setup_link' => SetupLink::for($user)], 201, $user);
@@ -43,10 +44,13 @@ class UserController extends Controller
         if ($user->id === $this->me()->id && $data['role'] !== $user->role->value) {
             throw new ProblemException(409, 'own_account', 'Die eigene Rolle lässt sich nicht ändern.');
         }
+        if ($data['email'] !== $user->email) {
+            AccountRecovery::assertAllowed($user, $this->me(), AccountRecovery::PASSWORD);
+        }
         $roleChanged = $data['role'] !== $user->role->value;
         $user->update($data);
         if ($roleChanged) {
-            $this->endSessions($user);
+            Sessions::end($user);
             $this->log('account.role_changed', $user, ['role' => $data['role']]);
         }
 
@@ -63,8 +67,7 @@ class UserController extends Controller
         }
         $user->update(['disabled_at' => $data['is_active'] ? null : now()]);
         if (! $data['is_active']) {
-            $this->endSessions($user);
-            DeviceSessions::revokeAll($user, $this->me());
+            Sessions::endEverywhere($user, $this->me());
         }
         $this->log($data['is_active'] ? 'account.enabled' : 'account.disabled', $user);
 
@@ -75,9 +78,25 @@ class UserController extends Controller
     public function setupLink(Request $request, string $id): JsonResponse
     {
         $user = $this->account($request, $id);
+        AccountRecovery::assertAllowed($user, $this->me(), AccountRecovery::PASSWORD);
+        AccountRecovery::record($user, $this->me(), AccountRecovery::PASSWORD);
         $this->log('account.setup_link', $user);
 
         return $this->json(['setup_link' => SetupLink::for($user)]);
+    }
+
+    /** Link zum Einrichten des zweiten Faktors; wirkt nur zusammen mit dem Passwort der Person (ZF5). */
+    public function twoFactorLink(Request $request, string $id): JsonResponse
+    {
+        $user = $this->account($request, $id);
+        if ($user->hasTwoFactor()) {
+            throw new ProblemException(409, 'already_set_up', 'Dieses Konto hat schon einen zweiten Faktor. Bitte zuerst zurücksetzen.');
+        }
+        AccountRecovery::assertAllowed($user, $this->me(), AccountRecovery::SECOND_FACTOR);
+        AccountRecovery::record($user, $this->me(), AccountRecovery::SECOND_FACTOR);
+        $this->log('mfa.setup_link', $user);
+
+        return $this->json(['two_factor_link' => SetupLink::forSecondFactor($user)]);
     }
 
     /** Zweiten Faktor zurücksetzen (KONZEPT-ANMELDUNG §3c): nie für das eigene oder ein gleichrangiges Konto. */
@@ -87,16 +106,11 @@ class UserController extends Controller
         if ($user->id === $this->me()->id || $user->role === Role::Admin) {
             throw new ProblemException(409, 'server_only', 'Für dieses Konto geht das nur auf dem Server: php artisan time:zweiten-faktor-zuruecksetzen');
         }
-        self::clearTwoFactor($user);
-        $this->endSessions($user);
+        AccountRecovery::assertAllowed($user, $this->me(), AccountRecovery::SECOND_FACTOR);
+        AccountRecovery::resetSecondFactor($user, $this->me());
         $this->log('mfa.reset', $user);
 
-        return $this->json(Present::user($user), 200, $user);
-    }
-
-    public static function clearTwoFactor(User $user): void
-    {
-        $user->update(['two_factor_secret' => null, 'two_factor_confirmed_at' => null, 'two_factor_recovery_codes' => null, 'two_factor_last_step' => null]);
+        return $this->json([...Present::user($user), 'two_factor_link' => SetupLink::forSecondFactor($user)], 200, $user);
     }
 
     private function account(Request $request, string $id): User
@@ -118,11 +132,6 @@ class UserController extends Controller
         ]);
 
         return ['name' => $data['name'], 'email' => $data['email'], 'role' => $data['role']];
-    }
-
-    private function endSessions(User $user): void
-    {
-        DB::table((string) config('session.table', 'sessions'))->where('user_id', $user->id)->delete();
     }
 
     /** @param  array<string, mixed>  $details */

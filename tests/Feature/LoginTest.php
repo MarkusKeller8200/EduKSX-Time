@@ -65,6 +65,12 @@ final class LoginTest extends TimeTestCase
     public function test_zweiter_faktor_wird_bei_der_ersten_anmeldung_eingerichtet(): void
     {
         $user = User::factory()->role(Role::Admin)->create();
+        // das Passwort allein richtet nichts ein und öffnet nur die eigenen Zeiten
+        $this->login($user)->assertRedirect('/konto');
+        $this->get('/anmelden/einrichten')->assertRedirect('/konto');
+        $this->get('/admin/benutzer')->assertForbidden();
+        $this->get(SetupLink::forSecondFactor($user))->assertRedirect('/anmelden');
+        $this->assertGuest();
         $this->login($user)->assertRedirect('/anmelden/einrichten');
         $this->get('/anmelden/einrichten')->assertOk();
         $secret = (string) $user->fresh()?->two_factor_secret;
@@ -81,7 +87,9 @@ final class LoginTest extends TimeTestCase
         $this->get($link)->assertOk();
         $this->post($link, ['password' => 'kurz', 'password_confirmation' => 'kurz'])->assertSessionHasErrors('password');
         $new = 'Ein-langes-Muster-Passwort-27';
-        $this->post($link, ['password' => $new, 'password_confirmation' => $new])->assertRedirect('/anmelden');
+        $this->post($link, ['password' => $new, 'password_confirmation' => $new])->assertRedirect('/anmelden/einrichten');
+        $this->assertGuest();
+        $this->get('/anmelden/einrichten')->assertOk();
         $this->get($link)->assertForbidden();
         $this->login($user, $new)->assertRedirect('/stempeln');
     }

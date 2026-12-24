@@ -16,6 +16,7 @@ use App\Models\SupervisorAssignment;
 use App\Models\User;
 use App\Models\VacationEntitlement;
 use App\Models\WorkSchedule;
+use EduKSX\Core\Auth\Passkeys;
 
 /** Alle Angaben zu einer Person in einem Format für die Auskunft (DB-Standard B8). */
 final class PersonalExport
@@ -45,6 +46,7 @@ final class PersonalExport
             'annual_plans' => AnnualPlan::query()->where('user_id', $id)->orderBy('starts_on')->get()->map(Present::annualPlan(...))->all(),
             'annual_work_entries' => AnnualWorkEntry::query()->where('user_id', $id)->orderBy('worked_on')->get()->map(Present::annualEntry(...))->all(),
             'push_subscriptions' => PushSubscription::query()->where('user_id', $id)->get()->map(Present::pushSubscription(...))->all(),
+            'passkeys' => Passkeys::forOwner($id),
             'device_sessions' => DeviceSession::query()->where('user_id', $id)->get()->map(Present::device(...))->all(),
         ];
     }

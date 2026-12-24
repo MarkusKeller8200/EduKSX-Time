@@ -1,6 +1,12 @@
+/** Merkmal gegen fremde Anfragen für Wege ausserhalb der API (Laravel, Cookie `XSRF-TOKEN`). */
+const csrfToken = (): string =>
+    decodeURIComponent(
+        /(?:^|; )XSRF-TOKEN=([^;]*)/.exec(document.cookie)?.[1] ?? '',
+    );
+
 /**
- * Anfragen an die eigene API (`/api/v1`): gleiche Herkunft, Kopfzeile gegen fremde Seiten (RequireAppRequest), Fehler
- * als RFC 9457. Wirft nie: Ohne Verbindung ist `status` 0.
+ * Anfragen an die eigene API (`/api/v1`) oder mit führendem Schrägstrich an einen eigenen Weg mit JSON-Antwort (Passkeys):
+ * gleiche Herkunft, Kopfzeile gegen fremde Seiten (RequireAppRequest), Fehler als RFC 9457. Wirft nie: Ohne Verbindung ist `status` 0.
  */
 export type ApiResult<T> = {
     ok: boolean;
@@ -27,21 +33,27 @@ export async function api<T>(
 ): Promise<ApiResult<T>> {
     let response: Response;
     try {
-        response = await fetch(`/api/v1/${path}`, {
-            method,
-            credentials: 'same-origin',
-            cache: 'no-store',
-            signal: AbortSignal.timeout(20_000),
-            headers: {
-                Accept: 'application/json',
-                'X-EduKSX-App': 'time',
-                ...(body === undefined
-                    ? {}
-                    : { 'Content-Type': 'application/json' }),
-                ...(etag ? { 'If-Match': etag } : {}),
+        response = await fetch(
+            path.startsWith('/') ? path : `/api/v1/${path}`,
+            {
+                method,
+                credentials: 'same-origin',
+                cache: 'no-store',
+                signal: AbortSignal.timeout(20_000),
+                headers: {
+                    Accept: 'application/json',
+                    'X-EduKSX-App': 'time',
+                    ...(path.startsWith('/')
+                        ? { 'X-XSRF-TOKEN': csrfToken() }
+                        : {}),
+                    ...(body === undefined
+                        ? {}
+                        : { 'Content-Type': 'application/json' }),
+                    ...(etag ? { 'If-Match': etag } : {}),
+                },
+                ...(body === undefined ? {} : { body: JSON.stringify(body) }),
             },
-            ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-        });
+        );
     } catch {
         return failure(0, 'Keine Verbindung. Bitte später nochmals versuchen.');
     }
@@ -83,6 +95,8 @@ function message(status: number, problem: Problem): string {
     switch (status) {
         case 401:
             return 'Die Anmeldung ist abgelaufen. Bitte neu anmelden.';
+        case 419:
+            return 'Die Seite ist abgelaufen. Bitte neu laden.';
         case 412:
             return 'Jemand hat den Eintrag inzwischen geändert. Bitte die Seite neu laden.';
         case 429:

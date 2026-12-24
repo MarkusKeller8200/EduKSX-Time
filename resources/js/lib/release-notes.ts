@@ -8,6 +8,7 @@ export const RELEASE_NOTES: ReleaseNote[] = [
         points: [
             'Sie stempeln mit einem Tipp: Kommen, Pause, Gehen.',
             'Das geht auch ohne Internet. EduKSX-Time sendet die Buchungen später.',
+            'Sie melden sich mit einem Passkey an: mit PIN, Finger oder Gesicht statt mit einem Passwort.',
             'Sie sehen, wie lange Sie heute gearbeitet haben und wann Ihr Soll erreicht ist.',
             'Vergessen zu gehen? Sie tragen die Zeit nach.',
             'Falsch gestempelt? Sie beantragen eine Korrektur.',
