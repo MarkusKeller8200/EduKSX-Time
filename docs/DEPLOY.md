@@ -36,7 +36,8 @@ Alle Personen sind erfunden. Das Passwort ist überall `Muster-Stempeluhr-2027`.
 | `sara.leitung@schule.example` | Schulverwaltung, vorgesetzt | ja |
 | `admin@schule.example` | Administration | ja |
 
-Für den zweiten Faktor das Geheimnis `JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP` in einer Authenticator-App eintragen. Es gilt nur für die
+Den Code für den zweiten Faktor zeigt [`scripts/einmalpasswort-demo.html`](../scripts/einmalpasswort-demo.html): herunterladen und im
+Browser öffnen, sie braucht kein Netz. Oder das Geheimnis `JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP` in einer Authenticator-App eintragen. Es gilt nur für die
 Demo. Die Demo lässt sich mit `APP_ENV=production` nicht laden.
 
 Installieren lässt sich die Stempel-App auf demselben Rechner über `http://localhost:8180`. Auf dem Handy verlangt der Browser

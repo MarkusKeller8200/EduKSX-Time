@@ -90,7 +90,9 @@
         ],
         "pre-package-uninstall": [
             "Illuminate\\Foundation\\ComposerScripts::prePackageUninstall"
-        ]
+        ],
+        "analyse": "@php vendor/bin/phpstan analyse --no-progress --memory-limit=1G",
+        "test:coverage": "@php vendor/bin/eduksx-coverage --run --min=80 --path=app"
     },
     "extra": {
         "laravel": {

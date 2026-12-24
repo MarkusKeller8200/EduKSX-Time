@@ -12,6 +12,7 @@ import {
     TableHeader,
     TableRow,
     Textarea,
+    Checkbox,
 } from '@eduksx/ui';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
@@ -324,10 +325,9 @@ function CorrectionForm({ date, day, corrections, bookingTypes }: Props) {
                         >
                             Entfernen
                         </Button>
-                        <label className="col-span-full flex items-center gap-2 text-sm text-muted-foreground">
-                            <input
-                                type="checkbox"
-                                className="size-4"
+                        <div className="col-span-full">
+                            <Checkbox
+                                label="nach Mitternacht"
                                 checked={row.isNextDay}
                                 onChange={(e) =>
                                     update(row.key, {
@@ -335,8 +335,7 @@ function CorrectionForm({ date, day, corrections, bookingTypes }: Props) {
                                     })
                                 }
                             />
-                            nach Mitternacht
-                        </label>
+                        </div>
                     </div>
                 ))}
                 <Button variant="outline" className="w-fit" onClick={add}>

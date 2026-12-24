@@ -17,15 +17,13 @@
 
 ## Offen bzw. geplant
 
-| Punkt | Status |
-| --- | --- |
-| Entscheide TI5 (NFC), TI6 (Historie), TI7 (vorgesetzte Person) | Offen |
-| Werte ZU PRÜFEN: Pausenregel, Sollzeit, Aufbewahrung, Berufsauftrag | Offen |
-| Passkeys und OIDC (G-05), Row-Level-Security (G-06) | Offen |
-| Übernahme aus `staffing`, `planner`, `connect`; Visum mit `sign`; Zustellung an `flow` | Offen |
-| Ausnahme zu AN5 in EduKSX-Architektur nachführen (TI4) | Offen |
-| #1 Abgleich mit EduKSX-Architektur, #3 Vorabkontrolle | Offen |
-| Nachprüfung der Auflagen 1–11 | Offen |
+| Meilenstein | Issues | Status |
+| --- | --- | --- |
+| 0.1.0 – Grundgerüst und Stempeln | #1, #10 bis #14: Test durch Markus Keller | Im Test |
+| 0.1.0 – Grundgerüst und Stempeln | #3 Vorabkontrolle, #17 Personalrecht, #21 Auflagen und Nachweise | Offen |
+| 0.2.0 – Passkeys und Anbindung | #15 Passkeys, #16 Entscheide TI5 bis TI7, #18 bis #20 Anbindung und Mandantentrennung | Offen |
+
+Ohne Issue in diesem Repository: Ausnahme zu AN5 (TI4) in EduKSX-Architektur nachführen (Offen).
 
 ## Technik
 
