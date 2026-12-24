@@ -17,7 +17,7 @@ danach wird er geschlossen.
 
 **Offene Issues und ihr Status**
 
-Siehe [PROJEKTSTAND.md](PROJEKTSTAND.md) › «Offen bzw. geplant». #1 und #10 bis #14 stehen auf `_3 Beta-Test`, #3, #17 und #21 im
+Siehe [PROJEKTSTAND.md](PROJEKTSTAND.md) › «Offen bzw. geplant». #1, #10 bis #14 und #23 stehen auf `_3 Beta-Test`, #3, #17 und #21 im
 Meilenstein 0.1.0 und #15, #16, #18 bis #20 im Meilenstein 0.2.0 auf `triage` (**nicht umgesetzt**, erst nach Freigabe).
 
 **Aufgaben für die nächste Version**
