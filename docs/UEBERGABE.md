@@ -1,38 +1,42 @@
 # Übergabe an einen neuen Chat – EduKSX-Time
 
-Stand: **JJJJ-MM-TT (hh:mm)** – ein Satz zum Stand (letztes Release, laufender Meilenstein, was im Beta-Test ist).
+Stand: **2026-12-24** – Modul nach dem Konzept umgesetzt, erster Pull Request, noch kein Release.
 [PROJEKTSTAND.md](PROJEKTSTAND.md) (aktuell), [PROJEKTSTAND-ARCHIV.md](PROJEKTSTAND-ARCHIV.md) (Verlauf), Konzepte in
 `docs/KONZEPT-*.md`. Bei jeder Übergabe nachführen, spätestens wenn in einem Chat oder Thread alles erledigt ist –
 danach wird er geschlossen.
 
-## Start nächster Chat (Übergabe JJJJ-MM-TT, hh:mm)
+## Start nächster Chat (Übergabe 2026-12-24)
 
-**Zuerst lesen:** CLAUDE.md → AGENTS.md → dieser Abschnitt → PROJEKTSTAND.md → passende `KONZEPT-*.md`.
+**Zuerst lesen:** CLAUDE.md → AGENTS.md → dieser Abschnitt → PROJEKTSTAND.md → [KONZEPT-TIME.md](KONZEPT-TIME.md) Kapitel 6.
 
 **Stand Code und CI**
 
-- `main` = `abc1234` (kurz, was der letzte Commit war). Arbeitsbaum sauber? CI auf `main` grün?
-- Letztes Release **v0.1.0** (Datum). Release in Arbeit? Nächstes nur auf ausdrückliche Freigabe.
-- Prüfen: `composer ci:check` (Anzahl Tests, Dauer); weitere Prüfungen mit Befehl.
+- Zweig `claude/project-thread-fht033` mit dem ganzen Modul; nach dem Merge gilt `main`.
+- Noch kein Release. Das erste (0.1.0) nur auf ausdrückliche Freigabe.
+- Prüfen: `composer ci:check` und `npm test`, je unter einer Minute.
 
 **Offene Issues und ihr Status**
 
-| Issue | Meilenstein   | Status         | Inhalt / Testliste                                               |
-| ----- | ------------- | -------------- | ---------------------------------------------------------------- |
-| #1    | 0.2.0 – Thema | `_3 Beta-Test` | was zu testen ist                                                |
-| #2    | Funktionen    | `_1 bereit`    | **nicht umgesetzt** – erst auf Wort von Projektverantwortliche:r |
+| Issue | Inhalt | Status |
+| --- | --- | --- |
+| #1 | Abgleich mit EduKSX-Architektur | Offen |
+| #3 | Datenschutz: Vorabkontrolle klären | Offen |
 
-Schliessen erst nach «getestet ok» bzw. abgehakter Testliste, ohne Status-Label und mit Versions-Meilenstein.
+**Aufgaben für die nächste Version**
 
-**Aufgaben für die nächste Version** (aus Chats; je ein Issue mit `triage` im Meilenstein der nächsten Version)
+- Die offenen Punkte aus [PROJEKTSTAND.md](PROJEKTSTAND.md), als Issue mit `triage` nach dem Test.
+- Nach dem Merge: Probelauf des Workflows «Einstellungen anwenden».
+- `[konformitaet] von_hand_erledigt` in `.github/blueprint.toml` ist leer. Die von Hand gesetzten Einstellungen trägt nur ein, wer
+  sie geprüft hat und die Zustimmung von Markus Keller hat.
 
-- #n – Kurztext (oder «keine»)
-
-**Abgelegte Dateien aus Chats:** `docs/plan/…`, `docs/berichte/…`, `docs/entscheide/…`, `docs/pruefung/…` (oder «keine»)
+**Abgelegte Dateien aus Chats:** keine
 
 **Hinweise für die Arbeit**
 
-- Werkzeuge, Testdaten, Stolpersteine (z. B. Cache, Zugänge, was nur von Hand geht).
+- Demo mit erfundenen Personen: `bash scripts/deploy-lokal.sh`, Zugänge in [DEPLOY.md](DEPLOY.md).
+- `public/hilfe` darf nicht entstehen, der Ordner verdeckt die Seite `/hilfe`. Bilder liegen in `public/bilder/hilfe`.
+- Jede neue Seite gehört in die Sitemap, sonst schlägt `SitemapTest` fehl.
+- Ändert ein Recht, `php artisan eduksx:rollen-rechte` ausführen und `x-eduksx-ability` in der OpenAPI nachführen.
 
 **Arbeitsregeln** (siehe AGENTS.md)
 
@@ -46,11 +50,16 @@ Schliessen erst nach «getestet ok» bzw. abgehakter Testliste, ohne Status-Labe
 Neueste oben. Je Sitzung: Datum und Zeit, Thema, umgesetzte Issues, Entscheide (mit Datum), Offenes. Ältere Sitzungen
 gelegentlich gekürzt nach `PROJEKTSTAND-ARCHIV.md` verschieben.
 
-### Sitzung JJJJ-MM-TT (hh:mm–) – Thema
+### Sitzung 2026-12-24 – Modul aufgebaut
 
-- …
+- Blueprint angewendet, Schritte 1 bis 4 des Konzepts umgesetzt, Docker und Skript fürs lokale Deployment.
+- Unabhängige Datenschutzprüfung: 11 Befunde, behoben, Nachprüfung offen.
+- Offen: siehe oben.
 
 ## Entscheide
 
 Beschlüsse mit Datum, damit sie nicht erneut diskutiert werden («Entscheid JJJJ-MM-TT: …»). Dauerhafte Regeln
 gehören zusätzlich in AGENTS.md.
+
+- Entscheid 2026-12-24 (Auftrag im Chat): alle Themen des Konzepts umsetzen.
+- Entscheid 2026-12-24 (Kachel): TI3 und TI4, siehe Konzept.

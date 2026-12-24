@@ -65,6 +65,7 @@
         "tags": [
           "Stempeln"
         ],
+        "x-eduksx-ability": "own_time.read",
         "responses": {
           "200": {
             "description": "Erfolg",
@@ -106,7 +107,15 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "device": []
+          }
+        ]
       }
     },
     "/api/v1/me/bookings": {
@@ -117,6 +126,7 @@
         "tags": [
           "Stempeln"
         ],
+        "x-eduksx-ability": "own_time.write",
         "requestBody": {
           "required": true,
           "content": {
@@ -198,7 +208,15 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "device": []
+          }
+        ]
       },
       "get": {
         "operationId": "listBookings",
@@ -207,6 +225,7 @@
         "tags": [
           "Eigene Zeiten"
         ],
+        "x-eduksx-ability": "own_time.read",
         "parameters": [
           {
             "name": "cursor",
@@ -215,7 +234,8 @@
             "description": "Cursor aus meta",
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "eyJpZCI6MTIwfQ"
           },
           {
             "name": "limit",
@@ -227,7 +247,8 @@
               "minimum": 1,
               "maximum": 200,
               "default": 50
-            }
+            },
+            "example": 50
           },
           {
             "name": "from",
@@ -237,7 +258,8 @@
             "schema": {
               "type": "string",
               "format": "date"
-            }
+            },
+            "example": "2027-03-01"
           },
           {
             "name": "until",
@@ -247,7 +269,8 @@
             "schema": {
               "type": "string",
               "format": "date"
-            }
+            },
+            "example": "2027-03-31"
           }
         ],
         "responses": {
@@ -307,6 +330,7 @@
         "tags": [
           "Stempeln"
         ],
+        "x-eduksx-ability": "own_time.write",
         "requestBody": {
           "required": true,
           "content": {
@@ -378,7 +402,15 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "device": []
+          }
+        ]
       }
     },
     "/api/v1/me/bookings/{id}/cancellation": {
@@ -389,6 +421,7 @@
         "tags": [
           "Stempeln"
         ],
+        "x-eduksx-ability": "own_time.write",
         "parameters": [
           {
             "name": "id",
@@ -397,7 +430,8 @@
             "schema": {
               "type": "string",
               "format": "uuid"
-            }
+            },
+            "example": "0198f2a4-7c1e-7b3a-9d52-3f6a1b2c4d5e"
           }
         ],
         "responses": {
@@ -471,7 +505,15 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "device": []
+          }
+        ]
       }
     },
     "/api/v1/me/bookings/clock-out-backdate": {
@@ -482,6 +524,7 @@
         "tags": [
           "Stempeln"
         ],
+        "x-eduksx-ability": "own_time.write",
         "requestBody": {
           "required": true,
           "content": {
@@ -563,7 +606,15 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "device": []
+          }
+        ]
       }
     },
     "/api/v1/me/days/{date}": {
@@ -574,6 +625,7 @@
         "tags": [
           "Stempeln"
         ],
+        "x-eduksx-ability": "own_time.read",
         "parameters": [
           {
             "name": "date",
@@ -582,7 +634,8 @@
             "schema": {
               "type": "string",
               "format": "date"
-            }
+            },
+            "example": "2027-03-15"
           }
         ],
         "responses": {
@@ -636,7 +689,15 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "device": []
+          }
+        ]
       }
     },
     "/api/v1/me/history": {
@@ -647,6 +708,7 @@
         "tags": [
           "Eigene Zeiten"
         ],
+        "x-eduksx-ability": "own_time.read",
         "responses": {
           "200": {
             "description": "Erfolg",
@@ -704,6 +766,7 @@
         "tags": [
           "Eigene Zeiten"
         ],
+        "x-eduksx-ability": "own_time.read",
         "parameters": [
           {
             "name": "cursor",
@@ -712,7 +775,8 @@
             "description": "Cursor aus meta",
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "eyJpZCI6MTIwfQ"
           },
           {
             "name": "limit",
@@ -724,7 +788,8 @@
               "minimum": 1,
               "maximum": 200,
               "default": 50
-            }
+            },
+            "example": 50
           }
         ],
         "responses": {
@@ -782,6 +847,7 @@
         "tags": [
           "Eigene Zeiten"
         ],
+        "x-eduksx-ability": "own_time.write",
         "requestBody": {
           "required": true,
           "content": {
@@ -869,6 +935,7 @@
         "tags": [
           "Eigene Zeiten"
         ],
+        "x-eduksx-ability": "own_time.write",
         "parameters": [
           {
             "name": "id",
@@ -877,7 +944,8 @@
             "schema": {
               "type": "string",
               "format": "uuid"
-            }
+            },
+            "example": "0198f2a4-7c1e-7b3a-9d52-3f6a1b2c4d5e"
           }
         ],
         "responses": {
@@ -960,6 +1028,7 @@
         "tags": [
           "Eigene Zeiten"
         ],
+        "x-eduksx-ability": "own_time.read",
         "parameters": [
           {
             "name": "cursor",
@@ -968,7 +1037,8 @@
             "description": "Cursor aus meta",
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "eyJpZCI6MTIwfQ"
           },
           {
             "name": "limit",
@@ -980,7 +1050,8 @@
               "minimum": 1,
               "maximum": 200,
               "default": 50
-            }
+            },
+            "example": 50
           }
         ],
         "responses": {
@@ -1038,6 +1109,7 @@
         "tags": [
           "Eigene Zeiten"
         ],
+        "x-eduksx-ability": "own_time.write",
         "requestBody": {
           "required": true,
           "content": {
@@ -1125,6 +1197,7 @@
         "tags": [
           "Eigene Zeiten"
         ],
+        "x-eduksx-ability": "own_time.write",
         "parameters": [
           {
             "name": "id",
@@ -1133,7 +1206,8 @@
             "schema": {
               "type": "string",
               "format": "uuid"
-            }
+            },
+            "example": "0198f2a4-7c1e-7b3a-9d52-3f6a1b2c4d5e"
           }
         ],
         "responses": {
@@ -1216,6 +1290,7 @@
         "tags": [
           "Eigene Zeiten"
         ],
+        "x-eduksx-ability": "own_time.read",
         "parameters": [
           {
             "name": "month",
@@ -1225,7 +1300,8 @@
             "schema": {
               "type": "string",
               "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
-            }
+            },
+            "example": "2027-03"
           }
         ],
         "responses": {
@@ -1295,6 +1371,7 @@
         "tags": [
           "Eigene Zeiten"
         ],
+        "x-eduksx-ability": "own_time.write",
         "parameters": [
           {
             "name": "month",
@@ -1304,7 +1381,8 @@
             "schema": {
               "type": "string",
               "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
-            }
+            },
+            "example": "2027-03"
           }
         ],
         "responses": {
@@ -1394,6 +1472,7 @@
         "tags": [
           "Eigene Zeiten"
         ],
+        "x-eduksx-ability": "own_time.read",
         "parameters": [
           {
             "name": "id",
@@ -1402,7 +1481,8 @@
             "schema": {
               "type": "string",
               "format": "uuid"
-            }
+            },
+            "example": "0198f2a4-7c1e-7b3a-9d52-3f6a1b2c4d5e"
           }
         ],
         "responses": {
@@ -1472,6 +1552,7 @@
         "tags": [
           "Eigene Zeiten"
         ],
+        "x-eduksx-ability": "own_time.read",
         "parameters": [
           {
             "name": "cursor",
@@ -1480,7 +1561,8 @@
             "description": "Cursor aus meta",
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "eyJpZCI6MTIwfQ"
           },
           {
             "name": "limit",
@@ -1492,7 +1574,8 @@
               "minimum": 1,
               "maximum": 200,
               "default": 50
-            }
+            },
+            "example": 50
           }
         ],
         "responses": {
@@ -1550,6 +1633,7 @@
         "tags": [
           "Eigene Zeiten"
         ],
+        "x-eduksx-ability": "own_time.write",
         "requestBody": {
           "required": true,
           "content": {
@@ -1637,6 +1721,7 @@
         "tags": [
           "Eigene Zeiten"
         ],
+        "x-eduksx-ability": "own_time.write",
         "parameters": [
           {
             "name": "id",
@@ -1645,7 +1730,8 @@
             "schema": {
               "type": "string",
               "format": "uuid"
-            }
+            },
+            "example": "0198f2a4-7c1e-7b3a-9d52-3f6a1b2c4d5e"
           }
         ],
         "responses": {
@@ -1728,6 +1814,7 @@
         "tags": [
           "Eigene Zeiten"
         ],
+        "x-eduksx-ability": "own_time.read",
         "responses": {
           "200": {
             "description": "Erfolg",
@@ -1785,6 +1872,7 @@
         "tags": [
           "Eigene Zeiten"
         ],
+        "x-eduksx-ability": "own_time.write",
         "parameters": [
           {
             "name": "id",
@@ -1793,7 +1881,8 @@
             "schema": {
               "type": "string",
               "format": "uuid"
-            }
+            },
+            "example": "0198f2a4-7c1e-7b3a-9d52-3f6a1b2c4d5e"
           }
         ],
         "responses": {
@@ -1876,6 +1965,7 @@
         "tags": [
           "Eigene Zeiten"
         ],
+        "x-eduksx-ability": "own_time.read",
         "responses": {
           "200": {
             "description": "Erfolg",
@@ -1933,6 +2023,7 @@
         "tags": [
           "Eigene Zeiten"
         ],
+        "x-eduksx-ability": "own_time.read",
         "requestBody": {
           "required": true,
           "content": {
@@ -2013,6 +2104,7 @@
         "tags": [
           "Team"
         ],
+        "x-eduksx-ability": "team_time.decide",
         "parameters": [
           {
             "name": "cursor",
@@ -2021,7 +2113,8 @@
             "description": "Cursor aus meta",
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "eyJpZCI6MTIwfQ"
           },
           {
             "name": "limit",
@@ -2033,7 +2126,8 @@
               "minimum": 1,
               "maximum": 200,
               "default": 50
-            }
+            },
+            "example": 50
           },
           {
             "name": "status",
@@ -2047,7 +2141,8 @@
                 "approved",
                 "returned"
               ]
-            }
+            },
+            "example": "submitted"
           },
           {
             "name": "month",
@@ -2056,7 +2151,8 @@
             "description": "Monat JJJJ-MM",
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "2027-03"
           }
         ],
         "responses": {
@@ -2116,6 +2212,7 @@
         "tags": [
           "Team"
         ],
+        "x-eduksx-ability": "team_time.decide",
         "parameters": [
           {
             "name": "id",
@@ -2124,7 +2221,8 @@
             "schema": {
               "type": "string",
               "format": "uuid"
-            }
+            },
+            "example": "0198f2a4-7c1e-7b3a-9d52-3f6a1b2c4d5e"
           },
           {
             "name": "If-Match",
@@ -2133,7 +2231,8 @@
             "description": "ETag des gelesenen Stands",
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "\"3\""
           }
         ],
         "responses": {
@@ -2243,6 +2342,7 @@
         "tags": [
           "Team"
         ],
+        "x-eduksx-ability": "team_time.decide",
         "parameters": [
           {
             "name": "id",
@@ -2251,7 +2351,8 @@
             "schema": {
               "type": "string",
               "format": "uuid"
-            }
+            },
+            "example": "0198f2a4-7c1e-7b3a-9d52-3f6a1b2c4d5e"
           },
           {
             "name": "If-Match",
@@ -2260,7 +2361,8 @@
             "description": "ETag des gelesenen Stands",
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "\"3\""
           }
         ],
         "requestBody": {
@@ -2380,6 +2482,7 @@
         "tags": [
           "Team"
         ],
+        "x-eduksx-ability": "team_time.decide",
         "parameters": [
           {
             "name": "id",
@@ -2388,7 +2491,8 @@
             "schema": {
               "type": "string",
               "format": "uuid"
-            }
+            },
+            "example": "0198f2a4-7c1e-7b3a-9d52-3f6a1b2c4d5e"
           },
           {
             "name": "If-Match",
@@ -2397,7 +2501,8 @@
             "description": "ETag des gelesenen Stands",
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "\"3\""
           }
         ],
         "requestBody": {
@@ -2517,6 +2622,7 @@
         "tags": [
           "Team"
         ],
+        "x-eduksx-ability": "team_time.decide",
         "parameters": [
           {
             "name": "id",
@@ -2525,7 +2631,8 @@
             "schema": {
               "type": "string",
               "format": "uuid"
-            }
+            },
+            "example": "0198f2a4-7c1e-7b3a-9d52-3f6a1b2c4d5e"
           },
           {
             "name": "If-Match",
@@ -2534,7 +2641,8 @@
             "description": "ETag des gelesenen Stands",
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "\"3\""
           }
         ],
         "requestBody": {
@@ -2654,6 +2762,7 @@
         "tags": [
           "Regeln"
         ],
+        "x-eduksx-ability": "time_rules.read",
         "parameters": [
           {
             "name": "cursor",
@@ -2662,7 +2771,8 @@
             "description": "Cursor aus meta",
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "eyJpZCI6MTIwfQ"
           },
           {
             "name": "limit",
@@ -2674,7 +2784,8 @@
               "minimum": 1,
               "maximum": 200,
               "default": 50
-            }
+            },
+            "example": 50
           }
         ],
         "responses": {
@@ -2732,6 +2843,7 @@
         "tags": [
           "Regeln"
         ],
+        "x-eduksx-ability": "time_rules.write",
         "requestBody": {
           "required": true,
           "content": {
@@ -2819,6 +2931,7 @@
         "tags": [
           "Regeln"
         ],
+        "x-eduksx-ability": "time_rules.write",
         "parameters": [
           {
             "name": "id",
@@ -2827,7 +2940,8 @@
             "schema": {
               "type": "string",
               "format": "uuid"
-            }
+            },
+            "example": "0198f2a4-7c1e-7b3a-9d52-3f6a1b2c4d5e"
           },
           {
             "name": "If-Match",
@@ -2836,7 +2950,8 @@
             "description": "ETag des gelesenen Stands",
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "\"3\""
           }
         ],
         "requestBody": {
@@ -2954,6 +3069,7 @@
         "tags": [
           "Regeln"
         ],
+        "x-eduksx-ability": "time_rules.write",
         "parameters": [
           {
             "name": "id",
@@ -2962,7 +3078,8 @@
             "schema": {
               "type": "string",
               "format": "uuid"
-            }
+            },
+            "example": "0198f2a4-7c1e-7b3a-9d52-3f6a1b2c4d5e"
           },
           {
             "name": "If-Match",
@@ -2971,7 +3088,8 @@
             "description": "ETag des gelesenen Stands",
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "\"3\""
           }
         ],
         "responses": {
@@ -3074,6 +3192,7 @@
         "tags": [
           "Regeln"
         ],
+        "x-eduksx-ability": "time_rules.read",
         "parameters": [
           {
             "name": "cursor",
@@ -3082,7 +3201,8 @@
             "description": "Cursor aus meta",
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "eyJpZCI6MTIwfQ"
           },
           {
             "name": "limit",
@@ -3094,7 +3214,8 @@
               "minimum": 1,
               "maximum": 200,
               "default": 50
-            }
+            },
+            "example": 50
           }
         ],
         "responses": {
@@ -3152,6 +3273,7 @@
         "tags": [
           "Regeln"
         ],
+        "x-eduksx-ability": "time_rules.write",
         "requestBody": {
           "required": true,
           "content": {
@@ -3239,6 +3361,7 @@
         "tags": [
           "Regeln"
         ],
+        "x-eduksx-ability": "time_rules.write",
         "parameters": [
           {
             "name": "id",
@@ -3247,7 +3370,8 @@
             "schema": {
               "type": "string",
               "format": "uuid"
-            }
+            },
+            "example": "0198f2a4-7c1e-7b3a-9d52-3f6a1b2c4d5e"
           },
           {
             "name": "If-Match",
@@ -3256,7 +3380,8 @@
             "description": "ETag des gelesenen Stands",
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "\"3\""
           }
         ],
         "requestBody": {
@@ -3376,6 +3501,7 @@
         "tags": [
           "Regeln"
         ],
+        "x-eduksx-ability": "time_rules.read",
         "parameters": [
           {
             "name": "cursor",
@@ -3384,7 +3510,8 @@
             "description": "Cursor aus meta",
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "eyJpZCI6MTIwfQ"
           },
           {
             "name": "limit",
@@ -3396,7 +3523,8 @@
               "minimum": 1,
               "maximum": 200,
               "default": 50
-            }
+            },
+            "example": 50
           }
         ],
         "responses": {
@@ -3454,6 +3582,7 @@
         "tags": [
           "Regeln"
         ],
+        "x-eduksx-ability": "time_rules.write",
         "requestBody": {
           "required": true,
           "content": {
@@ -3541,6 +3670,7 @@
         "tags": [
           "Regeln"
         ],
+        "x-eduksx-ability": "time_rules.write",
         "parameters": [
           {
             "name": "id",
@@ -3549,7 +3679,8 @@
             "schema": {
               "type": "string",
               "format": "uuid"
-            }
+            },
+            "example": "0198f2a4-7c1e-7b3a-9d52-3f6a1b2c4d5e"
           },
           {
             "name": "If-Match",
@@ -3558,7 +3689,8 @@
             "description": "ETag des gelesenen Stands",
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "\"3\""
           }
         ],
         "requestBody": {
@@ -3678,6 +3810,7 @@
         "tags": [
           "Regeln"
         ],
+        "x-eduksx-ability": "time_rules.read",
         "parameters": [
           {
             "name": "cursor",
@@ -3686,7 +3819,8 @@
             "description": "Cursor aus meta",
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "eyJpZCI6MTIwfQ"
           },
           {
             "name": "limit",
@@ -3698,7 +3832,8 @@
               "minimum": 1,
               "maximum": 200,
               "default": 50
-            }
+            },
+            "example": 50
           },
           {
             "name": "year",
@@ -3707,7 +3842,8 @@
             "description": "Jahr",
             "schema": {
               "type": "integer"
-            }
+            },
+            "example": 2027
           }
         ],
         "responses": {
@@ -3765,6 +3901,7 @@
         "tags": [
           "Regeln"
         ],
+        "x-eduksx-ability": "time_rules.write",
         "requestBody": {
           "required": true,
           "content": {
@@ -3852,6 +3989,7 @@
         "tags": [
           "Regeln"
         ],
+        "x-eduksx-ability": "time_rules.write",
         "parameters": [
           {
             "name": "id",
@@ -3860,7 +3998,8 @@
             "schema": {
               "type": "string",
               "format": "uuid"
-            }
+            },
+            "example": "0198f2a4-7c1e-7b3a-9d52-3f6a1b2c4d5e"
           },
           {
             "name": "If-Match",
@@ -3869,7 +4008,8 @@
             "description": "ETag des gelesenen Stands",
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "\"3\""
           }
         ],
         "requestBody": {
@@ -3987,6 +4127,7 @@
         "tags": [
           "Regeln"
         ],
+        "x-eduksx-ability": "time_rules.write",
         "parameters": [
           {
             "name": "id",
@@ -3995,7 +4136,8 @@
             "schema": {
               "type": "string",
               "format": "uuid"
-            }
+            },
+            "example": "0198f2a4-7c1e-7b3a-9d52-3f6a1b2c4d5e"
           },
           {
             "name": "If-Match",
@@ -4004,7 +4146,8 @@
             "description": "ETag des gelesenen Stands",
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "\"3\""
           }
         ],
         "responses": {
@@ -4107,6 +4250,7 @@
         "tags": [
           "Regeln"
         ],
+        "x-eduksx-ability": "time_rules.write",
         "requestBody": {
           "required": true,
           "content": {
@@ -4194,6 +4338,7 @@
         "tags": [
           "Personen"
         ],
+        "x-eduksx-ability": "people.read_schedules",
         "parameters": [
           {
             "name": "cursor",
@@ -4202,7 +4347,8 @@
             "description": "Cursor aus meta",
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "eyJpZCI6MTIwfQ"
           },
           {
             "name": "limit",
@@ -4214,7 +4360,8 @@
               "minimum": 1,
               "maximum": 200,
               "default": 50
-            }
+            },
+            "example": 50
           },
           {
             "name": "user_id",
@@ -4224,7 +4371,8 @@
             "schema": {
               "type": "string",
               "format": "uuid"
-            }
+            },
+            "example": "0198f2a4-7c1e-7b3a-9d52-3f6a1b2c4d5e"
           }
         ],
         "responses": {
@@ -4282,6 +4430,7 @@
         "tags": [
           "Personen"
         ],
+        "x-eduksx-ability": "people.write_schedules",
         "requestBody": {
           "required": true,
           "content": {
@@ -4369,6 +4518,7 @@
         "tags": [
           "Personen"
         ],
+        "x-eduksx-ability": "people.write_schedules",
         "parameters": [
           {
             "name": "id",
@@ -4377,7 +4527,8 @@
             "schema": {
               "type": "string",
               "format": "uuid"
-            }
+            },
+            "example": "0198f2a4-7c1e-7b3a-9d52-3f6a1b2c4d5e"
           },
           {
             "name": "If-Match",
@@ -4386,7 +4537,8 @@
             "description": "ETag des gelesenen Stands",
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "\"3\""
           }
         ],
         "requestBody": {
@@ -4504,6 +4656,7 @@
         "tags": [
           "Personen"
         ],
+        "x-eduksx-ability": "people.write_schedules",
         "parameters": [
           {
             "name": "id",
@@ -4512,7 +4665,8 @@
             "schema": {
               "type": "string",
               "format": "uuid"
-            }
+            },
+            "example": "0198f2a4-7c1e-7b3a-9d52-3f6a1b2c4d5e"
           },
           {
             "name": "If-Match",
@@ -4521,7 +4675,8 @@
             "description": "ETag des gelesenen Stands",
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "\"3\""
           }
         ],
         "responses": {
@@ -4624,6 +4779,7 @@
         "tags": [
           "Personen"
         ],
+        "x-eduksx-ability": "people.write_schedules",
         "requestBody": {
           "required": true,
           "content": {
@@ -4711,6 +4867,7 @@
         "tags": [
           "Personen"
         ],
+        "x-eduksx-ability": "people.write_schedules",
         "requestBody": {
           "required": true,
           "content": {
@@ -4798,6 +4955,7 @@
         "tags": [
           "Personen"
         ],
+        "x-eduksx-ability": "people.write_schedules",
         "parameters": [
           {
             "name": "id",
@@ -4806,7 +4964,8 @@
             "schema": {
               "type": "string",
               "format": "uuid"
-            }
+            },
+            "example": "0198f2a4-7c1e-7b3a-9d52-3f6a1b2c4d5e"
           },
           {
             "name": "If-Match",
@@ -4815,7 +4974,8 @@
             "description": "ETag des gelesenen Stands",
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "\"3\""
           }
         ],
         "responses": {
@@ -4918,6 +5078,7 @@
         "tags": [
           "Personen"
         ],
+        "x-eduksx-ability": "people.write_schedules",
         "requestBody": {
           "required": true,
           "content": {
@@ -5005,6 +5166,7 @@
         "tags": [
           "Personen"
         ],
+        "x-eduksx-ability": "people.write_schedules",
         "parameters": [
           {
             "name": "id",
@@ -5013,7 +5175,8 @@
             "schema": {
               "type": "string",
               "format": "uuid"
-            }
+            },
+            "example": "0198f2a4-7c1e-7b3a-9d52-3f6a1b2c4d5e"
           },
           {
             "name": "If-Match",
@@ -5022,7 +5185,8 @@
             "description": "ETag des gelesenen Stands",
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "\"3\""
           }
         ],
         "responses": {
@@ -5125,6 +5289,7 @@
         "tags": [
           "Personen"
         ],
+        "x-eduksx-ability": "people.write_schedules",
         "requestBody": {
           "required": true,
           "content": {
@@ -5212,6 +5377,7 @@
         "tags": [
           "Personen"
         ],
+        "x-eduksx-ability": "month_closings.read_totals",
         "parameters": [
           {
             "name": "cursor",
@@ -5220,7 +5386,8 @@
             "description": "Cursor aus meta",
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "eyJpZCI6MTIwfQ"
           },
           {
             "name": "limit",
@@ -5232,7 +5399,8 @@
               "minimum": 1,
               "maximum": 200,
               "default": 50
-            }
+            },
+            "example": 50
           },
           {
             "name": "month",
@@ -5241,7 +5409,8 @@
             "description": "Monat JJJJ-MM",
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "2027-03"
           }
         ],
         "responses": {
@@ -5301,6 +5470,7 @@
         "tags": [
           "Administration"
         ],
+        "x-eduksx-ability": "accounts.manage",
         "parameters": [
           {
             "name": "cursor",
@@ -5309,7 +5479,8 @@
             "description": "Cursor aus meta",
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "eyJpZCI6MTIwfQ"
           },
           {
             "name": "limit",
@@ -5321,7 +5492,8 @@
               "minimum": 1,
               "maximum": 200,
               "default": 50
-            }
+            },
+            "example": 50
           }
         ],
         "responses": {
@@ -5379,6 +5551,7 @@
         "tags": [
           "Administration"
         ],
+        "x-eduksx-ability": "accounts.manage",
         "requestBody": {
           "required": true,
           "content": {
@@ -5476,6 +5649,7 @@
         "tags": [
           "Administration"
         ],
+        "x-eduksx-ability": "accounts.manage",
         "parameters": [
           {
             "name": "id",
@@ -5484,7 +5658,8 @@
             "schema": {
               "type": "string",
               "format": "uuid"
-            }
+            },
+            "example": "0198f2a4-7c1e-7b3a-9d52-3f6a1b2c4d5e"
           },
           {
             "name": "If-Match",
@@ -5493,7 +5668,8 @@
             "description": "ETag des gelesenen Stands",
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "\"3\""
           }
         ],
         "requestBody": {
@@ -5623,6 +5799,7 @@
         "tags": [
           "Administration"
         ],
+        "x-eduksx-ability": "accounts.manage",
         "parameters": [
           {
             "name": "id",
@@ -5631,7 +5808,8 @@
             "schema": {
               "type": "string",
               "format": "uuid"
-            }
+            },
+            "example": "0198f2a4-7c1e-7b3a-9d52-3f6a1b2c4d5e"
           },
           {
             "name": "If-Match",
@@ -5640,7 +5818,8 @@
             "description": "ETag des gelesenen Stands",
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "\"3\""
           }
         ],
         "requestBody": {
@@ -5770,6 +5949,7 @@
         "tags": [
           "Administration"
         ],
+        "x-eduksx-ability": "accounts.manage",
         "parameters": [
           {
             "name": "id",
@@ -5778,7 +5958,8 @@
             "schema": {
               "type": "string",
               "format": "uuid"
-            }
+            },
+            "example": "0198f2a4-7c1e-7b3a-9d52-3f6a1b2c4d5e"
           },
           {
             "name": "If-Match",
@@ -5787,7 +5968,8 @@
             "description": "ETag des gelesenen Stands",
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "\"3\""
           }
         ],
         "responses": {
@@ -5907,6 +6089,7 @@
         "tags": [
           "Administration"
         ],
+        "x-eduksx-ability": "accounts.manage",
         "parameters": [
           {
             "name": "id",
@@ -5915,7 +6098,8 @@
             "schema": {
               "type": "string",
               "format": "uuid"
-            }
+            },
+            "example": "0198f2a4-7c1e-7b3a-9d52-3f6a1b2c4d5e"
           },
           {
             "name": "If-Match",
@@ -5924,7 +6108,8 @@
             "description": "ETag des gelesenen Stands",
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "\"3\""
           }
         ],
         "responses": {
@@ -6044,6 +6229,7 @@
         "tags": [
           "Administration"
         ],
+        "x-eduksx-ability": "system.read",
         "responses": {
           "200": {
             "description": "Erfolg",
@@ -6099,6 +6285,7 @@
         "tags": [
           "Administration"
         ],
+        "x-eduksx-ability": "system.write",
         "requestBody": {
           "required": true,
           "content": {

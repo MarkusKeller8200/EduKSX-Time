@@ -5,3 +5,24 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 **Unveröffentlicht**; `python3 .github/blueprint/release.py set X.Y.Z --commit` macht daraus eine Version.
 
 ## [Unveröffentlicht]
+
+### Neu
+
+- Stempel-App: kommen, Pause, gehen mit Buchungsart, laufender Zeit, Tagesachse mit Soll-Marke, Zurücknehmen in den ersten zwei
+  Minuten und Nachtragen eines vergessenen Gehens. Installierbar, hell und dunkel, auch ohne Netz.
+- Verbundenes Gerät: lange, widerrufbare Sitzung, die nur stempeln und den heutigen Tag zeigen darf.
+- Verlauf, Monat mit Saldovortrag und Ferien, Monatsabschluss mit Visum und eingefrorenen Werten.
+- Abwesenheiten und Korrekturen als Antrag mit Entscheid der vorgesetzten Person.
+- Team: offene Anträge und Monate zum Visieren, Einsicht wird protokolliert.
+- Jahresarbeitszeit der Lehrpersonen nach Berufsauftrag mit Kürzung und begrenztem Übertrag.
+- Verwaltung: Regeln mit Gültigkeit, Arbeitsmodelle, Ferienguthaben, Saldovorträge, Kalender mit den Feiertagen des Kantons
+  Zürich, Konten, Impressum, Betriebsstand, CSV-Export der Monatssummen.
+- Schnittstelle `/api/v1` mit OpenAPI 3.1, Darstellung unter `/api/docs` und Postman-Sammlung.
+- Hilfe mit Bildern, Datenschutz, Einsatz von KI, Impressum, Versionen und Sitemap.
+- Docker-Image und `scripts/deploy-lokal.sh` bzw. `.cmd`: Stand holen, zusammenführen, bauen und lokal als `eduksx-time` starten.
+- `docker/compose.yaml` für einen Server mit PostgreSQL 18.
+
+### Datenschutz
+
+- Täglicher Löschlauf nach Frist, Export der eigenen Daten, keine Diagnose bei Krankheit und Unfall. Die Befunde der Prüfung vom
+  24.12.2026 stehen im [Register der Auflagen](docs/DATENSCHUTZ-AUFLAGEN.md).

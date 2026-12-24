@@ -17,17 +17,28 @@ Geprüft hat jeweils der `privacy-reviewer` in eigenem Kontext, nicht die Stelle
 
 | Prüfung | Datum | Gegenstand (Plan, Issue, PR) | Urteil | Auflagen |
 | ------- | ----- | ---------------------------- | ------ | -------- |
-|         |       |                              |        |          |
+| P1 | 2026-12-24 | Umsetzung der Schritte 1 bis 4 (vor dem ersten Pull Request) | unbedenklich mit Auflagen, nichts Blockierendes | 1–11 |
 
 Urteile: «unbedenklich», «unbedenklich mit Auflagen» oder «nicht freigeben». Ein Urteil über einen Plan gilt nicht für
 die Umsetzung.
 
-**Nicht geprüft:** (was die Prüfung ausdrücklich nicht abdeckt, z. B. Verträge, Hosting, Rechtsgrundlagen)
+**Nicht geprüft:** Hosting und Verträge, Rechtsgrundlage und Fristen im Personalrecht, Vorabkontrolle (Issue #3), die Behebung der
+Befunde 1–11 (Nachprüfung ausstehend).
 
 ## Auflagen
 
 | Nr. | Prüfung | Schwere | Kurztext | Fundstelle bzw. Umsetzung | Status |
 | --- | ------- | ------- | -------- | ------------------------- | ------ |
-|     |         |         |          |                           |        |
+| 1 | P1 | vor dem Echtbetrieb | Gerätesitzung und gespeicherter Stand verraten den Grund einer Abwesenheit; nach der Abmeldung blieb der Tag auf dem Gerät | Antwort aus `app/Http/Present.php` ohne Abwesenheiten, `resources/js/stamping/store.ts` löscht bei 401 | Im Test |
+| 2 | P1 | vor dem Echtbetrieb | `docker/.env` und `docker/secrets/` könnten ins Image gelangen | `.dockerignore` | Im Test |
+| 3 | P1 | vor dem Echtbetrieb | Vorgesetzte sehen Monate vor ihrer Zuordnung | `app/Time/Team.php`, Test in `MonthClosingTest` | Im Test |
+| 4 | P1 | vor dem Echtbetrieb | Alte Zeiten liessen sich als frische Buchung senden, ohne Kennzeichen | `sent_at` ist Pflicht, Kennzeichen «später übertragen», Test in `StampingTest` | Im Test |
+| 5 | P1 | vor dem Echtbetrieb | Löschlauf erfasst Konten Ausgetretener, alte Zuordnungen und Sicherungen nicht | `time:loeschfristen`, Test in `AdministrationTest` | Im Test |
+| 6 | P1 | vor dem Echtbetrieb | Ausfall des Löschlaufs fällt nicht auf | Neustart in `docker/entrypoint.sh`, Warnung unter «System» | Im Test |
+| 7 | P1 | vor dem Echtbetrieb | Schulverwaltung erhält mehr als die Monatssummen (Begründungen, Krankheit im Export) | Antwort nur mit Summen, CSV fasst Ist und Abwesenheit zusammen, Test in `AdministrationTest` | Im Test |
+| 8 | P1 | Hinweis | Gerätesitzung konnte frühere Tage lesen | `StampingController::day` nur heute bzw. Tag der offenen Buchung | Im Test |
+| 9 | P1 | Hinweis | Vorgesetzte zuordnen ohne erneute Bestätigung | `eduksx.step-up` auf der Zuordnung | Im Test |
+| 10 | P1 | Hinweis | Zweiter Faktor in offener Sitzung ohne Passwort einrichtbar | aktuelles Passwort verlangt | Im Test |
+| 11 | P1 | Hinweis | Export der eigenen Daten unvollständig | Kennzeichen und Storno im Export ergänzt | Im Test |
 
 Schwere: blockierend (vor dem Merge), vor dem Echtbetrieb, Hinweis. Nummern werden nicht neu vergeben.
