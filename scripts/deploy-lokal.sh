@@ -27,6 +27,9 @@ docker() { MSYS_NO_PATHCONV=1 command docker "$@"; }
 
 port_belegt() { (exec 3<> "/dev/tcp/127.0.0.1/$1") 2> /dev/null; }
 
+# Besitzer/Name in Kleinbuchstaben: dieselbe Kopie, ob über HTTPS, SSH oder mit «insteadOf» in der Git-Konfiguration
+repo_name() { printf '%s' "$1" | tr '[:upper:]' '[:lower:]' | sed -E 's#/+$##; s#\.git$##; s#^.*[:/]([^:/]+/[^:/]+)$#\1#'; }
+
 kennzeichen() { docker container inspect -f "{{index .Config.Labels \"$2\"}}" "$1" 2> /dev/null || true; }
 
 quellordner() {
@@ -49,7 +52,7 @@ checkout() {
     fi
     cd "$ordner"
     git config core.autocrlf false
-    [ "$(git remote get-url origin)" = "$REPO" ] || abbruch "$ordner gehört zu einem anderen Repository."
+    [ "$(repo_name "$(git config --get remote.origin.url)")" = "$(repo_name "$REPO")" ] || abbruch "$ordner gehört zu einem anderen Repository."
     git merge --abort 2> /dev/null || true
     git fetch --quiet --prune origin
     # Die Kopie gehört nur diesem Skript: immer genau der Stand von GitHub

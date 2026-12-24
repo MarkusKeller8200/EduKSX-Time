@@ -21,6 +21,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 - Hilfe mit Bildern, Datenschutz, Einsatz von KI, Impressum, Versionen und Sitemap.
 - Docker-Image und `scripts/deploy-lokal.sh` bzw. `.cmd`: Stand holen, zusammenführen, bauen und lokal als `eduksx-time` starten.
 - `docker/compose.yaml` für einen Server mit PostgreSQL 18.
+- `scripts/deploy-lokal.sh` läuft auch, wenn die Git-Konfiguration GitHub-Adressen auf SSH umschreibt.
 - Einmalpasswort für die Demo: `scripts/einmalpasswort-demo.html` zeigt den Code für Leitung und Administration.
 - Vorlagen aus `eduksx/core` für Folgenabschätzung, Verzeichnis und Nachweis ISMS (noch auszufüllen).
 
