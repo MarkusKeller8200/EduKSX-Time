@@ -11,6 +11,7 @@ use App\Models\BalanceAdjustment;
 use App\Models\BookingType;
 use App\Models\CalendarDay;
 use App\Models\MonthClosing;
+use App\Models\Organization;
 use App\Models\SupervisorAssignment;
 use App\Models\User;
 use App\Models\VacationEntitlement;
@@ -20,6 +21,7 @@ use App\Models\WorkSchedule;
 use App\Support\AppVersion;
 use App\Support\InstanceSettings;
 use App\Time\LocalTime;
+use Carbon\CarbonImmutable;
 use EduKSX\Core\Data\Actor;
 use EduKSX\Core\Module;
 use EduKSX\Core\Security\SecurityLog;
@@ -125,10 +127,6 @@ class AdminPages extends Controller
             fputcsv($out, ['Name', 'Status', 'Soll (h)', 'Ist mit Abwesenheiten (h)', 'Übertrag (h)', 'Saldo (h)', 'Ferien bezogen (Tage)', 'Ferien Rest (Tage)'], ';', '"', '');
             foreach ($rows as $row) {
                 $closing = $row['closing'];
-                if ($closing !== null) {
-                    // zusammen, damit niemand aus der Datei auf Krankheit schliesst
-                    $closing['credited_minutes'] = $closing['actual_minutes'] + $closing['absence_minutes'];
-                }
                 $hours = fn (string $field): string => $closing !== null ? number_format($closing[$field] / 60, 2, '.', '') : '';
                 fputcsv($out, [self::csvText($row['name']), $row['status_label'], $hours('target_minutes'), $hours('credited_minutes'), $hours('carried_minutes'), $hours('total_minutes'), $closing['vacation_taken_days'] ?? '', $closing['vacation_remaining_days'] ?? ''], ';', '"', '');
             }
@@ -139,13 +137,16 @@ class AdminPages extends Controller
     public function users(): Response
     {
         return Inertia::render('admin/benutzer', [
-            'users' => User::query()->inOrganization()->orderBy('name')->get()->map(Present::user(...))->all(),
+            'users' => User::query()->withPasskeyState()->inOrganization()->orderBy('name')->get()->map(Present::user(...))->all(),
             'linkHours' => (int) config('time.accounts.setup_link_hours'),
         ]);
     }
 
     public function system(): Response
     {
+        /** @var string|null $lastRun */
+        $lastRun = Cache::get(PruneExpired::LAST_RUN);
+
         return Inertia::render('admin/system', [
             'version' => AppVersion::current(),
             'core' => Module::coreVersion(),
@@ -153,7 +154,9 @@ class AdminPages extends Controller
             'database' => DB::connection()->getDriverName(),
             'timezone' => (string) config('time.timezone'),
             'retentionMonths' => (int) config('time.retention.working_time_months'),
-            'lastRetentionRun' => Cache::get(PruneExpired::LAST_RUN),
+            'lastRetentionRun' => $lastRun,
+            // lief er noch nie, zählt die Zeit seit der Einrichtung
+            'isRetentionOverdue' => CarbonImmutable::parse($lastRun ?? (string) Organization::query()->min('created_at'))->lt(now()->subDays(2)),
             'openEvents' => DB::table('outbox_events')->whereNull('delivered_at')->count(),
             'settings' => InstanceSettings::forForm(),
         ]);

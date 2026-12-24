@@ -4,6 +4,7 @@ namespace App\Data;
 
 use App\Http\Present;
 use App\Models\Absence;
+use App\Models\AccountRecovery;
 use App\Models\AnnualPlan;
 use App\Models\AnnualWorkEntry;
 use App\Models\BalanceAdjustment;
@@ -16,6 +17,7 @@ use App\Models\SupervisorAssignment;
 use App\Models\User;
 use App\Models\VacationEntitlement;
 use App\Models\WorkSchedule;
+use EduKSX\Core\Auth\Passkeys;
 
 /** Alle Angaben zu einer Person in einem Format für die Auskunft (DB-Standard B8). */
 final class PersonalExport
@@ -45,6 +47,8 @@ final class PersonalExport
             'annual_plans' => AnnualPlan::query()->where('user_id', $id)->orderBy('starts_on')->get()->map(Present::annualPlan(...))->all(),
             'annual_work_entries' => AnnualWorkEntry::query()->where('user_id', $id)->orderBy('worked_on')->get()->map(Present::annualEntry(...))->all(),
             'push_subscriptions' => PushSubscription::query()->where('user_id', $id)->get()->map(Present::pushSubscription(...))->all(),
+            'passkeys' => Passkeys::forOwner($id),
+            'account_recoveries' => AccountRecovery::query()->where('user_id', $id)->orderBy('recovered_at')->get()->map(fn (AccountRecovery $recovery): array => ['recovery_kind' => $recovery->recovery_kind->value, 'recovered_at' => Present::instant($recovery->recovered_at)])->all(),
             'device_sessions' => DeviceSession::query()->where('user_id', $id)->get()->map(Present::device(...))->all(),
         ];
     }

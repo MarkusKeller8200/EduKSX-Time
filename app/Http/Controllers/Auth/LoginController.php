@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Auth\SecondFactor;
+use App\Auth\SetupLink;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use EduKSX\Core\Auth\LocalLogin;
@@ -19,7 +20,8 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * Lokale Anmeldung (KONZEPT-ANMELDUNG §3): Passwort, danach der zweite Faktor, wenn eingerichtet oder Pflicht.
+ * Lokale Anmeldung (KONZEPT-ANMELDUNG §3): Passwort, danach der zweite Faktor, wenn eingerichtet.
+ * Die Anmeldung mit Passkey steht im PasskeyController.
  * Versuche begrenzt, Texte generisch, Ereignisse im Sicherheitsprotokoll nur mit Kennungen.
  */
 class LoginController extends Controller
@@ -60,15 +62,19 @@ class LoginController extends Controller
         }
         LoginThrottle::clear($email, $request->ip());
 
-        if ($user->hasTwoFactor() || $user->needsTwoFactor()) {
+        $hasLink = SetupLink::takeSecondFactor($request, $user);
+        if ($user->hasTwoFactor() || $hasLink) {
             $request->session()->regenerate();
-            SecondFactor::begin($request, $user);
+            SecondFactor::begin($request, $user, mayEnroll: $hasLink);
 
             return redirect()->route($user->hasTwoFactor() ? 'login.code' : 'two-factor.setup');
         }
+        // ohne zweiten Faktor nur die eigenen Zeiten (User::roleNames)
         SecondFactor::signIn($request, $user, false);
 
-        return redirect()->intended('/stempeln');
+        return $user->needsTwoFactor()
+            ? redirect()->route('account')->with('status', 'Sie sehen nur Ihre eigenen Zeiten, bis Sie den zweiten Faktor eingerichtet haben.')
+            : redirect()->to(SecondFactor::destination($user));
     }
 
     public function destroy(Request $request): RedirectResponse

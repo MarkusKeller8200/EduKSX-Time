@@ -5572,6 +5572,98 @@
         ]
       }
     },
+    "/api/v1/org/opening-imports": {
+      "post": {
+        "operationId": "importOpenings",
+        "summary": "Saldo und Ferien aus einer CSV-Datei übernehmen",
+        "description": "Ohne `is_confirmed` nur die Vorschau mit Fehlern je Zeile. Gespeichert wird nur eine Datei ohne Fehler und dann ganz.",
+        "tags": [
+          "Personen"
+        ],
+        "x-eduksx-ability": "people.write_schedules",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpeningImportInput"
+              },
+              "example": {
+                "csv": "E-Mail;Stichtag;Saldo;Ferienanspruch;Ferienvortrag\nlea.muster@schule.example;01.01.2027;12:30;25;2.5",
+                "is_confirmed": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpeningImport"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nicht angemeldet",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Kein Recht oder Anfrage nicht aus der Anwendung",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Passt nicht zum Stand der Daten",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Angaben unvollständig oder falsch",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Zu viele Anfragen",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
     "/api/v1/org/balance-adjustments/{id}": {
       "delete": {
         "operationId": "deleteBalanceAdjustment",
@@ -6570,7 +6662,7 @@
       "post": {
         "operationId": "createSetupLink",
         "summary": "Neuen Einrichtungslink erstellen",
-        "description": "Neuen Einrichtungslink erstellen.",
+        "description": "Neuen Einrichtungslink erstellen. Wer in den letzten 24 Stunden den zweiten Faktor zurückgesetzt hat, erhält 409.",
         "tags": [
           "Administration"
         ],
@@ -6706,11 +6798,11 @@
         ]
       }
     },
-    "/api/v1/org/users/{id}/two-factor": {
-      "delete": {
-        "operationId": "resetTwoFactor",
-        "summary": "Zweiten Faktor zurücksetzen",
-        "description": "Zweiten Faktor zurücksetzen.",
+    "/api/v1/org/users/{id}/two-factor-link": {
+      "post": {
+        "operationId": "createTwoFactorLink",
+        "summary": "Link für den zweiten Faktor erstellen",
+        "description": "Link für ein Konto ohne zweiten Faktor. Wer in den letzten 24 Stunden das Passwort zurückgesetzt hat, erhält 409.",
         "tags": [
           "Administration"
         ],
@@ -6743,7 +6835,147 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/User"
+                  "$ref": "#/components/schemas/TwoFactorLink"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nicht angemeldet",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Kein Recht oder Anfrage nicht aus der Anwendung",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Gibt es nicht oder gehört einer anderen Person",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Passt nicht zum Stand der Daten",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Angaben unvollständig oder falsch",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Inzwischen geändert",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "If-Match fehlt",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "423": {
+            "description": "Bestätigung mit dem zweiten Faktor nötig",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Zu viele Anfragen",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/api/v1/org/users/{id}/two-factor": {
+      "delete": {
+        "operationId": "resetTwoFactor",
+        "summary": "Zweiten Faktor zurücksetzen",
+        "description": "Entfernt Code, Passkeys und Wiederherstellungscodes und beendet alle Sitzungen. Die Antwort enthält den Link zum Einrichten.",
+        "tags": [
+          "Administration"
+        ],
+        "x-eduksx-ability": "accounts.manage",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "0198f2a4-7c1e-7b3a-9d52-3f6a1b2c4d5e"
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "description": "ETag des gelesenen Stands",
+            "schema": {
+              "type": "string"
+            },
+            "example": "\"3\""
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserReset"
                 }
               }
             }
@@ -9627,13 +9859,9 @@
             "type": "integer",
             "description": "Minuten"
           },
-          "actual_minutes": {
+          "credited_minutes": {
             "type": "integer",
-            "description": "Minuten"
-          },
-          "absence_minutes": {
-            "type": "integer",
-            "description": "Minuten"
+            "description": "Minuten, Arbeit und angerechnete Abwesenheit zusammen"
           },
           "adjustment_minutes": {
             "type": "integer",
@@ -9683,8 +9911,7 @@
           "month",
           "status",
           "target_minutes",
-          "actual_minutes",
-          "absence_minutes",
+          "credited_minutes",
           "adjustment_minutes",
           "carried_minutes",
           "total_minutes",
@@ -9929,6 +10156,134 @@
           "lunch_at",
           "lunch_minutes",
           "has_sound"
+        ]
+      },
+      "TwoFactorLink": {
+        "type": "object",
+        "properties": {
+          "two_factor_link": {
+            "type": "string",
+            "format": "uri",
+            "description": "Wirkt nur zusammen mit dem Passwort der Person"
+          }
+        },
+        "required": [
+          "two_factor_link"
+        ]
+      },
+      "UserReset": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/User"
+          },
+          {
+            "$ref": "#/components/schemas/TwoFactorLink"
+          }
+        ]
+      },
+      "OpeningImportInput": {
+        "type": "object",
+        "properties": {
+          "csv": {
+            "type": "string",
+            "maxLength": 200000,
+            "description": "Spalten: E-Mail;Stichtag;Saldo;Ferienanspruch;Ferienvortrag"
+          },
+          "is_confirmed": {
+            "type": "boolean",
+            "description": "Nach der Vorschau speichern"
+          }
+        },
+        "required": [
+          "csv",
+          "is_confirmed"
+        ]
+      },
+      "OpeningImport": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "line": {
+                  "type": "integer"
+                },
+                "email": {
+                  "type": "string"
+                },
+                "user_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                },
+                "name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "effective_on": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date"
+                },
+                "minutes": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "description": "Minuten"
+                },
+                "entitlement_days": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "carried_over_days": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "replaces_entitlement": {
+                  "type": "boolean",
+                  "description": "Überschreibt ein erfasstes Ferienguthaben"
+                },
+                "errors": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "line",
+                "email",
+                "user_id",
+                "name",
+                "effective_on",
+                "minutes",
+                "entitlement_days",
+                "carried_over_days",
+                "replaces_entitlement",
+                "errors"
+              ]
+            }
+          },
+          "saved_count": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rows",
+          "saved_count"
         ]
       }
     }

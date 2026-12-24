@@ -9,6 +9,7 @@ use App\Support\Organization as CurrentOrganization;
 use App\Time\LocalTime;
 use Carbon\CarbonImmutable;
 use Database\Factories\UserFactory;
+use EduKSX\Core\Auth\Passkeys;
 use EduKSX\Core\Data\RecordsDataChanges;
 use EduKSX\Core\Eloquent\OptimisticLocking;
 use Illuminate\Database\Eloquent\Builder;
@@ -32,6 +33,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
  * @property list<string>|null $two_factor_recovery_codes
  * @property CarbonImmutable|null $two_factor_confirmed_at
  * @property int|null $two_factor_last_step
+ * @property CarbonImmutable|null $passkey_notice_at
  * @property string|null $last_login_on
  * @property CarbonImmutable|null $disabled_at
  * @property int $lock_version
@@ -58,6 +60,7 @@ class User extends Authenticatable
             'two_factor_secret' => 'encrypted',
             'two_factor_recovery_codes' => 'array',
             'two_factor_confirmed_at' => 'immutable_datetime',
+            'passkey_notice_at' => 'immutable_datetime',
             'disabled_at' => 'immutable_datetime',
         ];
     }
@@ -85,9 +88,31 @@ class User extends Authenticatable
         return $this->disabled_at === null;
     }
 
+    /** Zweiter Faktor eingerichtet: Authenticator-App oder Passkey. */
     public function hasTwoFactor(): bool
     {
+        return $this->hasTotp() || $this->hasPasskey();
+    }
+
+    /** Code der Authenticator-App eingerichtet und bestätigt. */
+    public function hasTotp(): bool
+    {
         return $this->two_factor_secret !== null && $this->two_factor_confirmed_at !== null;
+    }
+
+    public function hasPasskey(): bool
+    {
+        return array_key_exists('has_passkey', $this->attributes) ? (bool) $this->attributes['has_passkey'] : Passkeys::available() && Passkeys::count($this->id) > 0;
+    }
+
+    /**
+     * Für Listen: ob ein Passkey besteht, in derselben Abfrage; nie Anzahl, Bezeichnung oder Nutzung (PK4).
+     *
+     * @param  Builder<static>  $query
+     */
+    public function scopeWithPasskeyState(Builder $query): void
+    {
+        $query->select('users.*')->selectRaw('exists (select 1 from '.Passkeys::TABLE.' where account_id = cast(users.id as varchar(36))) as has_passkey');
     }
 
     /** Führt heute mindestens eine Person? */

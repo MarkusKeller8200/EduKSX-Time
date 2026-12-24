@@ -12,6 +12,7 @@ use App\Enums\CorrectionStatus;
 use App\Enums\EmploymentGroup;
 use App\Enums\HalfDay;
 use App\Enums\MonthStatus;
+use App\Enums\RecoveryKind;
 use App\Enums\Role;
 use App\Enums\ScheduleSource;
 use EduKSX\Core\Data\DataClass;
@@ -62,8 +63,13 @@ final class TimeTables
                 'two_factor_recovery_codes' => [self::X, 'Wiederherstellungscodes', 'nur als Hash'],
                 'two_factor_confirmed_at' => [self::I, 'Zweiter Faktor eingerichtet am'],
                 'two_factor_last_step' => [self::I, 'Letzter Zeitschritt', 'verhindert die Wiederverwendung eines Codes'],
+                'passkey_notice_at' => [self::I, 'Passkeys zu prüfen seit', 'Hinweis an die Person bei der nächsten Anmeldung'],
                 'last_login_on' => [self::P, 'Letzte Anmeldung', 'nur das Datum'],
                 'disabled_at' => [self::I, 'Gesperrt am'],
+            ]],
+            'account_recoveries' => ['kind' => TableKind::Personal, 'table' => ['Eingriff in den Zugang', 'Zurücksetzen durch die Administration', 'erschwert, dass eine Person allein ein Konto übernimmt; gelöscht nach Ablauf der Links'], 'columns' => $person + [
+                'recovery_kind' => [self::I, 'Art', 'was zurückgesetzt wurde', RecoveryKind::class],
+                'recovered_at' => [self::I, 'Zeitpunkt'],
             ]],
             'device_sessions' => ['kind' => TableKind::Personal, 'table' => ['Verbundenes Gerät', 'Gerätesitzung fürs Stempeln', 'öffnet nur Stempeln und den heutigen Tag'], 'columns' => $person + [
                 'installation_id' => [self::I, 'Installation', 'zufällige Kennung aus dem Browser, keine Gerätekennung'],
@@ -247,7 +253,7 @@ final class TimeTables
             'time_recording' => ['purpose' => 'Arbeitszeit erfassen und Saldo berechnen', 'basis' => $basis, 'scope' => 'Mitarbeitende der Schule', 'subjects' => 'Mitarbeitende', 'recipients' => 'eigene Person, vorgesetzte Person; Schulverwaltung nur Monatssummen', 'retention' => $retention, 'tables' => ['bookings', 'booking_corrections', 'booking_types', 'working_time_rules', 'work_schedules', 'calendar_days', 'balance_adjustments', 'month_closings', 'workplaces'], 'operations' => ['erfassen', 'berechnen', 'visieren', 'exportieren', 'löschen']],
             'absences' => ['purpose' => 'Abwesenheiten bewilligen und Ferienguthaben führen', 'basis' => $basis, 'scope' => 'Mitarbeitende der Schule', 'subjects' => 'Mitarbeitende', 'recipients' => 'eigene Person, vorgesetzte Person; Schulverwaltung nur Summen', 'retention' => $retention, 'tables' => ['absences', 'absence_types', 'vacation_entitlements'], 'operations' => ['beantragen', 'bewilligen', 'berechnen', 'löschen']],
             'annual_work' => ['purpose' => 'Jahresarbeitszeit der Lehrpersonen führen', 'basis' => 'Berufsauftrag des Kantons Zürich; ZU PRÜFEN durch die Schule', 'scope' => 'Lehrpersonen mit Jahresplan', 'subjects' => 'Lehrpersonen', 'recipients' => 'eigene Person', 'retention' => $retention, 'tables' => ['annual_plans', 'annual_work_entries'], 'operations' => ['planen', 'erfassen', 'berechnen', 'löschen']],
-            'access' => ['purpose' => 'Anmelden, Rechte und verbundene Geräte', 'basis' => 'Informationssicherheit nach IDG', 'scope' => 'alle Konten', 'subjects' => 'Mitarbeitende', 'recipients' => 'Administration', 'retention' => 'bis zur Löschung des Kontos; Geräte 30 Tage nach Ablauf', 'tables' => ['organizations', 'users', 'device_sessions', 'supervisor_assignments'], 'operations' => ['anmelden', 'berechtigen', 'widerrufen']],
+            'access' => ['purpose' => 'Anmelden, Rechte und verbundene Geräte', 'basis' => 'Informationssicherheit nach IDG', 'scope' => 'alle Konten', 'subjects' => 'Mitarbeitende', 'recipients' => 'Administration', 'retention' => 'bis zur Löschung des Kontos; Geräte 30 Tage nach Ablauf', 'tables' => ['organizations', 'users', 'account_recoveries', 'device_sessions', 'supervisor_assignments'], 'operations' => ['anmelden', 'berechtigen', 'widerrufen']],
             'lunch_hints' => ['purpose' => 'An Beginn und Ende der Mittagspause erinnern, auch bei geschlossener App', 'basis' => 'freiwillig, von der Person selbst eingeschaltet; ZU PRÜFEN durch die Schule', 'scope' => 'Mitarbeitende, die den Hinweis einschalten', 'subjects' => 'Mitarbeitende', 'recipients' => 'Push-Dienst des Browsers (Apple, Google oder Mozilla): Adresse des Geräts und Zeitpunkt, Inhalt verschlüsselt', 'retention' => 'bis zum Ausschalten, zum Trennen des Geräts oder zu dessen Ablauf', 'tables' => ['push_subscriptions'], 'operations' => ['einschalten', 'erinnern', 'löschen']],
             'events' => ['purpose' => 'Ereignisse an EduKSX-Connect melden', 'basis' => 'Plattformvertrag; ohne Personendaten', 'scope' => 'Stand der Monatsabschlüsse, nur Kennungen', 'subjects' => 'keine direkt bestimmbaren', 'recipients' => 'EduKSX-Connect', 'retention' => config('time.retention.outbox_days').' Tage', 'tables' => ['outbox_events'], 'operations' => ['melden', 'löschen']],
         ];

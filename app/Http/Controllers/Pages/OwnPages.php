@@ -16,6 +16,7 @@ use App\Time\AnnualAccount;
 use App\Time\History;
 use App\Time\LocalTime;
 use App\Time\TimeAccount;
+use EduKSX\Core\Auth\Passkeys;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -88,6 +89,10 @@ class OwnPages extends Controller
         return Inertia::render('konto', [
             'account' => Present::user($user),
             'needsTwoFactor' => $user->needsTwoFactor(),
+            'hasTotp' => $user->hasTotp(),
+            'passkeys' => Passkeys::forOwner($user->id),
+            'isPasskeyNotice' => $user->passkey_notice_at !== null,
+            'recoveryCodesLeft' => count($user->two_factor_recovery_codes ?? []),
             'schedule' => $schedule !== null ? Present::schedule($schedule) : null,
             'devices' => DeviceSession::query()->where('user_id', $user->id)->whereNull('revoked_at')->where('expires_at', '>', now())->orderByDesc('created_at')->get()->map(Present::device(...))->all(),
         ]);

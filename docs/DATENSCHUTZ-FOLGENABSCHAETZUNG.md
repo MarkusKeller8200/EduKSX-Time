@@ -1,53 +1,63 @@
 # Datenschutz-Folgenabschätzung – Modul `time`
 
-Vorlage aus EduKSX-Architektur ([Modulvorlage](https://github.com/MarkusKeller8200/EduKSX-Architektur/blob/main/docs/KONZEPT-MODULVORLAGE.md) 4.3) – kopieren als
-`docs/DATENSCHUTZ-FOLGENABSCHAETZUNG.md` im Modul. Pflicht nach DB-Standard B10, wenn das Modul Daten der Klasse
-«besonders schützenswert» bearbeitet oder Personendaten online für viele Personen zugänglich macht. Für Kunden im Kanton
-Zürich gilt **zusätzlich** die Vorlage des Kantons; bei besonderen Risiken legt der Kunde das Vorhaben der bzw. dem
-Datenschutzbeauftragten zur **Vorabkontrolle** vor. Arbeitshilfe, keine Rechtsberatung; nur erfundene Beispiele.
+Entwurf nach der Vorlage aus EduKSX-Architektur
+([Modulvorlage](https://github.com/MarkusKeller8200/EduKSX-Architektur/blob/main/docs/KONZEPT-MODULVORLAGE.md) 4.3), Pflicht nach
+DB-Standard B10. Im Kanton Zürich gilt **zusätzlich** die Vorlage des Kantons; bei besonderen Risiken legt die Schule das Vorhaben der
+bzw. dem Datenschutzbeauftragten zur **Vorabkontrolle** vor (#3). Arbeitshilfe, keine Rechtsberatung und keine Aussage, dass das Modul
+datenschutzkonform ist.
 
-Stand: JJJJ-MM-TT · Modulversion: X.Y.Z · Erstellt von: … · Geprüft durch Fachperson: … am …
+Stand: 2026-12-24 · Modulversion: 0.1.0 (nicht veröffentlicht) · Erstellt von: Claude im Auftrag von Markus Keller · Geprüft durch
+Fachperson: **offen**
+
+**Status:** Entwurf 🟡 Im Test. Einschätzungen zu Risiko und Restrisiko sind Vorschläge und **ZU PRÜFEN**.
 
 ## 1. Vorhaben
 
-- Was macht das Modul, für wen, warum? (zwei bis drei Sätze)
-- Verweis auf das [Verzeichnis der Bearbeitungen](DATENSCHUTZ-VERZEICHNIS.md) (Zwecke, Daten, Empfänger)
-- Neu gegenüber der letzten Fassung: …
+Mitarbeitende einer Schule erfassen ihre Arbeitszeit mit dem Handy, beantragen Abwesenheiten und reichen den Monat ein. Vorgesetzte
+entscheiden und visieren, die Schulverwaltung erhält die Monatssummen. Zweck ist die Zeiterfassung, nicht die Überwachung von
+Leistung oder Verhalten. Zwecke, Daten und Empfänger stehen im [Verzeichnis der Bearbeitungen](DATENSCHUTZ-VERZEICHNIS.md).
 
 ## 2. Notwendigkeit und Verhältnismässigkeit
 
-| Frage | Antwort |
-|---|---|
-| Ist jede Datenkategorie für den Zweck nötig? Was wurde weggelassen? | |
-| Gibt es eine mildere Lösung (weniger Daten, Pseudonyme, kürzere Fristen)? | |
-| Wie lange werden die Daten aufbewahrt, und warum so lange? | |
-| Werden Daten Minderjähriger bearbeitet? Welche Schutzmassnahmen gelten? | |
+| Frage | Antwort | Status |
+|---|---|---|
+| Ist jede Datenkategorie nötig? Was wurde weggelassen? | Zeiten, Pensum und Art der Abwesenheit braucht der Saldo. Weggelassen: Diagnose, Standort auf dem Server, Foto, IP-Adresse bei der Buchung, Gerätemodell, alte Buchungen aus dem bisherigen System | Im Test |
+| Gibt es eine mildere Lösung? | Schulverwaltung sieht nur Summen, Arbeit und Abwesenheit zusammen. Die Teamübersicht nennt den Grund nicht. Standort und Push sind freiwillig, Stempeln geht ohne beides und ohne privates Handy am Computer | Im Test |
+| Wie lange werden die Daten aufbewahrt? | 60 Monate nach Ende des Jahres, danach bleibt nur der Saldo. Vorgabe nach ArGV 1 Art. 73, für öffentliches Personal ZU PRÜFEN (#17) | Offen |
+| Werden Daten Minderjähriger bearbeitet? | nur, falls Lernende in Ausbildung angestellt sind; für sie gelten dieselben Regeln | Offen |
 
 ## 3. Risiken für die Betroffenen
 
-Eintrittswahrscheinlichkeit und Schwere je Risiko: tief / mittel / hoch.
-
-| Risiko | Betroffene | Wahrscheinlichkeit | Schwere | Massnahmen | Restrisiko |
-|---|---|---|---|---|---|
-| Unbefugter Zugriff einer anderen Organisation | | | | Mandantentrennung (DB B1), Test mit zwei Organisationen | |
-| Zugriff mit gestohlenem Konto | | | | MFA für privilegierte Rechte, kurze Tokens (API C1) | |
-| Datenabfluss über Protokolle oder Exporte | | | | Maskierung (API C7), Export nur mit Recht (DB B8) | |
-| Verlust oder Verfälschung | | | | Sicherung, Wiederherstellungstest (DB C2), Historie (DB A7) | |
-| Bekanntgabe an Dritte ohne Grundlage | | | | Positivlisten (API C4), keine Personendaten in Ereignissen (API B7) | |
+| Nr. | Risiko | Wahrscheinlichkeit | Schwere | Massnahmen | Restrisiko | Status |
+|---|---|---|---|---|---|---|
+| R1 | Zugriff durch eine andere Schule | tief | hoch | eigene Installation je Schule, Filter in jeder Abfrage, Test mit zwei Schulen. Row-Level-Security erst bei gemeinsamer Datenbank (#20) | tief | Im Test |
+| R2 | Zugriff mit gestohlenem Konto | mittel | mittel | Passkey, zweiter Faktor für Leitung und Verwaltung, kurze Sitzungen, Begrenzung der Versuche. Mitarbeitende ohne Passkey sind nur durch das Passwort geschützt | mittel | Im Test |
+| R3 | Administration übernimmt ein Konto | mittel | hoch | Vier-Augen-Sperre von 24 Stunden zwischen Passwort und zweitem Faktor, auch für neu ernannte Administrator:innen; der Link für den zweiten Faktor wirkt nur mit dem Passwort; Protokoll. **Bleibt möglich:** ein Konto ohne zweiten Faktor mit dem Passwort-Link, ein Zweitkonto nach Ablauf der Frist, zwei Personen gemeinsam. Eine Meldung per Mail fehlt | mittel | Im Test |
+| R4 | Schluss auf Krankheit oder Unfall | mittel | hoch | nur die Art, nie eine Diagnose; Schulverwaltung sieht Arbeit und Abwesenheit zusammen; Gerätesitzung und Sperrbildschirm nennen keinen Grund | tief | Im Test |
+| R5 | Überwachung von Leistung oder Verhalten | mittel | mittel | keine Ranglisten, kein Standort auf dem Server, Einsicht in Monate des Teams wird protokolliert. Weisung und Gespräch mit den Mitarbeitenden (TIM-P-03) | mittel | Offen |
+| R6 | Verlorenes Handy | mittel | tief | Gerätesitzung nur fürs Stempeln und den heutigen Tag, widerrufbar; Speicher ohne Namen | tief | Im Test |
+| R7 | Datenabfluss über Exporte oder Protokolle | tief | mittel | Exporte nur mit Recht und protokolliert, Protokolle ohne Personendaten | tief | Im Test |
+| R8 | Verlust oder Verfälschung | tief | mittel | Buchungen werden nie überschrieben, Änderungsverlauf. Sicherung und Test der Wiederherstellung fehlen (G-14) | mittel | Offen |
+| R9 | Bekanntgabe ins Ausland | mittel | tief | Push nur auf Wunsch, Inhalt verschlüsselt und neutral. Passkeys lassen sich mit einem Sicherheitsschlüssel ohne Abgleich nutzen | tief | Offen |
 
 ## 4. Massnahmen und Nachweise
 
-- Sicherheitsnachweis: ASVS Level 2, Scan, Penetrationstest (API C10) – Datum, Ergebnis
-- Protokoll der Lesezugriffe auf «besonders schützenswert» (DB B11)
-- Schulung bzw. Anleitung der Organisations-Admins
-- Ablauf bei Datenschutzverletzungen (DB B13)
+| Nachweis | Stand | Status |
+|---|---|---|
+| Unabhängige Prüfungen des Datenschutzes | P1 bis P5 vom 2026-12-24, [Register der Auflagen](DATENSCHUTZ-AUFLAGEN.md) | Im Test |
+| Automatische Tests je Rolle und mit zwei Schulen, CodeQL, Prüfung der Abhängigkeiten | bei jedem Pull Request | Im Test |
+| ASVS Stufe 2, Penetrationstest | fehlt (G-09) | Offen |
+| Anleitung für Administration und Mitarbeitende | Seite «Hilfe»; Schulung fehlt (G-17) | In Arbeit |
+| Ablauf bei Datenschutzverletzungen | fehlt | Offen |
 
 ## 5. Ergebnis
 
-- Restrisiko: tragbar / nicht tragbar – Begründung
-- Vorabkontrolle nötig: ja / nein – eingereicht am …, Stellungnahme vom …
-- Freigabe durch die verantwortliche Stelle (Kunde): Name, Funktion, Datum
+| Punkt | Vorschlag | Status |
+|---|---|---|
+| Restrisiko | für den Test mit erfundenen Daten tragbar; für den Echtbetrieb erst nach Klärung der offenen Punkte zu beurteilen | Offen |
+| Vorabkontrolle | empfohlen, weil besonders schützenswerte Daten und eine Auswertung der Arbeitszeit zusammenkommen (#3) | Offen |
+| Freigabe durch die verantwortliche Stelle | Name, Funktion und Datum durch die Schule | Offen |
 
 ## 6. Verlauf
 
-- JJJJ-MM-TT: angelegt.
+- 2026-12-24: Entwurf angelegt.

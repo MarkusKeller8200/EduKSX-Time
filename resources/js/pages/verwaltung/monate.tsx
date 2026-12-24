@@ -13,7 +13,7 @@ import { Panel, StatusBadge } from '@/components/kit';
 import AppLayout from '@/layouts/app-layout';
 import { balance, duration, monthName } from '@/time/format';
 import { MONTH_STATUS } from '@/time/labels';
-import type { Closing, MonthStatus } from '@/time/types';
+import type { ClosingTotals, MonthStatus } from '@/time/types';
 
 type Props = {
     month: string;
@@ -22,7 +22,7 @@ type Props = {
         id: string;
         name: string;
         status: MonthStatus;
-        closing: Closing | null;
+        closing: ClosingTotals | null;
     }[];
 };
 
@@ -81,10 +81,7 @@ export default function Months({ month, currentMonth, rows }: Props) {
                                 </TableCell>
                                 <TableCell numeric>
                                     {closing
-                                        ? duration(
-                                              closing.actual_minutes +
-                                                  closing.absence_minutes,
-                                          )
+                                        ? duration(closing.credited_minutes)
                                         : '–'}
                                 </TableCell>
                                 <TableCell numeric>

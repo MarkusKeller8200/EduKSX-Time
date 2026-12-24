@@ -44,6 +44,17 @@ export default function Privacy({
                         Das Passwort liegt nur als Prüfwert vor.
                     </li>
                     <li>
+                        Wenn Sie einen Passkey einrichten: Ihre Bezeichnung, der
+                        öffentliche Schlüssel, der Tag der Einrichtung und der
+                        letzten Nutzung. Den Tag der Nutzung sehen nur Sie. PIN,
+                        Fingerabdruck und Gesicht bleiben auf Ihrem Gerät, die
+                        Schule erhält sie nie. Gleicht Ihr Gerät Passkeys ab,
+                        liegt der Passkey samt Ihrer E-Mail-Adresse auch beim
+                        Anbieter des Geräts, zum Beispiel Apple, Google oder
+                        Microsoft. Ein Sicherheitsschlüssel der Schule vermeidet
+                        das.
+                    </li>
+                    <li>
                         Arbeitsmodell: Pensum, Funktion, Arbeitstage,
                         vorgesetzte Person.
                     </li>

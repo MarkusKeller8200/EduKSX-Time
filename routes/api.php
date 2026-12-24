@@ -101,6 +101,7 @@ Route::middleware(['auth', 'throttle:api'])->group(function (): void {
                 Route::delete('work-schedules/{id}', 'destroySchedule');
                 Route::put('vacation-entitlements', 'putEntitlement');
                 Route::post('balance-adjustments', 'storeAdjustment');
+                Route::post('opening-imports', 'importOpenings');
                 Route::delete('balance-adjustments/{id}', 'destroyAdjustment');
                 Route::post('supervisor-assignments', 'storeSupervisor')->middleware('eduksx.step-up');
                 Route::delete('supervisor-assignments/{id}', 'endSupervisor')->middleware('eduksx.step-up');
@@ -119,6 +120,7 @@ Route::middleware(['auth', 'throttle:api'])->group(function (): void {
                 Route::put('users/{id}', 'update');
                 Route::put('users/{id}/active', 'setActive');
                 Route::post('users/{id}/setup-link', 'setupLink');
+                Route::post('users/{id}/two-factor-link', 'twoFactorLink');
                 Route::delete('users/{id}/two-factor', 'resetTwoFactor');
             });
         });

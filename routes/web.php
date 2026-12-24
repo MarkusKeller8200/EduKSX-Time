@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\DeviceController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\PasskeyController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\TwoFactorController;
 use App\Http\Controllers\Pages\AdminPages;
@@ -16,17 +17,39 @@ Route::middleware('guest')->group(function (): void {
     Route::post('/anmelden', [LoginController::class, 'store'])->middleware('throttle:login')->name('login.store');
     Route::get('/anmelden/code', [TwoFactorController::class, 'challenge'])->name('login.code');
     Route::post('/anmelden/code', [TwoFactorController::class, 'verify'])->middleware('throttle:login')->name('login.verify');
-    Route::get('/anmelden/passwort/{user}', [PasswordController::class, 'show'])->whereUuid('user')->name('password.setup');
-    Route::post('/anmelden/passwort/{user}', [PasswordController::class, 'store'])->whereUuid('user')->middleware('throttle:login')->name('password.store');
+    // Passkeys: Sitzung gesperrt, damit zwei gleichzeitige Anfragen nicht dieselbe Aufgabe lesen
+    Route::controller(PasskeyController::class)->prefix('/anmelden')->middleware('throttle:login')->group(function (): void {
+        Route::post('/passkey/optionen', 'loginOptions')->block(5, 5);
+        Route::post('/passkey', 'login')->block(5, 5);
+        Route::post('/code/passkey/optionen', 'secondFactorOptions')->block(5, 5);
+        Route::post('/code/passkey', 'secondFactor')->block(5, 5);
+    });
 });
+// Links der Administration, auch in einer offenen Sitzung
+Route::get('/anmelden/passwort/{user}', [PasswordController::class, 'show'])->whereUuid('user')->name('password.setup');
+Route::post('/anmelden/passwort/{user}', [PasswordController::class, 'store'])->whereUuid('user')->middleware('throttle:login')->name('password.store');
+Route::get('/anmelden/zweiter-faktor/{user}', [TwoFactorController::class, 'link'])->whereUuid('user')->middleware('throttle:login')->name('two-factor.link');
 // zweiter Faktor einrichten: im ersten Schritt der Anmeldung oder angemeldet unter «Konto»
 Route::get('/anmelden/einrichten', [TwoFactorController::class, 'setup'])->name('two-factor.setup');
 Route::post('/anmelden/einrichten', [TwoFactorController::class, 'confirm'])->middleware('throttle:login')->name('two-factor.confirm');
+Route::controller(PasskeyController::class)->prefix('/anmelden/einrichten/passkey')->middleware('throttle:login')->group(function (): void {
+    Route::post('/optionen', 'registrationOptions')->block(5, 5);
+    Route::post('/', 'register')->block(5, 5);
+});
 
 Route::middleware('auth')->group(function (): void {
     Route::post('/abmelden', [LoginController::class, 'destroy'])->name('logout');
     Route::get('/anmelden/wiederherstellung', [TwoFactorController::class, 'codes'])->name('two-factor.codes');
     Route::put('/konto/passwort', [PasswordController::class, 'update'])->middleware('throttle:login')->name('password.update');
+    Route::controller(PasskeyController::class)->prefix('/konto')->middleware('throttle:login')->group(function (): void {
+        Route::post('/bestaetigung/optionen', 'stepUpOptions')->block(5, 5);
+        Route::post('/bestaetigung', 'stepUp')->block(5, 5);
+        Route::post('/passkeys/geprueft', 'acknowledge');
+        Route::put('/passkeys/{id}', 'rename')->whereUuid('id');
+        Route::delete('/passkeys/{id}', 'destroy')->whereUuid('id');
+        Route::post('/wiederherstellungscodes', 'recoveryCodes');
+    });
+    Route::post('/anmelden/einrichten/schluessel', [TwoFactorController::class, 'start'])->middleware('throttle:login')->name('two-factor.start');
     Route::get('/geraete/verbinden', [DeviceController::class, 'create'])->name('devices.create');
     Route::post('/geraete/verbinden', [DeviceController::class, 'store'])->name('devices.store');
 

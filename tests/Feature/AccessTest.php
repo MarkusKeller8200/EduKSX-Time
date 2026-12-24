@@ -6,9 +6,11 @@ use App\Enums\Role;
 use App\Models\Absence;
 use App\Models\AbsenceType;
 use App\Models\Organization;
+use App\Models\TimeModel;
 use App\Models\User;
 use EduKSX\Core\OrganizationContext;
 use Illuminate\Routing\Route;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Route as RouteFacade;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -130,6 +132,25 @@ final class AccessTest extends TimeTestCase
         $this->putJson("/api/v1/org/users/{$person->id}/active", ['is_active' => false])->assertNotFound();
         OrganizationContext::set(null);
         $this->assertTrue($person->fresh()?->isActive());
+    }
+
+    /** Zwei Mandanten in derselben Datenbank: Keine Fachtabelle liefert Zeilen der anderen Schule (DB-Standard B1). */
+    public function test_jede_fachtabelle_ist_nach_schule_getrennt(): void
+    {
+        config(['time.demo' => true]);
+        $this->artisan('time:demo')->assertSuccessful();
+        $own = (string) User::query()->value('organization_id');
+        $other = Organization::query()->create(['name' => 'Andere Schule'])->id;
+        $models = collect(File::files(app_path('Models')))->map(fn ($file): string => 'App\\Models\\'.$file->getBasename('.php'))->filter(fn (string $class): bool => is_subclass_of($class, TimeModel::class));
+        $this->assertGreaterThan(12, $models->count());
+        $filled = 0;
+        foreach ($models as $model) {
+            OrganizationContext::set($own);
+            $filled += $model::query()->exists() ? 1 : 0;
+            OrganizationContext::set($other);
+            $this->assertSame(0, $model::query()->count(), $model);
+        }
+        $this->assertGreaterThan(8, $filled);
     }
 
     public function test_gesperrtes_konto_verliert_den_zugang_sofort(): void

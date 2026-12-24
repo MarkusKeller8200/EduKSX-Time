@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import {
     askPermission,
+    LAST_ACCOUNT,
     notify,
     readLocal,
     TRACES,
@@ -103,17 +104,21 @@ export function usePlaces(
             writeLocal(name, null),
         );
     };
-    const isLeft =
-        connection.state === 'signed_out' ||
-        (status !== null &&
-            settings.account !== null &&
-            settings.account !== status.account_key);
+    const account = status?.account_key ?? null;
+    const isSignedOut = connection.state === 'signed_out';
     useEffect(() => {
-        // abgemeldet oder ein anderes Konto am gleichen Gerät
-        if (isLeft) {
+        // abgemeldet oder ein anderes Konto am gleichen Gerät, auch ohne eingeschaltete Arbeitsorte
+        const last = readLocal(LAST_ACCOUNT) ?? settings.account;
+        if (
+            isSignedOut ||
+            (account !== null && last !== null && last !== account)
+        ) {
             Object.values(TRACES).forEach((name) => writeLocal(name, null));
         }
-    }, [isLeft]);
+        if (account !== null && !isSignedOut) {
+            writeLocal(LAST_ACCOUNT, account);
+        }
+    }, [account, isSignedOut, settings.account]);
 
     const due = view && isOn ? duePlace(view, presence, settings, now) : null;
     const key = due?.key;

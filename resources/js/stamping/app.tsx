@@ -58,11 +58,15 @@ const CLOCK_NOTICE_SECONDS = 120;
 
 export type AppInfo = { version: string; stage: string; build: string | null };
 
-/** Schnellaktionen des Startbildschirms (TIM-F-02): `/stempeln?aktion=…`; gebucht wird erst nach einem Tipp. */
+/**
+ * Schnellaktionen des Startbildschirms (TIM-F-02) und NFC-Tag am Eingang (TI5): `/stempeln?aktion=…`; gebucht wird erst
+ * nach einem Tipp. Der Tag schlägt vor, was zum Stand passt.
+ */
 const ACTIONS: Record<string, BookingKind[]> = {
     kommen: ['clock_in', 'break_end'],
     pause: ['break_start', 'break_end'],
     gehen: ['clock_out'],
+    tag: ['clock_in', 'break_end', 'clock_out'],
 };
 
 export default function StampingApp({ info }: { info: AppInfo }) {

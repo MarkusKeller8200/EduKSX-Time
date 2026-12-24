@@ -19,33 +19,57 @@ Geprüft hat jeweils der `privacy-reviewer` in eigenem Kontext, nicht die Stelle
 | ------- | ----- | ---------------------------- | ------ | -------- |
 | P1 | 2026-12-24 | Umsetzung der Schritte 1 bis 4 (vor dem ersten Pull Request) | unbedenklich mit Auflagen, nichts Blockierendes | 1–11 |
 | P2 | 2026-12-24 | Umsetzung Push, Arbeitsorte und Standort auf dem Gerät (#25, #26, #27; Pull Request #28) | unbedenklich mit Auflagen, nichts Blockierendes | 12–17 |
+| P3 | 2026-12-24 | Plan Passkeys (#15) | unbedenklich mit Auflagen, eine blockierend | 18–25 |
+| P4 | 2026-12-24 | Umsetzung Passkeys (#15), Saldo und Ferien per CSV, NFC-Tag (#16); Nachprüfung 1–22, 24 und 25 | unbedenklich mit Auflagen, nichts Blockierendes | 26–30 |
+| P5 | 2026-12-24 | Nachprüfung 6, 7, 13 und 18 bis 30 | nicht freigegeben, eine blockierend; danach behoben | 31–35 |
 
 Urteile: «unbedenklich», «unbedenklich mit Auflagen» oder «nicht freigeben». Ein Urteil über einen Plan gilt nicht für
 die Umsetzung.
 
-**Nicht geprüft:** Hosting und Verträge, Rechtsgrundlage und Fristen im Personalrecht, Vorabkontrolle (Issue #3), die Behebung der
-Befunde 1–17 (Nachprüfung ausstehend), Bekanntgabe ins Ausland durch die Push-Dienste, Verhalten auf echten Handys.
+**Nachprüfungen P4 und P5:** 1 bis 19, 21, 22 und 24 bis 30 sind am Code als behoben bestätigt; 27 galt nur für SQLite, siehe 31.
+20 hatte Restlücken, daraus sind 32 bis 34 entstanden. 20 und 31 bis 35 sind behoben und warten auf die nächste Nachprüfung.
+
+**Nicht geprüft:** Hosting und Verträge, Rechtsgrundlage und Fristen im Personalrecht, Vorabkontrolle (Issue #3), Bekanntgabe ins
+Ausland durch die Push-Dienste, Verhalten auf echten Handys.
 
 ## Auflagen
 
 | Nr. | Prüfung | Schwere | Kurztext | Fundstelle bzw. Umsetzung | Status |
 | --- | ------- | ------- | -------- | ------------------------- | ------ |
-| 1 | P1 | vor dem Echtbetrieb | Gerätesitzung und gespeicherter Stand verraten den Grund einer Abwesenheit; nach der Abmeldung blieb der Tag auf dem Gerät | Antwort aus `app/Http/Present.php` ohne Abwesenheiten, `resources/js/stamping/store.ts` löscht bei 401 | Im Test |
-| 2 | P1 | vor dem Echtbetrieb | `docker/.env` und `docker/secrets/` könnten ins Image gelangen | `.dockerignore` | Im Test |
-| 3 | P1 | vor dem Echtbetrieb | Vorgesetzte sehen Monate vor ihrer Zuordnung | `app/Time/Team.php`, Test in `MonthClosingTest` | Im Test |
-| 4 | P1 | vor dem Echtbetrieb | Alte Zeiten liessen sich als frische Buchung senden, ohne Kennzeichen | `sent_at` ist Pflicht, Kennzeichen «später übertragen», Test in `StampingTest` | Im Test |
-| 5 | P1 | vor dem Echtbetrieb | Löschlauf erfasst Konten Ausgetretener, alte Zuordnungen und Sicherungen nicht | `time:loeschfristen`, Test in `AdministrationTest` | Im Test |
-| 6 | P1 | vor dem Echtbetrieb | Ausfall des Löschlaufs fällt nicht auf | Neustart in `docker/entrypoint.sh`, Warnung unter «System» | Im Test |
-| 7 | P1 | vor dem Echtbetrieb | Schulverwaltung erhält mehr als die Monatssummen (Begründungen, Krankheit im Export) | Antwort nur mit Summen, CSV fasst Ist und Abwesenheit zusammen, Test in `AdministrationTest` | Im Test |
-| 8 | P1 | Hinweis | Gerätesitzung konnte frühere Tage lesen | `StampingController::day` nur heute bzw. Tag der offenen Buchung | Im Test |
-| 9 | P1 | Hinweis | Vorgesetzte zuordnen ohne erneute Bestätigung | `eduksx.step-up` auf der Zuordnung | Im Test |
-| 10 | P1 | Hinweis | Zweiter Faktor in offener Sitzung ohne Passwort einrichtbar | aktuelles Passwort verlangt | Im Test |
-| 11 | P1 | Hinweis | Export der eigenen Daten unvollständig | Kennzeichen und Storno im Export ergänzt | Im Test |
-| 12 | P2 | vor dem Echtbetrieb | Auf einem geteilten Gerät erreichen Mittagshinweise der Person davor die nächste | `app/Auth/DeviceSessions.php` beendet Sitzungen derselben Installation, `endpoint_hash` ist eindeutig, Test in `LunchPushTest` | Im Test |
-| 13 | P2 | vor dem Echtbetrieb | Spuren der Hinweise blieben nach dem Abmelden im Browser | `TRACES` in `resources/js/stamping/notify.ts`, gelöscht bei 401 und bei Kontowechsel | Im Test |
-| 14 | P2 | vor dem Echtbetrieb | Eintreffen des Push lässt auf Arbeit schliessen, Texte sagten es nicht | Seite «Datenschutz», Einstellung, `docs/DATENSCHUTZ.md` | Im Test |
-| 15 | P2 | Hinweis | Verwaltung kann den eigenen Standort als Arbeitsort speichern | Hinweis im Formular und auf der Seite «Datenschutz» | Im Test |
-| 16 | P2 | Hinweis | Benachrichtigungen nannten Zeiten und Arbeitsort auf dem Sperrbildschirm | neutrale Texte in `reminders.ts`, `places.ts`, `use-places.ts` | Im Test |
-| 17 | P2 | Hinweis | Push-Schlüssel könnte ins Image gelangen | `.dockerignore` | Im Test |
+| 1 | P1 | vor dem Echtbetrieb | Gerätesitzung und gespeicherter Stand verraten den Grund einer Abwesenheit; nach der Abmeldung blieb der Tag auf dem Gerät | Antwort aus `app/Http/Present.php` ohne Abwesenheiten, `resources/js/stamping/store.ts` löscht bei 401 | 🟢 Erledigt |
+| 2 | P1 | vor dem Echtbetrieb | `docker/.env` und `docker/secrets/` könnten ins Image gelangen | `.dockerignore` | 🟢 Erledigt |
+| 3 | P1 | vor dem Echtbetrieb | Vorgesetzte sehen Monate vor ihrer Zuordnung | `app/Time/Team.php`, Test in `MonthClosingTest` | 🟢 Erledigt |
+| 4 | P1 | vor dem Echtbetrieb | Alte Zeiten liessen sich als frische Buchung senden, ohne Kennzeichen | `sent_at` ist Pflicht, Kennzeichen «später übertragen», Test in `StampingTest` | 🟢 Erledigt |
+| 5 | P1 | vor dem Echtbetrieb | Löschlauf erfasst Konten Ausgetretener, alte Zuordnungen und Sicherungen nicht | `time:loeschfristen`, Test in `AdministrationTest` | 🟢 Erledigt |
+| 6 | P1 | vor dem Echtbetrieb | Ausfall des Löschlaufs fällt nicht auf | Neustart in `docker/entrypoint.sh`, Warnung unter «System» | 🟢 Erledigt |
+| 7 | P1 | vor dem Echtbetrieb | Schulverwaltung erhält mehr als die Monatssummen (Begründungen, Krankheit im Export) | Antwort nur mit Summen, CSV fasst Ist und Abwesenheit zusammen, Test in `AdministrationTest` | 🟢 Erledigt |
+| 8 | P1 | Hinweis | Gerätesitzung konnte frühere Tage lesen | `StampingController::day` nur heute bzw. Tag der offenen Buchung | 🟢 Erledigt |
+| 9 | P1 | Hinweis | Vorgesetzte zuordnen ohne erneute Bestätigung | `eduksx.step-up` auf der Zuordnung | 🟢 Erledigt |
+| 10 | P1 | Hinweis | Zweiter Faktor in offener Sitzung ohne Passwort einrichtbar | aktuelles Passwort verlangt | 🟢 Erledigt |
+| 11 | P1 | Hinweis | Export der eigenen Daten unvollständig | Kennzeichen und Storno im Export ergänzt | 🟢 Erledigt |
+| 12 | P2 | vor dem Echtbetrieb | Auf einem geteilten Gerät erreichen Mittagshinweise der Person davor die nächste | `app/Auth/DeviceSessions.php` beendet Sitzungen derselben Installation, `endpoint_hash` ist eindeutig, Test in `LunchPushTest` | 🟢 Erledigt |
+| 13 | P2 | vor dem Echtbetrieb | Spuren der Hinweise blieben nach dem Abmelden im Browser | `TRACES` in `resources/js/stamping/notify.ts`, gelöscht bei 401 und bei Kontowechsel | 🟢 Erledigt |
+| 14 | P2 | vor dem Echtbetrieb | Eintreffen des Push lässt auf Arbeit schliessen, Texte sagten es nicht | Seite «Datenschutz», Einstellung, `docs/DATENSCHUTZ.md` | 🟢 Erledigt |
+| 15 | P2 | Hinweis | Verwaltung kann den eigenen Standort als Arbeitsort speichern | Hinweis im Formular und auf der Seite «Datenschutz» | 🟢 Erledigt |
+| 16 | P2 | Hinweis | Benachrichtigungen nannten Zeiten und Arbeitsort auf dem Sperrbildschirm | neutrale Texte in `reminders.ts`, `places.ts`, `use-places.ts` | 🟢 Erledigt |
+| 17 | P2 | Hinweis | Push-Schlüssel könnte ins Image gelangen | `.dockerignore` | 🟢 Erledigt |
+| 18 | P3 | blockierend | Zweiter Faktor mit leerem oder unbestätigtem Schlüssel umgehbar | `SecondFactor::check` verlangt `User::hasTotp`, Test in `PasskeyTest` | 🟢 Erledigt |
+| 19 | P3 | vor dem Echtbetrieb | Ersteinrichtung bei Pflicht allein mit dem Passwort | nur mit Link der Administration und Passwort, `SetupLink`, Test in `LoginTest` | 🟢 Erledigt |
+| 20 | P3 | vor dem Echtbetrieb | Eine einzelne Person der Administration kann ein Konto übernehmen | `app/Auth/Recovery.php`, Sperre von 24 Stunden, Test in `PasskeyTest` | Im Test |
+| 21 | P3 | vor dem Echtbetrieb | Fremder Passkey überlebt den Passwortwechsel | Hinweis zur Prüfung unter «Konto» nach Passwortwechsel und neuem Passkey | 🟢 Erledigt |
+| 22 | P3 | vor dem Echtbetrieb | Zurücksetzen lässt Gerätesitzungen offen | `Sessions::endEverywhere` in derselben Transaktion | 🟢 Erledigt |
+| 23 | P3 | vor dem Echtbetrieb | Abweichungen vom Konzept benennen und über EduKSX-Architektur führen | KONZEPT-TIME Kapitel 6 «Abweichungen»; Meldung an EduKSX-Architektur offen | In Arbeit |
+| 24 | P3 | Hinweis | Reste nach dem letzten Faktor | Codes werden gelöscht, 15 Zeichen ohne Pflicht zum Faktor | 🟢 Erledigt |
+| 25 | P3 | Hinweis | E-Mail liegt beim Anbieter synchronisierter Passkeys | Seite «Datenschutz», Formular, `docs/DATENSCHUTZ.md` Kapitel 4 | 🟢 Erledigt |
+| 26 | P4 | vor dem Echtbetrieb | Vorbereiteter Schlüssel der Authenticator-App bleibt liegen | Schlüssel nur in der Sitzung und erst nach dem Passwort, Test in `PasskeyTest` | 🟢 Erledigt |
+| 27 | P4 | vor dem Echtbetrieb | Alter Link umgeht die Sperre | Jeder Eingriff macht ältere Links ungültig, Test in `PasskeyTest` | 🟢 Erledigt |
+| 28 | P4 | vor dem Echtbetrieb | Sperre merkt sich nur den letzten Eingriff | Tabelle `account_recoveries` mit allen Eingriffen, auch E-Mail, Test in `PasskeyTest` | 🟢 Erledigt |
+| 29 | P4 | vor dem Echtbetrieb | Administration herabstufen und dann zurücksetzen | Entzug sperrt beides 24 Stunden, Test in `PasskeyTest` | 🟢 Erledigt |
+| 30 | P4 | Hinweis | Angaben zum Zurücksetzen ohne Frist | `time:loeschfristen` löscht sie nach Ablauf der Links | 🟢 Erledigt |
+| 31 | P5 | blockierend | Links scheitern auf PostgreSQL (`max` auf UUID) | sortierte Abfrage, Tests auf PostgreSQL 18 | Im Test |
+| 32 | P5 | vor dem Echtbetrieb | Selbst angelegtes Zweitkonto der Administration umgeht die Sperre | 24 Stunden Wartefrist nach Erteilen der Rolle, Test in `PasskeyTest`; Bestätigung durch eine zweite Person: #30 | Im Test |
+| 33 | P5 | vor dem Echtbetrieb | Passwort-Link reicht für den Passkey eines bestehenden Kontos ohne Faktor | nur vor der ersten Anmeldung, Test in `PasskeyTest`; Restrisiko in der Folgenabschätzung R3 | Im Test |
+| 34 | P5 | vor dem Echtbetrieb | Gleichzeitige Eingriffe umgehen die Sperre | Transaktion mit Zeilensperre in `UserController` | Im Test |
+| 35 | P5 | Hinweis | Eingriffe bleiben in der Historie, Server-Befehle ohne Sperre und Protokoll | keine Historie für `account_recoveries`; Eingriffe auf dem Server sperren für alle und werden protokolliert | Im Test |
 
 Schwere: blockierend (vor dem Merge), vor dem Echtbetrieb, Hinweis. Nummern werden nicht neu vergeben.

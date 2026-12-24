@@ -13,6 +13,7 @@ import {
 } from '@eduksx/ui';
 import { useState } from 'react';
 import { EmptyRow, Panel } from '@/components/kit';
+import OpeningImport from '@/components/opening-import';
 import AppLayout from '@/layouts/app-layout';
 import type { Schedule } from '@/time/types';
 
@@ -40,6 +41,7 @@ export default function People({ people }: { people: Person[] }) {
         <AppLayout
             title="Personen"
             lead="Arbeitsmodell, vorgesetzte Person, Ferienanspruch und Vorträge. Konten legt die Administration an."
+            actions={<OpeningImport />}
         >
             <div className="flex flex-wrap items-end gap-4">
                 <div className="w-full max-w-64">

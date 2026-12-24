@@ -2,13 +2,12 @@
 
 namespace App\Console\Commands;
 
-use App\Auth\DeviceSessions;
-use App\Http\Controllers\Api\UserController;
+use App\Auth\Recovery;
+use App\Auth\SetupLink;
 use App\Models\User;
 use EduKSX\Core\Auth\LocalLogin;
 use EduKSX\Core\Data\Actor;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class ResetTwoFactor extends Command
@@ -28,11 +27,10 @@ class ResetTwoFactor extends Command
         if (! $this->option('force') && ! $this->components->confirm('Identität geprüft und zweiten Faktor wirklich zurücksetzen?')) {
             return self::FAILURE;
         }
-        UserController::clearTwoFactor($user);
-        DB::table((string) config('session.table', 'sessions'))->where('user_id', $user->id)->delete();
-        DeviceSessions::revokeAll($user, null);
+        Recovery::resetSecondFactor($user, null);
         LocalLogin::log('mfa.reset', $user->organization_id, Actor::console(), ['user_id' => $user->id]);
-        $this->components->info('Zurückgesetzt. Die Person richtet ihn bei der nächsten Anmeldung neu ein.');
+        $this->components->info('Zurückgesetzt. Mit diesem Link und ihrem Passwort richtet die Person ihn neu ein (gültig '.config('time.accounts.setup_link_hours').' Stunden, bitte persönlich übergeben):');
+        $this->line(SetupLink::forSecondFactor($user));
 
         return self::SUCCESS;
     }

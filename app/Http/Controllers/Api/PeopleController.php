@@ -16,6 +16,7 @@ use App\Models\VacationEntitlement;
 use App\Models\WorkSchedule;
 use App\Time\LocalTime;
 use App\Time\MonthLock;
+use App\Time\OpeningImport;
 use EduKSX\Core\Data\Actor;
 use EduKSX\Core\Http\CursorPagination;
 use EduKSX\Core\Http\ETag;
@@ -120,6 +121,17 @@ class PeopleController extends Controller
         $adjustment = BalanceAdjustment::query()->create([...$data, 'user_id' => $user->id]);
 
         return $this->json(Present::adjustment($adjustment), 201, $adjustment);
+    }
+
+    /** Saldo und Ferien aller Personen aus einer CSV-Datei (TI6): zuerst Vorschau, dann mit `is_confirmed` speichern. */
+    public function importOpenings(Request $request): JsonResponse
+    {
+        $data = $request->validate(['csv' => ['required', 'string', 'max:200000'], 'is_confirmed' => ['required', 'boolean']]);
+        if (! $data['is_confirmed']) {
+            return $this->json(['rows' => OpeningImport::preview((string) $data['csv']), 'saved_count' => 0]);
+        }
+
+        return $this->json(['rows' => [], 'saved_count' => OpeningImport::save((string) $data['csv'])]);
     }
 
     public function destroyAdjustment(Request $request, string $id): JsonResponse

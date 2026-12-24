@@ -54,6 +54,8 @@ class HandleInertiaRequests extends Middleware
             'auth' => $user !== null ? fn (): array => [
                 'user' => ['id' => $user->id, 'name' => $user->name],
                 'can' => collect(array_keys(Abilities::all()))->mapWithKeys(fn (string $ability): array => [$ability => Gate::forUser($user)->allows($ability)])->all(),
+                // welche Bestätigung der Dialog vor heiklen Aktionen anbietet
+                'hasPasskey' => $user->hasPasskey(),
             ] : null,
             'flash' => ['status' => $request->hasSession() ? $request->session()->get('status') : null],
             'footer' => fn (): array => $this->footer(),

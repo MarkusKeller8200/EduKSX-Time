@@ -3,12 +3,13 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Auth\SecondFactor;
+use App\Auth\SetupLink;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use EduKSX\Core\Auth\Totp;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -20,7 +21,21 @@ class TwoFactorController extends Controller
     {
         $user = SecondFactor::pendingUser($request);
 
-        return $user?->hasTwoFactor() ? Inertia::render('auth/code', ['account' => $user->email]) : redirect()->route('login');
+        return $user?->hasTwoFactor()
+            ? Inertia::render('auth/code', ['account' => $user->email, 'hasPasskey' => $user->hasPasskey(), 'hasTotp' => $user->hasTotp()])
+            : redirect()->route('login');
+    }
+
+    /** Link der Administration: danach mit dem Passwort anmelden, erst dann wird eingerichtet (ZF5). */
+    public function link(Request $request, string $user): RedirectResponse
+    {
+        $account = SetupLink::account($request, $user, 'two-factor.link');
+        Auth::guard('web')->logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+        SetupLink::openSecondFactor($request, $account);
+
+        return redirect()->route('login')->with('status', 'Bitte mit E-Mail und Passwort anmelden. Danach richten Sie den zweiten Faktor ein.');
     }
 
     public function verify(Request $request): RedirectResponse
@@ -33,40 +48,49 @@ class TwoFactorController extends Controller
         $this->attempt($user, fn (): bool => SecondFactor::check($user, (string) $data['code']));
         SecondFactor::signIn($request, $user, true);
 
-        return redirect()->intended('/stempeln');
+        return redirect()->to(SecondFactor::destination($user));
     }
 
     public function setup(Request $request): Response|RedirectResponse
     {
-        $user = $this->candidate($request);
-        if ($user === null || $user->hasTwoFactor()) {
-            return redirect()->route($user === null ? 'login' : 'account');
+        $user = self::candidate($request);
+        if ($user === null) {
+            return redirect()->route($request->user() === null ? 'login' : 'account');
         }
-        $secret = $user->two_factor_secret ?? SecondFactor::start($user);
+        // in einer offenen Sitzung erst nach dem Passwort, siehe start()
+        $secret = SecondFactor::startedSecret($request, $user) ?? ($request->user() === null ? SecondFactor::start($request, $user) : null);
 
         return Inertia::render('auth/einrichten', [
             'account' => $user->email,
-            'secret' => trim(chunk_split($secret, 4, ' ')),
-            'uri' => Totp::uri($secret, $user->email),
+            'secret' => $secret !== null ? trim(chunk_split($secret, 4, ' ')) : null,
+            'uri' => $secret !== null ? Totp::uri($secret, $user->email) : null,
             'isRequired' => $user->needsTwoFactor(),
             'needsPassword' => $request->user() !== null,
         ]);
     }
 
+    /** In einer offenen Sitzung zuerst das Passwort: sonst richtet ihn jemand anderes am entsperrten Gerät ein. */
+    public function start(Request $request): RedirectResponse
+    {
+        $request->validate(['current_password' => ['required', 'string', 'current_password']]);
+        $user = self::candidate($request);
+        if ($user !== null) {
+            SecondFactor::start($request, $user);
+        }
+
+        return redirect()->route('two-factor.setup');
+    }
+
     public function confirm(Request $request): RedirectResponse
     {
-        // In einer offenen Sitzung zuerst das Passwort: sonst richtet ihn jemand anderes am entsperrten Gerät ein
-        $data = $request->validate([
-            'code' => ['required', 'string', 'max:20'],
-            'current_password' => [Rule::requiredIf($request->user() !== null), Rule::when($request->user() !== null, 'current_password')],
-        ]);
-        $user = $this->candidate($request);
-        if ($user === null || $user->hasTwoFactor()) {
+        $data = $request->validate(['code' => ['required', 'string', 'max:20']]);
+        $user = self::candidate($request);
+        if ($user === null) {
             return redirect()->route('login');
         }
         $codes = null;
-        $this->attempt($user, function () use ($user, $data, &$codes): bool {
-            return ($codes = SecondFactor::enable($user, (string) $data['code'])) !== null;
+        $this->attempt($user, function () use ($request, $user, $data, &$codes): bool {
+            return ($codes = SecondFactor::enable($request, $user, (string) $data['code'])) !== null;
         });
         if ($request->user() instanceof User) {
             SecondFactor::confirm($request, $user);
@@ -85,12 +109,18 @@ class TwoFactorController extends Controller
         return is_array($codes) && $codes !== [] ? Inertia::render('auth/codes', ['codes' => $codes]) : redirect('/stempeln');
     }
 
-    /** Konto aus dem ersten Schritt der Anmeldung oder die angemeldete Person. */
-    private function candidate(Request $request): ?User
+    /**
+     * Konto, das den ersten zweiten Faktor einrichten darf: nach einem Link der Administration oder angemeldet und
+     * freiwillig. Mit Pflicht genügt das Passwort nicht, sonst übernähme das Konto, wer das Passwort kennt (ZF5).
+     */
+    private static function candidate(Request $request): ?User
     {
         $user = $request->user();
+        if (! $user instanceof User) {
+            return SecondFactor::enrollingUser($request);
+        }
 
-        return $user instanceof User ? $user : SecondFactor::pendingUser($request);
+        return $user->hasTwoFactor() || $user->needsTwoFactor() ? null : $user;
     }
 
     /** @param  \Closure(): bool  $check */

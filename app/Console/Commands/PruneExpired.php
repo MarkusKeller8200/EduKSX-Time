@@ -2,7 +2,9 @@
 
 namespace App\Console\Commands;
 
+use App\Auth\Recovery;
 use App\Models\Absence;
+use App\Models\AccountRecovery;
 use App\Models\AnnualPlan;
 use App\Models\AnnualWorkEntry;
 use App\Models\BalanceAdjustment;
@@ -16,6 +18,7 @@ use App\Models\VacationEntitlement;
 use App\Models\WorkSchedule;
 use App\Time\LocalTime;
 use App\Time\RetentionCarry;
+use EduKSX\Core\Auth\Passkeys;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -50,6 +53,7 @@ class PruneExpired extends Command
             'Jahrespläne' => AnnualPlan::query()->where('ends_on', '<', $cutoff),
             'Arbeitsmodelle' => WorkSchedule::query()->where('valid_until', '<', $cutoff),
             'Zuordnungen' => SupervisorAssignment::query()->where('valid_until', '<', $cutoff),
+            'Eingriffe in Zugänge' => AccountRecovery::query()->where('recovered_at', '<', Recovery::expiredBefore()),
             'Geräte' => DeviceSession::query()->where(fn ($query) => $query->where('expires_at', '<', now()->subDays((int) config('time.retention.device_session_days')))->orWhere('revoked_at', '<', now()->subDays((int) config('time.retention.device_session_days')))),
         ];
         DB::transaction(function () use ($queries, $isRun, $cutoff): void {
@@ -88,6 +92,7 @@ class PruneExpired extends Command
                 $model::query()->whereIn('user_id', $ids)->delete();
             }
             SupervisorAssignment::query()->where(fn ($query) => $query->whereIn('user_id', $ids)->orWhereIn('supervisor_id', $ids))->delete();
+            $ids->each(fn (string $id): int => Passkeys::forgetAccount($id));
             User::query()->whereIn('id', $ids)->delete();
         }
 
