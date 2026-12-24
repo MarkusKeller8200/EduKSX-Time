@@ -58,7 +58,9 @@ for (const colorScheme of ['light', 'dark']) {
                 }
                 if (overflow) {
                     failures++;
-                    console.log(`✗ ${path} (${width}): breiter als das Fenster`);
+                    console.log(
+                        `✗ ${path} (${width}): breiter als das Fenster`,
+                    );
                 }
             }
             await context.close();
