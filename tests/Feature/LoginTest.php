@@ -72,8 +72,8 @@ final class LoginTest extends TimeTestCase
         $this->get(SetupLink::forSecondFactor($user))->assertRedirect('/anmelden');
         $this->assertGuest();
         $this->login($user)->assertRedirect('/anmelden/einrichten');
-        $this->get('/anmelden/einrichten')->assertOk();
-        $secret = (string) $user->fresh()?->two_factor_secret;
+        $secret = str_replace(' ', '', (string) $this->get('/anmelden/einrichten')->assertOk()->viewData('page')['props']['secret']);
+        $this->assertNull($user->fresh()?->two_factor_secret);   // bis zur Bestätigung nur in der Sitzung
         $this->post('/anmelden/einrichten', ['code' => Totp::code($secret)])->assertRedirect('/anmelden/wiederherstellung');
         $this->get('/anmelden/wiederherstellung')->assertOk();
         $this->get('/anmelden/wiederherstellung')->assertRedirect('/stempeln');   // nur einmal sichtbar

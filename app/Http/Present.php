@@ -200,7 +200,10 @@ final class Present
     /** @return array<string, mixed> */
     public static function closing(MonthClosing $closing): array
     {
-        return [...self::closingTotals($closing), 'decided_at' => self::instant($closing->decided_at), 'decision_note' => $closing->decision_note];
+        $totals = self::closingTotals($closing);
+        unset($totals['credited_minutes']);
+
+        return [...$totals, 'actual_minutes' => $closing->actual_minutes, 'absence_minutes' => $closing->absence_minutes, 'decided_at' => self::instant($closing->decided_at), 'decision_note' => $closing->decision_note];
     }
 
     /**
@@ -215,8 +218,8 @@ final class Present
             'month' => substr($closing->month_on, 0, 7),
             'status' => $closing->status->value,
             'target_minutes' => $closing->target_minutes,
-            'actual_minutes' => $closing->actual_minutes,
-            'absence_minutes' => $closing->absence_minutes,
+            // zusammen, damit niemand auf Krankheit schliesst
+            'credited_minutes' => $closing->actual_minutes + $closing->absence_minutes,
             'adjustment_minutes' => $closing->adjustment_minutes,
             'carried_minutes' => $closing->carried_minutes,
             'total_minutes' => $closing->total_minutes,

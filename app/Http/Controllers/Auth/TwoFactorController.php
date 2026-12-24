@@ -10,7 +10,6 @@ use EduKSX\Core\Auth\Totp;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -58,31 +57,40 @@ class TwoFactorController extends Controller
         if ($user === null) {
             return redirect()->route($request->user() === null ? 'login' : 'account');
         }
-        $secret = $user->two_factor_secret ?? SecondFactor::start($user);
+        // in einer offenen Sitzung erst nach dem Passwort, siehe start()
+        $secret = SecondFactor::startedSecret($request, $user) ?? ($request->user() === null ? SecondFactor::start($request, $user) : null);
 
         return Inertia::render('auth/einrichten', [
             'account' => $user->email,
-            'secret' => trim(chunk_split($secret, 4, ' ')),
-            'uri' => Totp::uri($secret, $user->email),
+            'secret' => $secret !== null ? trim(chunk_split($secret, 4, ' ')) : null,
+            'uri' => $secret !== null ? Totp::uri($secret, $user->email) : null,
             'isRequired' => $user->needsTwoFactor(),
             'needsPassword' => $request->user() !== null,
         ]);
     }
 
+    /** In einer offenen Sitzung zuerst das Passwort: sonst richtet ihn jemand anderes am entsperrten Gerät ein. */
+    public function start(Request $request): RedirectResponse
+    {
+        $request->validate(['current_password' => ['required', 'string', 'current_password']]);
+        $user = self::candidate($request);
+        if ($user !== null) {
+            SecondFactor::start($request, $user);
+        }
+
+        return redirect()->route('two-factor.setup');
+    }
+
     public function confirm(Request $request): RedirectResponse
     {
-        // In einer offenen Sitzung zuerst das Passwort: sonst richtet ihn jemand anderes am entsperrten Gerät ein
-        $data = $request->validate([
-            'code' => ['required', 'string', 'max:20'],
-            'current_password' => [Rule::requiredIf($request->user() !== null), Rule::when($request->user() !== null, 'current_password')],
-        ]);
+        $data = $request->validate(['code' => ['required', 'string', 'max:20']]);
         $user = self::candidate($request);
         if ($user === null) {
             return redirect()->route('login');
         }
         $codes = null;
-        $this->attempt($user, function () use ($user, $data, &$codes): bool {
-            return ($codes = SecondFactor::enable($user, (string) $data['code'])) !== null;
+        $this->attempt($user, function () use ($request, $user, $data, &$codes): bool {
+            return ($codes = SecondFactor::enable($request, $user, (string) $data['code'])) !== null;
         });
         if ($request->user() instanceof User) {
             SecondFactor::confirm($request, $user);

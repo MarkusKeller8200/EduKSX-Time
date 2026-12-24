@@ -9859,13 +9859,9 @@
             "type": "integer",
             "description": "Minuten"
           },
-          "actual_minutes": {
+          "credited_minutes": {
             "type": "integer",
-            "description": "Minuten"
-          },
-          "absence_minutes": {
-            "type": "integer",
-            "description": "Minuten"
+            "description": "Minuten, Arbeit und angerechnete Abwesenheit zusammen"
           },
           "adjustment_minutes": {
             "type": "integer",
@@ -9915,8 +9911,7 @@
           "month",
           "status",
           "target_minutes",
-          "actual_minutes",
-          "absence_minutes",
+          "credited_minutes",
           "adjustment_minutes",
           "carried_minutes",
           "total_minutes",

@@ -2,7 +2,7 @@
 
 namespace App\Console\Commands;
 
-use App\Auth\AccountRecovery;
+use App\Auth\Recovery;
 use App\Auth\SetupLink;
 use App\Models\User;
 use EduKSX\Core\Auth\LocalLogin;
@@ -27,7 +27,7 @@ class ResetTwoFactor extends Command
         if (! $this->option('force') && ! $this->components->confirm('Identität geprüft und zweiten Faktor wirklich zurücksetzen?')) {
             return self::FAILURE;
         }
-        AccountRecovery::resetSecondFactor($user, null);
+        Recovery::resetSecondFactor($user, null);
         LocalLogin::log('mfa.reset', $user->organization_id, Actor::console(), ['user_id' => $user->id]);
         $this->components->info('Zurückgesetzt. Mit diesem Link und ihrem Passwort richtet die Person ihn neu ein (gültig '.config('time.accounts.setup_link_hours').' Stunden, bitte persönlich übergeben):');
         $this->line(SetupLink::forSecondFactor($user));

@@ -16,6 +16,7 @@ type Props = {
     timezone: string;
     retentionMonths: number;
     lastRetentionRun: string | null;
+    isRetentionOverdue: boolean;
     openEvents: number;
     settings: { key: string; label: string; value: string | null }[];
 };
@@ -23,10 +24,6 @@ type Props = {
 /** Steckbrief der Instanz und Angaben fürs Impressum. */
 export default function System(props: Props) {
     const { auth } = usePage<SharedProps>().props;
-    const [openedAt] = useState(() => Date.now());
-    const isOverdue =
-        props.lastRetentionRun !== null &&
-        openedAt - Date.parse(props.lastRetentionRun) > 2 * 86_400_000;
     const facts: [string, string][] = [
         [
             'Version',
@@ -51,7 +48,7 @@ export default function System(props: Props) {
 
     return (
         <AppLayout title="System">
-            {isOverdue ? (
+            {props.isRetentionOverdue ? (
                 <Alert variant="warning" title="Der Löschlauf ist überfällig">
                     Abgelaufene Daten werden jede Nacht gelöscht. Seit mehr als
                     zwei Tagen ist das nicht passiert. Bitte den Betrieb

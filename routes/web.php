@@ -49,6 +49,7 @@ Route::middleware('auth')->group(function (): void {
         Route::delete('/passkeys/{id}', 'destroy')->whereUuid('id');
         Route::post('/wiederherstellungscodes', 'recoveryCodes');
     });
+    Route::post('/anmelden/einrichten/schluessel', [TwoFactorController::class, 'start'])->middleware('throttle:login')->name('two-factor.start');
     Route::get('/geraete/verbinden', [DeviceController::class, 'create'])->name('devices.create');
     Route::post('/geraete/verbinden', [DeviceController::class, 'store'])->name('devices.store');
 

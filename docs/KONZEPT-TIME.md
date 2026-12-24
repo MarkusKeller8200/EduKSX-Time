@@ -49,9 +49,9 @@ aus ──Kommen──► ein ──Pause──► pause ──Pause beenden─�
 | TI2 | Gesetzliche Pause | nach 5 Stunden Arbeit 30 Minuten, zählt nicht als Arbeitszeit; alle gestempelten Pausen des Tages, auch spätere und die laufende, reduzieren sie, ab 30 Minuten entfällt sie | BESCHLOSSEN 17.11.2026; Abgleich mit dem Personalrecht ZU PRÜFEN | Im Test |
 | TI3 | Für wen? | stufenweise: zuerst Verwaltung, Betreuung und Assistenzen, später Lehrpersonen mit Jahresarbeitszeit nach Berufsauftrag | BESCHLOSSEN 24.12.2026 (Kachel) | Erledigt 🟢 |
 | TI4 | Sitzung auf dem Handy | lange, widerrufbare Gerätesitzung nur fürs Stempeln und den heutigen Tag; alles andere nach AN5 (8 Stunden, höchstens 12). Ausnahme zu AN5, in EduKSX-Architektur nachzuführen | BESCHLOSSEN 24.12.2026 (Kachel) | Im Test |
-| TI5 | Stempeln per NFC-Tag | Vorschlag: Adresse auf dem Tag öffnet «Kommen/Gehen», geht auf Android und iPhone; gegen Missbrauch nur mit signierten Tags | OFFEN (Idee vom 17.11.2026) | Offen |
-| TI6 | Buchungshistorie aus der bisherigen Zeiterfassung | Vorschlag: nur Saldovortrag und Ferienguthaben zum Stichtag | OFFEN | In Arbeit |
-| TI7 | Wer ist «vorgesetzt»? | aus Rollen und Organisation oder aus dem Funktionendiagramm | OFFEN | In Arbeit |
+| TI5 | Stempeln per NFC-Tag | Einfacher Tag: Die Adresse auf dem Tag öffnet die Stempel-App mit «Kommen» oder «Gehen» zum Bestätigen. Er beweist keine Anwesenheit und enthält keine Kennung | BESCHLOSSEN 24.12.2026 (Kachel) | Im Test |
+| TI6 | Buchungshistorie aus der bisherigen Zeiterfassung | nur Saldovortrag und Ferienguthaben zum Stichtag, als CSV für alle Personen mit Vorschau; keine alten Buchungen | BESCHLOSSEN 24.12.2026 (Kachel) | Im Test |
+| TI7 | Wer ist «vorgesetzt»? | Zuordnung je Person mit Beginn und Ende, gepflegt von der Schulverwaltung | BESCHLOSSEN 24.12.2026 (Kachel) | Im Test |
 
 ## 4. Abgleich mit EduKSX-Architektur
 
@@ -127,18 +127,31 @@ offen war, ist die Umsetzung so gewählt, dass sie sich später ohne Verlust än
 | Punkt | Umgesetzt | Bleibt offen | Verbindlichkeit | Status |
 | --- | --- | --- | --- | --- |
 | Pausenregel (TI2) | Stufen je Regel (`break_steps`), Vorgabe 5 h → 30 Min. | Abgleich mit dem Personalrecht (#17) | ZU PRÜFEN | Im Test |
-| Anmeldung (TIM-NF-06, AN13) | E-Mail und Passwort, zweiter Faktor (TOTP) für alle Rollen ausser Mitarbeitende | Passkeys nach AN13 mit `Auth\Passkeys` aus `eduksx/core` (#15), OIDC der Schule | OFFEN | In Arbeit |
+| Anmeldung (TIM-NF-06, AN13) | Passkey mit PIN, Finger oder Gesicht (§3a), daneben E-Mail und Passwort mit zweitem Faktor (Passkey oder TOTP); 8 Wiederherstellungscodes; Vier-Augen-Sperre von 24 Stunden beim Zurücksetzen (ZF6) (#15) | Pflicht und Frist, Ausnahmen, Notfallkonten und Meldungen per Mail (PP7, PP10, ZF4, ZF7), siehe unten; OIDC der Schule | OFFEN | Im Test |
 | Gerätesitzung (TI4) | 90 Tage ab letzter Benutzung, höchstens 5 Geräte, widerrufbar, nur stempeln und heutiger Tag | Ausnahme zu AN5 in EduKSX-Architektur nachführen; Test #10 | BESCHLOSSEN | Im Test |
-| Historie (TI6) | nach Vorschlag: Saldovortrag und Ferienguthaben zum Stichtag, von Hand erfasst | Import aus dem bisherigen System (#16) | OFFEN | In Arbeit |
-| Vorgesetzte Person (TI7) | Zuordnung je Person mit Beginn und Ende, gepflegt von der Schulverwaltung | Herkunft aus Organisation oder Funktionendiagramm (#16) | OFFEN | In Arbeit |
+| Historie (TI6) | Saldovortrag und Ferienguthaben zum Stichtag, von Hand oder als CSV mit Vorschau (#16) | Abstimmung mit dem bisherigen System (TIM-P-09) | BESCHLOSSEN | Im Test |
+| Vorgesetzte Person (TI7) | Zuordnung je Person mit Beginn und Ende, gepflegt von der Schulverwaltung | – | BESCHLOSSEN | Im Test |
 | Korrektur (TIM-F-12) | Antrag für einen ganzen Tag mit allen Buchungen, Original bleibt als Storno | – | EMPFOHLEN | Im Test |
 | Arbeitsmodell (TIM-F-10) | von der Schulverwaltung gepflegt | Übernahme aus `staffing` (#18) | OFFEN | In Arbeit |
 | Feiertage (TIM-F-15) | Feiertage des Kantons Zürich berechnet; Schulferien von Hand im Kalender | Übernahme aus `planner` (#18) | OFFEN | In Arbeit |
 | Visum mit `sign` (TIM-F-14) | Visum in der Anwendung, Werte eingefroren | Signatur über EduKSX-Sign (#19) | OFFEN | Offen |
 | Zeiten aus einem externen System (Kapitel 1) | – | Schnittstelle beschreiben und bauen (#18) | OFFEN | Offen |
-| NFC-Tag (TI5) | – | Entscheid (#16) | OFFEN | Offen |
-| Datenbank | Tabellen im Schema `public`, SQLite oder PostgreSQL 18 | Schema `time` und Row-Level-Security (G-06) bei gemeinsamer Datenbank (#20) | OFFEN | In Arbeit |
+| NFC-Tag (TI5) | `/stempeln?aktion=tag`, dieselbe Adresse für alle Eingänge; Anleitung unter «Arbeitsorte» (#16) | Test mit echtem Tag und Handy | BESCHLOSSEN | Im Test |
+| Datenbank | Tabellen im Schema `public`, SQLite oder PostgreSQL 18; Test mit zwei Schulen über alle Fachtabellen | Schema `time` und Row-Level-Security (G-06) erst bei gemeinsamer Datenbank und nach dem Entscheid DB-E5 in EduKSX-Architektur (#20) | ZU PRÜFEN | In Arbeit |
 | Ereignis `time.month_closing.changed` | wird geschrieben (Outbox) | Zustellung an `flow` (#19) | OFFEN | In Arbeit |
+
+### Abweichungen von KONZEPT-ANMELDUNG
+
+Das Modul versendet keine Mails und hat noch keine Notfallkonten. Bis dahin gilt, nachzuführen über EduKSX-Architektur:
+
+| Regel | Im Modul | Status |
+| --- | --- | --- |
+| PP2, PP10 Passkey-Pflicht | Passkey ist empfohlen und steht zuerst; Passwort mit zweitem Faktor bleibt ein Weg der Anmeldung, TOTP bleibt bestehen | Offen |
+| PP3 Wiederherstellungscode | meldet zusammen mit dem Passwort an, statt nur zum Einrichten zu führen | Offen |
+| PP7 befristete Ausnahmen, NK1 bis NK6 Notfallkonten | nicht vorhanden | Offen |
+| ZF4, ZF7 Meldungen beim Zurücksetzen | keine Mail; Eintrag im Sicherheitsprotokoll, Hinweis unter «Konto» bei neuen Passkeys | Offen |
+| ZF5 Link an die bisherige Adresse | Die Administration übergibt den Link persönlich; er wirkt nur mit dem Passwort | Offen |
+| PP6 zweite Person bei privilegierten Konten | Zurücksetzen der Administration nur auf dem Server; sonst Vier-Augen-Sperre von 24 Stunden | Offen |
 
 ### Rechte
 
@@ -185,12 +198,12 @@ Gemeinsame Prüfpunkte aller Module:
 
 | Nr. | Prüfpunkt | Bereich | Status |
 | --- | --- | --- | --- |
-| G-01 | Datenschutz-Folgenabschätzung bzw. Vorabkontrolle nach IDG Kanton Zürich geprüft; Verzeichnis der Bearbeitungstätigkeiten nachgeführt. | Datenschutz | Offen |
+| G-01 | Datenschutz-Folgenabschätzung bzw. Vorabkontrolle nach IDG Kanton Zürich geprüft; Verzeichnis der Bearbeitungstätigkeiten nachgeführt. | Datenschutz | In Arbeit |
 | G-02 | ISDS-Konzept (Schutzbedarf, Massnahmen) erstellt; Personendaten nur so viele wie nötig (Datenminimierung). | Datenschutz | Offen |
 | G-03 | Datenhaltung und Sicherungen in der Schweiz; Auftragsbearbeitungsvertrag mit dem Betreiber. | Datenschutz | Offen |
 | G-04 | Aufbewahrungs- und Löschfristen je Tabelle festgelegt (Archivgesetz, Personalrecht), Löschung bzw. Anonymisierung automatisiert. | Datenschutz | Im Test |
 | G-05 | Anmeldung nach KONZEPT-ANMELDUNG umgesetzt: Passkey für Erwachsene (AN13), vor dem Echtbetrieb OIDC mit dem Mandanten der Schule (AN12), Ident als weiterer Anbieter; zwei Notfallkonten. | Sicherheit | In Arbeit |
-| G-06 | Mandantentrennung technisch durchgesetzt (Row-Level-Security o. ä.) und mit Tests über zwei Mandanten belegt. | Sicherheit | Offen |
+| G-06 | Mandantentrennung technisch durchgesetzt (Row-Level-Security o. ä.) und mit Tests über zwei Mandanten belegt. | Sicherheit | In Arbeit |
 | G-07 | Rechte-Matrix umgesetzt und je Rolle automatisiert getestet (positiv und negativ). | Sicherheit | Im Test |
 | G-08 | Änderungsprotokoll (wer, wann, alt/neu) für alle fachlichen Tabellen; Protokolle manipulationssicher und mit Frist. | Sicherheit | In Arbeit |
 | G-09 | Sicherheitsprüfung (OWASP ASVS Stufe 2, Penetrationstest) ohne offene hohe Befunde; CodeQL und Abhängigkeitsprüfung grün. | Sicherheit | Offen |
@@ -210,7 +223,7 @@ Gemeinsame Prüfpunkte aller Module:
 | Pausenregel gegen das anwendbare Personalrecht prüfen. Zum Vergleich ArG Art. 15: mehr als 5,5 h 15 Min., mehr als 7 h 30 Min., mehr als 9 h 60 Min. | ZU PRÜFEN | Offen |
 | Sollzeit (42-Stunden-Woche, 8:24 je Tag), Arbeitstage und Schulferien je Personalkategorie | ZU PRÜFEN | Offen |
 | Aufbewahrung der Buchungen (ArGV 1 Art. 73: 5 Jahre; gilt das für öffentliches Personal?) | ZU PRÜFEN | Offen |
-| NFC-Tag (TI5), Buchungshistorie (TI6), vorgesetzte Person (TI7) | OFFEN | Offen |
+| Passkey-Pflicht (PP10) mit Frist, Ausnahmen (PP7) und Notfallkonten (NK1): Das Modul versendet keine Mails | OFFEN | Offen |
 
 ## 9. Quellen
 

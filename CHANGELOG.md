@@ -30,10 +30,21 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 - Hell, Dunkel oder «Wie System» wählbar in der Stempel-App und bei der Anmeldung, wie schon auf den übrigen Seiten. Die
   API-Beschreibung folgt der Wahl (#23).
 - Einmalpasswort für die Demo: `scripts/einmalpasswort-demo.html` zeigt den Code für Leitung und Administration.
-- Vorlagen aus `eduksx/core` für Folgenabschätzung, Verzeichnis und Nachweis ISMS (noch auszufüllen).
+- Passkeys: anmelden mit PIN, Finger oder Gesicht statt Passwort, als zweiter Faktor und vor heiklen Schritten; verwalten unter
+  «Konto» (#15).
+- NFC-Tag am Eingang: öffnet die Stempel-App mit «Kommen» oder «Gehen» zum Bestätigen (#16).
+- Saldo und Ferien aus der bisherigen Zeiterfassung als CSV für alle Personen übernehmen, mit Vorschau (#16).
+- Folgenabschätzung, Verzeichnis und Nachweis ISMS als Entwurf (#21).
+
+### Sicherheit
+
+- Ein zweiter Faktor für Vorgesetzte, Schulverwaltung und Administration wird nur noch mit einem Link der Administration und dem
+  eigenen Passwort eingerichtet. Wer den Faktor zurücksetzt, kann 24 Stunden lang nicht auch das Passwort zurücksetzen.
+- Der Schlüssel der Authenticator-App liegt bis zur Bestätigung nur in der Sitzung.
 
 ### Datenschutz
 
+- Die Schulverwaltung erhält Arbeit und Abwesenheit auch über die Schnittstelle nur zusammengezählt.
 - Der Standort bleibt auf dem Gerät, freiwillig und ohne gespeicherte Koordinaten. Die Seite «Datenschutz» nennt Push-Dienste und
   swisstopo.
 - Täglicher Löschlauf nach Frist, Export der eigenen Daten, keine Diagnose bei Krankheit und Unfall. Die Befunde der Prüfung vom

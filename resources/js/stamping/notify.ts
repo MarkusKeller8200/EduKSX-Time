@@ -86,6 +86,9 @@ export const TRACES = {
     lunchHidden: 'eduksx-time:hinweis-weg',
 };
 
+/** Zuletzt benutztes Konto, nur als Kennung: Bei einem anderen Konto verschwinden die Spuren der Person davor. */
+export const LAST_ACCOUNT = 'eduksx-time:letztes-konto';
+
 export function readLocal(key: string): string | null {
     try {
         return localStorage.getItem(key);

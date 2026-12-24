@@ -62,6 +62,12 @@ docker compose exec app php artisan time:admin-anlegen
 Der letzte Befehl gibt einen Link aus, unter dem die Administration ihr Passwort setzt. Weitere Konten entstehen in der
 Anwendung unter «Konten». `docker/.env` und `docker/secrets/` sind von Git und vom Image ausgeschlossen.
 
+**Passkeys** gehören zur Adresse der Anwendung. `APP_URL` muss genau der Adresse im Browser entsprechen, mit HTTPS; ohne HTTPS geht
+es nur unter `http://localhost`. Ändert die Adresse später, müssen alle ihre Passkeys neu einrichten.
+
+**Zweiter Faktor verloren:** Die Administration setzt ihn unter «Konten» zurück und übergibt den Link. Für ein Konto der
+Administration geht das nur auf dem Server: `docker compose exec app php artisan time:zweiten-faktor-zuruecksetzen` mit der E-Mail.
+
 **Aktualisieren:** neuen Stand holen, sichern, `docker compose up -d --build`. Die Migrationen laufen beim Start.
 
 ### Sicherung

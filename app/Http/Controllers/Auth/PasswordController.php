@@ -31,12 +31,14 @@ class PasswordController extends Controller
     public function store(Request $request, string $user): RedirectResponse
     {
         $account = SetupLink::account($request, $user);
+        $isNew = $account->last_login_on === null;
         $this->change($account, $request->validate(['password' => ['required', 'string', 'confirmed', PasswordRules::rule($account->needsTwoFactor())]])['password']);
 
         Auth::guard('web')->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
-        if ($account->hasTwoFactor()) {
+        if (! $isNew || $account->hasTwoFactor()) {
+            // ein Link allein genügt nie für Passwort und Passkey eines bestehenden Kontos
             return redirect()->route('login')->with('status', 'Passwort gesetzt. Bitte melden Sie sich an.');
         }
         // neues Konto: gleich den Passkey einrichten (KONZEPT-ANMELDUNG PP11)

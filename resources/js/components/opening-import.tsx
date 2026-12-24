@@ -86,7 +86,7 @@ export default function OpeningImport() {
     const save = async (): Promise<void> => {
         const result = await action.run<Result>('POST', 'org/opening-imports', {
             body: { csv, is_confirmed: true },
-            done: `${rows.length} Personen übernommen`,
+            done: `Übernommen, Personen: ${rows.length}`,
         });
         if (result) {
             setIsOpen(false);
@@ -131,8 +131,8 @@ export default function OpeningImport() {
                                 announce
                             >
                                 {wrong > 0
-                                    ? `${wrong} von ${rows.length} Zeilen haben Fehler. Bitte die Datei korrigieren und nochmals wählen. Es ist nichts gespeichert.`
-                                    : `${rows.length} Personen ohne Fehler. Noch ist nichts gespeichert.`}
+                                    ? `Zeilen mit Fehlern: ${wrong} von ${rows.length}. Bitte die Datei korrigieren und nochmals wählen. Es ist nichts gespeichert.`
+                                    : `Keine Fehler, Personen: ${rows.length}. Noch ist nichts gespeichert.`}
                             </Alert>
                             <Preview rows={rows} />
                             <ActionError action={action} />

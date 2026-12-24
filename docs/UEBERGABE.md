@@ -17,12 +17,13 @@ danach wird er geschlossen.
 
 **Offene Issues und ihr Status**
 
-Siehe [PROJEKTSTAND.md](PROJEKTSTAND.md) › «Offen bzw. geplant». #1, #10 bis #14 und #23 stehen auf `_3 Beta-Test`, #3, #17 und #21 im
-Meilenstein 0.1.0 und #15, #16, #18 bis #20 im Meilenstein 0.2.0 auf `triage` (**nicht umgesetzt**, erst nach Freigabe).
+Siehe [PROJEKTSTAND.md](PROJEKTSTAND.md) › «Offen bzw. geplant». #1, #10 bis #16, #21, #23 und #25 bis #27
+warten auf den Test. #3 und #17 klärt die Schule. #18 und #19 brauchen die anderen Module, #20 den Entscheid DB-E5 in
+EduKSX-Architektur.
 
 **Aufgaben für die nächste Version**
 
-- #15 bis #21, siehe [PROJEKTSTAND.md](PROJEKTSTAND.md).
+- #18 bis #20 und #29, siehe [PROJEKTSTAND.md](PROJEKTSTAND.md).
 - Erledigt (2026-12-24): GitHub Pages läuft, «Einstellungen anwenden» lief ohne Fehler, und alle Einstellungen «von Hand» samt
   `startseite` sind im Auftrag von Markus Keller gesetzt und in `[konformitaet] von_hand_erledigt` eingetragen.
 
@@ -47,6 +48,15 @@ Meilenstein 0.1.0 und #15, #16, #18 bis #20 im Meilenstein 0.2.0 auf `triage` (*
 
 Neueste oben. Je Sitzung: Datum und Zeit, Thema, umgesetzte Issues, Entscheide (mit Datum), Offenes. Ältere Sitzungen
 gelegentlich gekürzt nach `PROJEKTSTAND-ARCHIV.md` verschieben.
+
+### Sitzung 2026-12-24 – Passkeys, NFC-Tag, Übernahme per CSV
+
+- Umgesetzt: #15 Passkeys mit `Auth\Passkeys` aus `eduksx/core`, #16 NFC-Tag und CSV, #21 Entwürfe, zu #20 ein Test mit zwei Schulen.
+- Entscheide 2026-12-24 (Kacheln): TI5 einfacher Tag, TI6 Saldo und Ferien als CSV, TI7 Zuordnung je Person.
+- Datenschutz: Plan (P3) und Umsetzung (P4, P5) unabhängig geprüft, Auflagen 18 bis 35 im Register.
+- Passkeys hängen an der Adresse: `APP_URL` muss stimmen, sonst HTTPS. Die Links der Administration verlieren ihre Gültigkeit mit
+  jedem weiteren Eingriff ins Konto.
+- Offen: Test auf echten Geräten, Abweichungen von KONZEPT-ANMELDUNG in EduKSX-Architektur nachführen, Passkey-Pflicht.
 
 ### Sitzung 2026-12-24 – Mittagshinweise, Push und Arbeitsorte
 

@@ -7,8 +7,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\URL;
 
 /**
- * Links der Administration, signiert, befristet und an das bisherige Passwort gebunden. Sie werden persönlich
- * übergeben; das Modul versendet keine Mails.
+ * Links der Administration, signiert, befristet und an das bisherige Passwort sowie den letzten Eingriff in den Zugang
+ * gebunden: Jedes Zurücksetzen macht ältere Links ungültig. Sie werden persönlich übergeben; das Modul versendet keine
+ * Mails.
  *
  * - Einrichtungslink: neues Konto oder vergessenes Passwort; nach dem Setzen ungültig.
  * - Link für den zweiten Faktor: wirkt nur zusammen mit dem Passwort der Person (KONZEPT-ANMELDUNG §3c ZF5) und nur,
@@ -59,9 +60,6 @@ final class SetupLink
 
     private static function version(string $route, User $user): string
     {
-        // ein späteres Zurücksetzen macht ältere Links für den zweiten Faktor ungültig
-        $state = $route === 'two-factor.link' ? '|'.$user->recovery_kind.'|'.$user->recovery_at?->getTimestamp() : '';
-
-        return substr(hash_hmac('sha256', $route.'|'.$user->id.'|'.$user->password.$state, (string) config('app.key')), 0, 32);
+        return substr(hash_hmac('sha256', implode('|', [$route, $user->id, $user->password, Recovery::latestId($user)]), (string) config('app.key')), 0, 32);
     }
 }

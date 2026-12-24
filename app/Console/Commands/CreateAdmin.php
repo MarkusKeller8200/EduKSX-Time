@@ -2,7 +2,9 @@
 
 namespace App\Console\Commands;
 
+use App\Auth\Recovery;
 use App\Auth\SetupLink;
+use App\Enums\RecoveryKind;
 use App\Enums\Role;
 use App\Models\User;
 use App\Support\Organization;
@@ -37,6 +39,8 @@ class CreateAdmin extends Command
             $user = User::query()->create([...$data, 'organization_id' => Organization::instanceId(), 'role' => Role::Admin, 'password' => Str::random(64)]);
             LocalLogin::log('account.created', $user->organization_id, Actor::console(), ['user_id' => $user->id, 'role' => 'admin']);
         }
+        Recovery::record($user, RecoveryKind::Password, null);
+        LocalLogin::log('account.setup_link', $user->organization_id, Actor::console(), ['user_id' => $user->id]);
         $this->components->info('Passwort setzen (gültig '.config('time.accounts.setup_link_hours').' Stunden, nur einmal verwendbar):');
         $this->line(SetupLink::for($user));
 

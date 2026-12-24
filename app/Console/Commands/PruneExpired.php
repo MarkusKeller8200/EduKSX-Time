@@ -2,7 +2,9 @@
 
 namespace App\Console\Commands;
 
+use App\Auth\Recovery;
 use App\Models\Absence;
+use App\Models\AccountRecovery;
 use App\Models\AnnualPlan;
 use App\Models\AnnualWorkEntry;
 use App\Models\BalanceAdjustment;
@@ -51,6 +53,7 @@ class PruneExpired extends Command
             'Jahrespläne' => AnnualPlan::query()->where('ends_on', '<', $cutoff),
             'Arbeitsmodelle' => WorkSchedule::query()->where('valid_until', '<', $cutoff),
             'Zuordnungen' => SupervisorAssignment::query()->where('valid_until', '<', $cutoff),
+            'Eingriffe in Zugänge' => AccountRecovery::query()->where('recovered_at', '<', Recovery::expiredBefore()),
             'Geräte' => DeviceSession::query()->where(fn ($query) => $query->where('expires_at', '<', now()->subDays((int) config('time.retention.device_session_days')))->orWhere('revoked_at', '<', now()->subDays((int) config('time.retention.device_session_days')))),
         ];
         DB::transaction(function () use ($queries, $isRun, $cutoff): void {

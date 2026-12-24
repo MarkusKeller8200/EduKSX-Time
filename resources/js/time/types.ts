@@ -172,6 +172,12 @@ export type Closing = {
     lock_version: number;
 };
 
+/** Für die Schulverwaltung: Arbeit und Abwesenheit nur zusammen, ohne Begründung. */
+export type ClosingTotals = Omit<
+    Closing,
+    'actual_minutes' | 'absence_minutes' | 'decided_at' | 'decision_note'
+> & { credited_minutes: number };
+
 export type Month = {
     month: string;
     as_of: string;

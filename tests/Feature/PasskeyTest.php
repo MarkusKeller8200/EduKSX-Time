@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Auth\SetupLink;
 use App\Enums\Role;
+use App\Models\AccountRecovery;
 use App\Models\DeviceSession;
 use App\Models\User;
 use EduKSX\Core\Auth\Passkeys;
@@ -265,5 +266,99 @@ final class PasskeyTest extends TimeTestCase
         $this->logout();
         $this->postJson('/anmelden/passkey', $credential)->assertStatus(422);
         $this->assertGuest();
+    }
+
+    /** Auflage 26: Der Schlüssel zeigt sich in einer offenen Sitzung erst nach dem Passwort und bleibt nicht liegen. */
+    public function test_schluessel_der_app_erst_nach_dem_passwort(): void
+    {
+        $user = $this->person();
+        $this->signIn($user)->withHeaders(['Accept' => 'text/html']);
+        $secret = fn (): ?string => $this->get('/anmelden/einrichten')->assertOk()->viewData('page')['props']['secret'];
+        $this->assertNull($secret());
+        $this->post('/anmelden/einrichten/schluessel', ['current_password' => 'falsch'])->assertSessionHasErrors('current_password');
+        $this->assertNull($secret());
+        $this->post('/anmelden/einrichten/schluessel', ['current_password' => self::PASSWORD])->assertRedirect('/anmelden/einrichten');
+        $first = $secret();
+        $this->assertNotNull($first);
+        $this->assertNull($user->fresh()?->two_factor_secret);
+        $this->signIn($user);
+        $this->assertNull($secret());
+    }
+
+    /** Auflagen 27 bis 30: alte Links, fremde Zwischenschritte und Herabstufen umgehen die Sperre nicht. */
+    public function test_sperre_laesst_sich_nicht_umgehen(): void
+    {
+        $user = $this->person(Role::Editor);
+        $etag = fn (User $of): array => ['If-Match' => sprintf('"%s.%d"', $of->id, $of->fresh()?->lock_version)];
+        [$first, $second] = [$this->person(Role::Admin), $this->person(Role::Admin)];
+
+        // 27: Link von gestern gilt nach dem Zurücksetzen nicht mehr
+        $this->signIn($first);
+        $link = $this->postJson("/api/v1/org/users/{$user->id}/setup-link", [], $etag($user))->assertOk()->json('setup_link');
+        $this->travel(25)->hours();
+        $this->signIn($first);
+        $this->deleteJson("/api/v1/org/users/{$user->id}/two-factor", [], $etag($user))->assertOk();
+        $this->withHeaders(['Accept' => 'text/html'])->get((string) $link)->assertForbidden();
+        $this->withHeaders(['Accept' => 'application/json']);
+
+        // 28: der Link einer zweiten Person hebt die Sperre der ersten nicht auf
+        $this->signIn($second);
+        $this->postJson("/api/v1/org/users/{$user->id}/two-factor-link", [], $etag($user))->assertOk();
+        $this->signIn($first);
+        $this->postJson("/api/v1/org/users/{$user->id}/setup-link", [], $etag($user))->assertStatus(409);
+
+        // 28: eine geänderte E-Mail zählt wie ein neues Passwort
+        $other = $this->person(Role::Editor);
+        $this->putJson("/api/v1/org/users/{$other->id}", ['name' => $other->name, 'email' => 'neu@schule.example', 'role' => 'editor'], $etag($other))->assertOk();
+        $this->deleteJson("/api/v1/org/users/{$other->id}/two-factor", [], $etag($other))->assertStatus(409);
+
+        // 29: herabstufen und dann zurücksetzen
+        $this->putJson("/api/v1/org/users/{$second->id}", ['name' => $second->name, 'email' => $second->email, 'role' => 'reader'], $etag($second))->assertOk();
+        $this->deleteJson("/api/v1/org/users/{$second->id}/two-factor", [], $etag($second))->assertStatus(409);
+        $this->postJson("/api/v1/org/users/{$second->id}/setup-link", [], $etag($second))->assertStatus(409);
+
+        // 30: nach Ablauf der Links gelöscht
+        $this->assertGreaterThan(0, AccountRecovery::query()->count());
+        $this->travel(4)->days();
+        $this->artisan('time:loeschfristen', ['--ausfuehren' => true])->assertSuccessful();
+        $this->assertSame(0, AccountRecovery::query()->withoutGlobalScopes()->count());
+    }
+
+    /** Auflage 32: Ein eben angelegtes Konto der Administration ersetzt die zweite Person nicht. */
+    public function test_neue_administration_wartet_mit_dem_zuruecksetzen(): void
+    {
+        $user = $this->person(Role::Editor);
+        $etag = fn (User $of): array => ['If-Match' => sprintf('"%s.%d"', $of->id, $of->fresh()?->lock_version)];
+        $first = $this->person(Role::Admin);
+        $promoted = $this->person(Role::Editor);
+        $this->signIn($first);
+        $id = $this->postJson('/api/v1/org/users', ['name' => 'Kim Zweitkonto', 'email' => 'kim.zweitkonto@schule.example', 'role' => 'admin'])->assertCreated()->json('id');
+        $this->putJson("/api/v1/org/users/{$promoted->id}", ['name' => $promoted->name, 'email' => $promoted->email, 'role' => 'admin'], $etag($promoted))->assertOk();
+        $created = User::query()->findOrFail($id);
+        $created->update(['two_factor_secret' => Totp::secret(), 'two_factor_confirmed_at' => now()]);
+        foreach ([$created, $promoted->fresh()] as $admin) {
+            $this->signIn($admin);
+            $this->postJson("/api/v1/org/users/{$user->id}/setup-link", [], $etag($user))->assertStatus(409)->assertJsonPath('code', 'second_person_required');
+        }
+        $this->travel(25)->hours();
+        $this->signIn($promoted->fresh());
+        $this->postJson("/api/v1/org/users/{$user->id}/setup-link", [], $etag($user))->assertOk();
+    }
+
+    /** Auflagen 33 und 35: Der Passwort-Link öffnet bei einem benutzten Konto keinen Passkey; der Server sperrt für alle. */
+    public function test_link_allein_genuegt_nicht_fuer_ein_bestehendes_konto(): void
+    {
+        $this->withHeaders(['Accept' => 'text/html']);
+        $user = User::factory()->create(['last_login_on' => '2026-12-01']);
+        $data = ['password' => 'Neues-Muster-Passwort-2027', 'password_confirmation' => 'Neues-Muster-Passwort-2027'];
+        $this->post(SetupLink::for($user), $data)->assertRedirect('/anmelden');
+        $this->get('/anmelden/einrichten')->assertRedirect('/anmelden');
+        $new = User::factory()->create(['last_login_on' => null]);
+        $this->post(SetupLink::for($new), $data)->assertRedirect('/anmelden/einrichten');
+
+        $editor = $this->person(Role::Editor);
+        $this->artisan('time:zweiten-faktor-zuruecksetzen', ['email' => $editor->email, '--force' => true])->assertSuccessful();
+        $this->withHeaders(['Accept' => 'application/json'])->signIn($this->person(Role::Admin));
+        $this->postJson("/api/v1/org/users/{$editor->id}/setup-link", [], ['If-Match' => sprintf('"%s.%d"', $editor->id, $editor->fresh()?->lock_version)])->assertStatus(409);
     }
 }

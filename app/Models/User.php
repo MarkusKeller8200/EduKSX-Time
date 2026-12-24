@@ -33,9 +33,6 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
  * @property list<string>|null $two_factor_recovery_codes
  * @property CarbonImmutable|null $two_factor_confirmed_at
  * @property int|null $two_factor_last_step
- * @property string|null $recovery_kind
- * @property CarbonImmutable|null $recovery_at
- * @property string|null $recovery_by_id
  * @property CarbonImmutable|null $passkey_notice_at
  * @property string|null $last_login_on
  * @property CarbonImmutable|null $disabled_at
@@ -63,7 +60,6 @@ class User extends Authenticatable
             'two_factor_secret' => 'encrypted',
             'two_factor_recovery_codes' => 'array',
             'two_factor_confirmed_at' => 'immutable_datetime',
-            'recovery_at' => 'immutable_datetime',
             'passkey_notice_at' => 'immutable_datetime',
             'disabled_at' => 'immutable_datetime',
         ];

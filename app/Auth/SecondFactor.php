@@ -10,6 +10,7 @@ use EduKSX\Core\Auth\Totp;
 use EduKSX\Core\Data\Actor;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\RateLimiter;
 
 /**
@@ -24,6 +25,9 @@ final class SecondFactor
 
     /** Sitzung: Passwort war richtig, der zweite Schritt fehlt (Konto und Zeitpunkt). */
     private const PENDING = 'auth.pending';
+
+    /** Sitzung: Schlüssel der Authenticator-App vor der Bestätigung. */
+    private const SETUP = 'auth.totp_setup';
 
     private const PENDING_SECONDS = 600;
 
@@ -102,22 +106,37 @@ final class SecondFactor
         StepUp::forget($request);
     }
 
-    /** Neuer, noch unbestätigter Schlüssel; nur für Konten ohne zweiten Faktor. */
-    public static function start(User $user): string
+    /**
+     * Neuer Schlüssel für die Authenticator-App. Bis zur Bestätigung liegt er nur verschlüsselt in dieser Sitzung: Ein
+     * liegen gebliebener Schlüssel wäre später jemandem bekannt, der einmal am Konto war.
+     */
+    public static function start(Request $request, User $user): string
     {
         $secret = Totp::secret();
-        $user->forceFill(['two_factor_secret' => $secret, 'two_factor_confirmed_at' => null, 'two_factor_recovery_codes' => null, 'two_factor_last_step' => null])->save();
+        $request->session()->put(self::SETUP, Crypt::encryptString((string) json_encode(['id' => $user->id, 'secret' => $secret, 'at' => now()->getTimestamp()])));
 
         return $secret;
     }
 
-    /** @return list<string>|null Wiederherstellungscodes im Klartext (nur dieses eine Mal), null = Code falsch */
-    public static function enable(User $user, string $code): ?array
+    public static function startedSecret(Request $request, User $user): ?string
     {
-        if ($user->two_factor_secret === null || ! self::verifyTotp($user, $code)) {
+        $setup = $request->session()->get(self::SETUP);
+        /** @var array{id: string, secret: string, at: int}|null $setup */
+        $setup = is_string($setup) ? json_decode(Crypt::decryptString($setup), true) : null;
+
+        return $setup !== null && $setup['id'] === $user->id && now()->getTimestamp() - $setup['at'] <= self::ENROLL_SECONDS ? $setup['secret'] : null;
+    }
+
+    /** @return list<string>|null Wiederherstellungscodes im Klartext (nur dieses eine Mal), null = Code falsch */
+    public static function enable(Request $request, User $user, string $code): ?array
+    {
+        $secret = self::startedSecret($request, $user);
+        $step = $secret === null ? null : Totp::verify($secret, $code, null);
+        if ($step === null) {
             return null;
         }
-        $user->forceFill(['two_factor_confirmed_at' => now()])->save();
+        $request->session()->forget(self::SETUP);
+        $user->forceFill(['two_factor_secret' => $secret, 'two_factor_last_step' => $step, 'two_factor_confirmed_at' => now()])->save();
         LocalLogin::log('mfa.enabled', $user->organization_id, new Actor('user', $user->id));
 
         return self::renewRecoveryCodes($user);

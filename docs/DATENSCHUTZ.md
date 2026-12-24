@@ -30,9 +30,11 @@ Arbeitszeit, nicht die Überwachung von Leistung oder Verhalten.
 | Schulverwaltung | Arbeitsorte der Schule: Name, Ort, Umkreis (keine Personendaten) | Datenbank der Schule | alle Mitarbeitenden | Im Test |
 | Gerät (freiwillig) | Position: wird nur im Gerät mit den Arbeitsorten verglichen und verworfen; gespeichert bleiben Arbeitsort und Zeitpunkt der letzten Ankunft bzw. des Verlassens | Speicher des Browsers | – | Im Test |
 | Gerät (freiwillig) | Push-Adresse (verschlüsselt), Beginn und Dauer der Mittagspause | Datenbank der Schule | Push-Dienst des Browsers, siehe Kapitel 4 | Im Test |
+| Mitarbeitende (freiwillig) | Passkey: Bezeichnung, öffentlicher Schlüssel, Tag der Einrichtung und der letzten Nutzung; keine biometrischen Daten, kein Gerätemodell | Datenbank der Schule | nur die eigene Person; die Administration sieht nur, ob ein zweiter Faktor besteht | Im Test |
 | Gerät | heutiger Tag, noch nicht übertragene Buchungen, ohne Namen | Speicher des Browsers | – | Im Test |
 
-Offen: Hosting (Ort, Anbieter), Verzeichnis der Bearbeitungstätigkeiten.
+Das [Verzeichnis der Bearbeitungen](DATENSCHUTZ-VERZEICHNIS.md) und die
+[Folgenabschätzung](DATENSCHUTZ-FOLGENABSCHAETZUNG.md) liegen als Entwurf vor. Offen: Hosting (Ort, Anbieter).
 
 ## 2. Aufbewahrung und Löschung
 
@@ -44,6 +46,9 @@ Offen: Hosting (Ort, Anbieter), Verzeichnis der Bearbeitungstätigkeiten.
 | --- | --- | --- |
 | Buchungen, Abwesenheiten, Korrekturen, Monate | 60 Monate (`TIME_RETENTION_MONTHS`), danach bleibt nur der Saldo | Im Test |
 | Konten Ausgetretener, beendete Arbeitsmodelle und Zuordnungen | sobald keine Zeiten mehr aufbewahrt werden | Im Test |
+| Passkeys | bis zum Entfernen, zum Zurücksetzen oder zur Löschung des Kontos | Im Test |
+| Eingriffe der Administration in einen Zugang | bis die Links abgelaufen sind (72 Stunden) | Im Test |
+| CSV-Datei mit Saldo und Ferien | wird nur gelesen, nie gespeichert | Im Test |
 | Gerätesitzungen | enden nach 90 Tagen ohne Benutzung, 30 Tage später gelöscht | Im Test |
 | Push-Adresse und Mittagszeit | bis zum Ausschalten, zum Trennen des Geräts oder zum Ablauf der Gerätesitzung | Im Test |
 | Ankunft bzw. Verlassen auf dem Gerät | nur das letzte Ereignis; gelöscht beim Ausschalten, nach dem Abmelden beim nächsten Öffnen mit Verbindung | Im Test |
@@ -59,21 +64,23 @@ Rechte stehen in [ROLLEN-RECHTE.md](ROLLEN-RECHTE.md) und werden bei jedem Aufru
 
 | Punkt | Umsetzung | Status |
 | --- | --- | --- |
-| Anmeldung | Passwort, zweiter Faktor für alle Rollen ausser Mitarbeitende | Im Test |
+| Anmeldung | Passkey, oder Passwort mit zweitem Faktor für alle Rollen ausser Mitarbeitende | Im Test |
+| Zugang zurücksetzen | Der Link für den zweiten Faktor wirkt nur mit dem Passwort; dieselbe Person setzt innert 24 Stunden nicht beides zurück, neue Administrator:innen warten 24 Stunden. Konten ohne zweiten Faktor schützt das nicht (Folgenabschätzung R3) | Im Test |
 | Heikle Schritte | erneute Bestätigung (Konten, Zuordnungen, Impressum) | Im Test |
 | Einsicht in Monate des Teams, Exporte | im Sicherheitsprotokoll | Im Test |
-| Passkeys, OIDC der Schule, zwei Notfallkonten (G-05) | – | Offen |
+| Passkey-Pflicht, OIDC der Schule, zwei Notfallkonten (G-05) | – | Offen |
 
 ## 4. Drittanbieter und KI-Dienste
 
 **Status: OFFEN**
 
-Ohne Zutun der Person sendet die Anwendung nichts an Dritte und lädt nichts von fremden Servern. Zwei Dienste kommen erst nach
-einem Klick dazu:
+Ohne Zutun der Person sendet die Anwendung nichts an Dritte und lädt nichts von fremden Servern. Diese Dienste kommen erst
+durch die Person dazu:
 
 | Dienst | Wann | Was er erfährt | Status |
 | --- | --- | --- | --- |
 | Push-Dienst des Browsers (Apple, Google, Mozilla; Server auch im Ausland) | Person schaltet «Auch bei geschlossener App» ein | Adresse des Geräts, Zeitpunkt, Herkunft vom Server der Schule. Der Inhalt ist verschlüsselt und nennt nur Beginn oder Ende der Mittagspause, ohne Namen und Zeiten. Der Hinweis kommt nur bei eingestempelten Personen; sein Eintreffen lässt also auf Arbeit schliessen | Im Test |
+| Anbieter des Geräts (z. B. Apple, Google, Microsoft) | Person richtet einen Passkey ein, den das Gerät abgleicht | Passkey und Anmeldename (E-Mail). Der Austausch läuft zwischen Gerät und Anbieter, nicht über die Schule. Ein Sicherheitsschlüssel vermeidet ihn | Im Test |
 | swisstopo (Bund, `wmts.geo.admin.ch`) | Schulverwaltung klickt auf «Karte laden» | IP-Adresse und Kartenausschnitt | Im Test |
 
 Die Bekanntgabe ins Ausland über die Push-Dienste ist durch die Schule zu prüfen (ZU PRÜFEN). KI-Dienste nutzt die Anwendung

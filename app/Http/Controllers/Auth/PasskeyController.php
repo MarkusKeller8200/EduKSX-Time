@@ -94,12 +94,7 @@ class PasskeyController extends Controller
         $codes = DB::transaction(function () use ($request, $user, $response, $label, $isSignedIn): ?array {
             $isFirst = ! $user->hasTwoFactor();
             $this->guarded(fn (): array => Passkeys::register($request, $user->id, $response, $label));
-            $user->forceFill(['passkey_notice_at' => $isSignedIn ? now() : null]);
-            if ($isFirst) {
-                // ein begonnener, nie bestätigter Schlüssel der Authenticator-App bleibt nicht liegen
-                $user->forceFill(['two_factor_secret' => null, 'two_factor_last_step' => null]);
-            }
-            $user->save();
+            $user->forceFill(['passkey_notice_at' => $isSignedIn ? now() : null])->save();
 
             return $isFirst ? SecondFactor::renewRecoveryCodes($user) : null;
         });

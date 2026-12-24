@@ -4,6 +4,7 @@ namespace App\Data;
 
 use App\Http\Present;
 use App\Models\Absence;
+use App\Models\AccountRecovery;
 use App\Models\AnnualPlan;
 use App\Models\AnnualWorkEntry;
 use App\Models\BalanceAdjustment;
@@ -47,6 +48,7 @@ final class PersonalExport
             'annual_work_entries' => AnnualWorkEntry::query()->where('user_id', $id)->orderBy('worked_on')->get()->map(Present::annualEntry(...))->all(),
             'push_subscriptions' => PushSubscription::query()->where('user_id', $id)->get()->map(Present::pushSubscription(...))->all(),
             'passkeys' => Passkeys::forOwner($id),
+            'account_recoveries' => AccountRecovery::query()->where('user_id', $id)->orderBy('recovered_at')->get()->map(fn (AccountRecovery $recovery): array => ['recovery_kind' => $recovery->recovery_kind->value, 'recovered_at' => Present::instant($recovery->recovered_at)])->all(),
             'device_sessions' => DeviceSession::query()->where('user_id', $id)->get()->map(Present::device(...))->all(),
         ];
     }

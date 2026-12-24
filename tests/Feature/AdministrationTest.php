@@ -210,7 +210,7 @@ final class AdministrationTest extends TimeTestCase
         $user = $this->person();
         MonthClosing::query()->create(['user_id' => $user->id, 'month_on' => '2027-01-01', 'status' => 'returned', 'target_minutes' => 0, 'actual_minutes' => 0, 'absence_minutes' => 0, 'adjustment_minutes' => 0, 'carried_minutes' => 0, 'total_minutes' => 0, 'vacation_taken_tenths' => 0, 'vacation_remaining_tenths' => 0, 'submitted_at' => now(), 'decided_at' => now(), 'decision_note' => 'Bitte Dienstag prüfen']);
         $this->signIn(User::factory()->withTwoFactor()->create(['role' => 'editor']));
-        $this->getJson('/api/v1/org/month-closings?month=2027-01')->assertOk()->assertJsonCount(1, 'data')->assertDontSee('Dienstag');
-        $this->get('/verwaltung/monate?monat=2027-01')->assertOk()->assertDontSee('Dienstag');
+        $this->getJson('/api/v1/org/month-closings?month=2027-01')->assertOk()->assertJsonCount(1, 'data')->assertDontSee('Dienstag')->assertDontSee('absence_minutes');
+        $this->get('/verwaltung/monate?monat=2027-01')->assertOk()->assertDontSee('Dienstag')->assertDontSee('absence_minutes');
     }
 }
