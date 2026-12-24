@@ -1,0 +1,50 @@
+# EduKSX-Time mit PostgreSQL 18 auf einem Server, hinter einem Reverse Proxy mit HTTPS (docs/DEPLOY.md).
+# Werte in docker/.env, Passwörter als Dateien unter docker/secrets/ (beides nie im Repository).
+name: eduksx-time
+services:
+  app:
+    image: ${TIME_IMAGE:-eduksx-time:lokal}
+    build:
+      context: ..
+    container_name: eduksx-time
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      APP_URL: ${APP_URL:?APP_URL fehlt, z. B. https://zeit.schule.example}
+      APP_STUFE: ${APP_STUFE:-dev}
+      TIME_ORGANIZATION_NAME: ${TIME_ORGANIZATION_NAME:?TIME_ORGANIZATION_NAME fehlt}
+      TIME_RETENTION_MONTHS: ${TIME_RETENTION_MONTHS:-60}
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_DATABASE: time
+      DB_USERNAME: time
+      DB_PASSWORD_FILE: /run/secrets/db_password
+    secrets: [db_password]
+    ports:
+      - 127.0.0.1:${TIME_PORT:-8180}:80
+    volumes:
+      - daten:/var/www/html/storage
+    security_opt: [no-new-privileges:true]
+  postgres:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: time
+      POSTGRES_DB: time
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets: [db_password]
+    volumes:
+      - postgres:/var/lib/postgresql
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U time]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+secrets:
+  db_password:
+    file: ./secrets/db_password
+volumes:
+  daten:
+  postgres:

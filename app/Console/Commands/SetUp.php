@@ -11,7 +11,9 @@ use App\Support\Organization as CurrentOrganization;
 use App\Time\LocalTime;
 use App\Time\PublicHolidays;
 use Illuminate\Console\Command;
+use App\Support\AppVersion;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 
 /** Grunddaten anlegen; läuft bei jedem Start des Containers und ändert Bestehendes nie. */
 class SetUp extends Command
@@ -51,6 +53,8 @@ class SetUp extends Command
                 }
             }
         });
+        // Ausgerollte Version für den Hinweis «Neue Version verfügbar» (resources/js/new-version.tsx)
+        File::put(public_path('version.json'), json_encode(AppVersion::current(), JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES)."\n");
         $this->components->info('Eingerichtet.');
 
         return self::SUCCESS;
