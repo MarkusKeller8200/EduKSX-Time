@@ -56,6 +56,43 @@ self.addEventListener('fetch', (event) => {
     }
 });
 
+/**
+ * Mittagshinweis vom Server (TIM-F-18). Er nennt nur die Art; der Text steht hier und enthält weder Namen noch Zeiten.
+ * Die gleiche Kennung ersetzt den Hinweis einer offenen App, statt doppelt zu melden.
+ */
+const HINTS = {
+    lunch_start: [
+        'Zeit für die Mittagspause',
+        'Für die Pause «Pause» antippen.',
+    ],
+    lunch_end: [
+        'Mittagspause zu Ende',
+        'Weiterarbeiten? Dann «Pause beenden» antippen.',
+    ],
+};
+
+self.addEventListener('push', (event) => {
+    let data = {};
+    try {
+        data = event.data?.json() ?? {};
+    } catch {
+        // unlesbar: allgemeiner Hinweis, denn jeder Push muss etwas zeigen
+    }
+    const [title, body] = HINTS[data.hint] ?? [
+        'Hinweis von EduKSX-Time',
+        'Bitte die App öffnen.',
+    ];
+    event.waitUntil(
+        self.registration.showNotification(title, {
+            body,
+            tag: data.hint ?? 'hint',
+            icon: '/icon-192.png',
+            lang: 'de-CH',
+            silent: data.silent === true,
+        }),
+    );
+});
+
 /** Tipp auf eine Benachrichtigung: offene App nach vorne holen, sonst öffnen. */
 self.addEventListener('notificationclick', (event) => {
     event.notification.close();

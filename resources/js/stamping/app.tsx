@@ -10,7 +10,6 @@ import {
     Field,
     Input,
     Checkbox,
-    NativeSelect,
 } from '@eduksx/ui';
 import {
     CalendarDays,
@@ -42,9 +41,11 @@ import type { BookingKind } from '../time/types.ts';
 import ColorSchemeSwitch from '../components/color-scheme-switch.tsx';
 import ClockRing from './clock-ring.tsx';
 import { FOCUS_RING, FOOTER_LINKS } from '../lib/links.ts';
-import { LUNCH_LENGTHS, LUNCH_TIMES } from './reminders.ts';
+import { PlaceOptions, ReminderOptions } from './hint-options.tsx';
 import { useInstall } from './use-install.ts';
 import type { Install } from './use-install.ts';
+import { usePlaces } from './use-places.ts';
+import type { Places } from './use-places.ts';
 import { useReminders } from './use-reminders.ts';
 import type { Reminders } from './use-reminders.ts';
 import { useStamping } from './use-stamping.ts';
@@ -67,9 +68,10 @@ const ACTIONS: Record<string, BookingKind[]> = {
 export default function StampingApp({ info }: { info: AppInfo }) {
     const stamping = useStamping();
     const install = useInstall();
-    const reminders = useReminders(stamping.view, stamping.now);
+    const reminders = useReminders(stamping);
     const page = useHash() === '#mehr' ? 'mehr' : 'stempeln';
     const [announcement, setAnnouncement] = useState('');
+    const places = usePlaces(stamping, setAnnouncement);
 
     return (
         <div className="mx-auto flex min-h-dvh max-w-xl flex-col pb-[calc(4.5rem+env(safe-area-inset-bottom))]">
@@ -108,21 +110,25 @@ export default function StampingApp({ info }: { info: AppInfo }) {
                 <h1 className="sr-only">
                     {page === 'mehr' ? 'Mehr' : 'Stempeln'}
                 </h1>
-                {reminders.due ? (
-                    <Alert
-                        variant="warning"
-                        announce
-                        title={reminders.due.title}
-                        onDismiss={reminders.hide}
-                        dismissLabel="Hinweis schliessen"
-                    >
-                        {reminders.due.text}
-                    </Alert>
-                ) : null}
+                {[places, reminders].map(({ due, hide }) =>
+                    due ? (
+                        <Alert
+                            key={due.key}
+                            variant="warning"
+                            announce
+                            title={due.title}
+                            onDismiss={hide}
+                            dismissLabel="Hinweis schliessen"
+                        >
+                            {due.text}
+                        </Alert>
+                    ) : null,
+                )}
                 {page === 'mehr' ? (
                     <MorePage
                         stamping={stamping}
                         reminders={reminders}
+                        places={places}
                         install={install}
                         info={info}
                     />
@@ -904,11 +910,13 @@ function NotConnected({ stamping }: { stamping: Stamping }) {
 function MorePage({
     stamping,
     reminders,
+    places,
     install,
     info,
 }: {
     stamping: Stamping;
     reminders: Reminders;
+    places: Places;
     install: Install;
     info: AppInfo;
 }) {
@@ -923,7 +931,8 @@ function MorePage({
                     ['/konto', 'Konto und verbundene Geräte'],
                 ]}
             />
-            <ReminderSettings reminders={reminders} />
+            <PlaceOptions places={places} />
+            <ReminderOptions reminders={reminders} />
             <section className="flex flex-col gap-2">
                 <h2 className="font-semibold">App</h2>
                 <p className="text-sm text-muted-foreground">
@@ -958,87 +967,6 @@ function MorePage({
                     : ''}
             </p>
         </>
-    );
-}
-
-/** Hinweise zur Mittagspause (TIM-F-18): Einstellung bleibt auf dem Gerät. */
-function ReminderSettings({ reminders }: { reminders: Reminders }) {
-    const { settings, change, permission } = reminders;
-    const heading = useId();
-
-    return (
-        <section aria-labelledby={heading} className="flex flex-col gap-3">
-            <h2 id={heading} className="font-semibold">
-                Hinweise zur Mittagspause
-            </h2>
-            <Checkbox
-                label="An Beginn und Ende der Mittagspause erinnern"
-                checked={settings.isOn}
-                onChange={(e) => change({ isOn: e.target.checked })}
-            />
-            {settings.isOn ? (
-                <>
-                    <div className="grid grid-cols-2 gap-3">
-                        <Field label="Beginn">
-                            <NativeSelect
-                                value={settings.lunchAt}
-                                onChange={(e) =>
-                                    change({ lunchAt: e.target.value })
-                                }
-                            >
-                                {LUNCH_TIMES.map((time) => (
-                                    <option key={time}>{time}</option>
-                                ))}
-                            </NativeSelect>
-                        </Field>
-                        <Field label="Dauer">
-                            <NativeSelect
-                                value={settings.lunchMinutes}
-                                onChange={(e) =>
-                                    change({
-                                        lunchMinutes: Number(e.target.value),
-                                    })
-                                }
-                            >
-                                {LUNCH_LENGTHS.map((minutes) => (
-                                    <option key={minutes} value={minutes}>
-                                        {minutes} Minuten
-                                    </option>
-                                ))}
-                            </NativeSelect>
-                        </Field>
-                    </div>
-                    <Checkbox
-                        label="Mit Ton"
-                        checked={settings.hasSound}
-                        onChange={(e) => change({ hasSound: e.target.checked })}
-                    />
-                    <p className="text-sm text-muted-foreground">
-                        Das Ende zählt ab Ihrer gestempelten Pause. Hinweise
-                        kommen, solange EduKSX-Time offen ist. Gebucht wird
-                        nichts von selbst.
-                    </p>
-                    {permission === 'denied' ? (
-                        <Alert variant="warning">
-                            Benachrichtigungen sind für EduKSX-Time gesperrt.
-                            Der Hinweis erscheint nur in der App. Erlauben lässt
-                            es sich in den Einstellungen des Geräts.
-                        </Alert>
-                    ) : permission === 'unsupported' ? (
-                        <Alert variant="info">
-                            Dieser Browser zeigt hier keine Benachrichtigungen.
-                            Auf dem iPhone geht es erst, wenn EduKSX-Time auf
-                            dem Home-Bildschirm installiert ist.
-                        </Alert>
-                    ) : null}
-                    <div>
-                        <Button variant="outline" onClick={reminders.test}>
-                            Hinweis testen
-                        </Button>
-                    </div>
-                </>
-            ) : null}
-        </section>
     );
 }
 

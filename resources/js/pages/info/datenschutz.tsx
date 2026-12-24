@@ -53,6 +53,11 @@ export default function Privacy({
                         IP-Adresse bei der Buchung.
                     </li>
                     <li>
+                        Nur wenn Sie Mittagshinweise bei geschlossener App
+                        einschalten: die Push-Adresse Ihres Geräts,
+                        verschlüsselt, dazu Beginn und Dauer Ihrer Mittagspause.
+                    </li>
+                    <li>
                         Abwesenheiten: Art und Dauer. Bei Krankheit und Unfall
                         nie eine Diagnose, es gibt dafür bewusst kein Feld.
                     </li>
@@ -86,9 +91,17 @@ export default function Privacy({
                     </li>
                 </ul>
                 <p>
-                    Die Daten gehen an niemanden ausserhalb der Schule. Exporte
-                    für die Lohnbuchhaltung lädt die Schulverwaltung selbst
-                    herunter; auch das wird protokolliert.
+                    Ihre Zeiten gehen an niemanden ausserhalb der Schule.
+                    Exporte für die Lohnbuchhaltung lädt die Schulverwaltung
+                    selbst herunter; auch das wird protokolliert.
+                </p>
+                <p>
+                    Eine Ausnahme schalten Sie selbst ein: Mittagshinweise bei
+                    geschlossener App stellt der Hersteller Ihres Browsers zu,
+                    also Apple, Google oder Mozilla, auch über Server im
+                    Ausland. Er erfährt, dass Ihr Gerät einen Hinweis dieser
+                    Schule erhält und wann. Der Inhalt ist verschlüsselt und
+                    nennt weder Ihren Namen noch Ihre Zeiten.
                 </p>
             </InfoSection>
             <InfoSection id="dauer" title="Wie lange?">
@@ -106,6 +119,10 @@ export default function Privacy({
                         Verbundene Geräte: Ohne Benutzung endet die Verbindung
                         nach {deviceDays} Tagen.
                     </li>
+                    <li>
+                        Mittagshinweise bei geschlossener App: bis Sie sie
+                        ausschalten oder das Gerät trennen.
+                    </li>
                 </ul>
             </InfoSection>
             <InfoSection id="geraet" title="Was liegt auf meinem Gerät?">
@@ -117,7 +134,21 @@ export default function Privacy({
                     Öffnen mit Verbindung. Dazu kommen Einstellungen zur
                     Darstellung. Zwei Cookies sind technisch nötig: eines für
                     die Anmeldung, eines für das verbundene Gerät. EduKSX-Time
-                    lädt nichts von fremden Servern und misst keine Besuche.
+                    misst keine Besuche und lädt für Sie nichts von fremden
+                    Servern. Nur wer Arbeitsorte erfasst, kann dafür eine Karte
+                    von swisstopo laden.
+                </p>
+            </InfoSection>
+            <InfoSection id="standort" title="Und mein Standort?">
+                <p>
+                    EduKSX-Time fragt nur danach, wenn Sie die Hinweise am
+                    Arbeitsort einschalten. Die Stempel-App vergleicht Ihren
+                    Standort auf dem Gerät mit den Arbeitsorten der Schule und
+                    verwirft ihn. Er geht nie an die Schule. Auf dem Gerät
+                    bleibt nur, an welchem Arbeitsort Sie zuletzt waren und seit
+                    wann. Schalten Sie die Hinweise aus, ist auch das gelöscht.
+                    Startet die App Ihre Zeit selbst, entsteht eine gewöhnliche
+                    Buchung ohne Hinweis auf den Standort.
                 </p>
             </InfoSection>
             <InfoSection id="rechte" title="Ihre Rechte">

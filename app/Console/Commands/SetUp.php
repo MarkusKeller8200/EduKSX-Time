@@ -7,6 +7,7 @@ use App\Models\BookingType;
 use App\Models\CalendarDay;
 use App\Models\Organization;
 use App\Models\WorkingTimeRule;
+use App\Push\VapidKeys;
 use App\Support\AppVersion;
 use App\Support\Organization as CurrentOrganization;
 use App\Time\LocalTime;
@@ -53,6 +54,7 @@ class SetUp extends Command
                 }
             }
         });
+        VapidKeys::ensure();
         // Ausgerollte Version für den Hinweis «Neue Version verfügbar» (resources/js/new-version.tsx)
         File::put(public_path('version.json'), json_encode(AppVersion::current(), JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES)."\n");
         $this->components->info('Eingerichtet.');

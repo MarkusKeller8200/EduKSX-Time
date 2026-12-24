@@ -249,6 +249,27 @@
       }
     },
     {
+      "id": "npm:@types/leaflet",
+      "group": "entwicklung",
+      "name": "@types/leaflet",
+      "use": "Typen für Leaflet (nur beim Bau)",
+      "license": "MIT",
+      "url": "https://github.com/DefinitelyTyped/DefinitelyTyped",
+      "check": {
+        "type": "npm",
+        "package": "@types/leaflet"
+      },
+      "repo": "DefinitelyTyped/DefinitelyTyped",
+      "vermarkten": {
+        "stufe": "frei"
+      },
+      "checked": {
+        "version": "1.9.23",
+        "license": "MIT",
+        "date": "2026-12-24"
+      }
+    },
+    {
       "id": "npm:clsx",
       "group": "laufzeit",
       "name": "clsx",
@@ -275,6 +296,27 @@
         "full_name": "lukeed/clsx",
         "license": "MIT",
         "date": "2026-12-11"
+      }
+    },
+    {
+      "id": "npm:leaflet",
+      "group": "laufzeit",
+      "name": "leaflet",
+      "use": "Karte beim Erfassen der Arbeitsorte",
+      "license": "BSD-2-Clause",
+      "url": "https://leafletjs.com",
+      "check": {
+        "type": "npm",
+        "package": "leaflet"
+      },
+      "repo": "Leaflet/Leaflet",
+      "vermarkten": {
+        "stufe": "frei"
+      },
+      "checked": {
+        "version": "1.9.4",
+        "license": "BSD-2-Clause",
+        "date": "2026-12-24"
       }
     },
     {
@@ -981,6 +1023,27 @@
       }
     },
     {
+      "id": "packagist:minishlink/web-push",
+      "group": "laufzeit",
+      "name": "minishlink/web-push",
+      "use": "Mittagshinweise verschlüsselt an die Push-Dienste der Browser senden",
+      "license": "MIT",
+      "url": "https://github.com/web-push-libs/web-push-php",
+      "check": {
+        "type": "packagist",
+        "package": "minishlink/web-push"
+      },
+      "repo": "web-push-libs/web-push-php",
+      "vermarkten": {
+        "stufe": "frei"
+      },
+      "checked": {
+        "version": "11.0.1",
+        "license": "MIT",
+        "date": "2026-12-24"
+      }
+    },
+    {
       "id": "packagist:fakerphp/faker",
       "group": "entwicklung",
       "name": "fakerphp/faker",
@@ -1235,6 +1298,30 @@
       "vermarkten": {
         "stufe": "bedingungen",
         "hinweis": "Für öffentliche Repos kostenlos; private Repos und mehr Actions-Minuten kosten"
+      }
+    },
+    {
+      "id": "dienst:swisstopo",
+      "group": "dienst",
+      "name": "swisstopo, Kartendienst geo.admin.ch",
+      "use": "Kartenbilder beim Erfassen der Arbeitsorte, erst nach einem Klick",
+      "license": "Nutzungsbedingungen BGDI",
+      "url": "https://www.geo.admin.ch/en/general-terms-of-use-fsdi",
+      "vermarkten": {
+        "stufe": "bedingungen",
+        "hinweis": "Kostenlos bei fairer Nutzung (bis im Schnitt 20 000 Personen je Tag), Quelle «© swisstopo» angeben, keine Garantie"
+      }
+    },
+    {
+      "id": "dienst:web-push",
+      "group": "dienst",
+      "name": "Push-Dienste von Apple, Google und Mozilla",
+      "use": "Mittagshinweise bei geschlossener App zustellen, freiwillig je Person",
+      "license": "Nutzungsbedingungen",
+      "url": "https://www.w3.org/TR/push-api/",
+      "vermarkten": {
+        "stufe": "klaeren",
+        "hinweis": "Ohne Vertrag und Konto nutzbar (Web-Push-Standard); Bedingungen der Anbieter und Bekanntgabe ins Ausland ZU PRÜFEN"
       }
     }
   ]

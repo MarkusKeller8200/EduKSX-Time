@@ -33,6 +33,7 @@ Meilenstein 0.1.0 und #15, #16, #18 bis #20 im Meilenstein 0.2.0 auf `triage` (*
 - Demo mit erfundenen Personen: `bash scripts/deploy-lokal.sh`, Zugänge in [DEPLOY.md](DEPLOY.md).
 - `public/hilfe` darf nicht entstehen, der Ordner verdeckt die Seite `/hilfe`. Bilder liegen in `public/bilder/hilfe`.
 - Jede neue Seite gehört in die Sitemap, sonst schlägt `SitemapTest` fehl.
+- Push sendet nur an Apple, Google und Mozilla (`config/time.php` › `push`). Edge nutzt Microsoft und ist nicht freigegeben.
 - Ändert ein Recht, `php artisan eduksx:rollen-rechte` ausführen und `x-eduksx-ability` in der OpenAPI nachführen.
 
 **Arbeitsregeln** (siehe AGENTS.md)
@@ -47,11 +48,14 @@ Meilenstein 0.1.0 und #15, #16, #18 bis #20 im Meilenstein 0.2.0 auf `triage` (*
 Neueste oben. Je Sitzung: Datum und Zeit, Thema, umgesetzte Issues, Entscheide (mit Datum), Offenes. Ältere Sitzungen
 gelegentlich gekürzt nach `PROJEKTSTAND-ARCHIV.md` verschieben.
 
-### Sitzung 2026-12-24 – Mittagshinweise
+### Sitzung 2026-12-24 – Mittagshinweise, Push und Arbeitsorte
 
-- Umgesetzt: #25 Hinweise zu Beginn und Ende der Mittagspause, nur bei offener App.
-- Offen: Entscheid zu Web Push (#26) und zu Arbeitsorten mit Standort (#27, Widerspruch zu TIM-NF-04). `eduksx/core` sperrt den
-  Standort mit `Permissions-Policy: geolocation=()`.
+- Umgesetzt: #25 Hinweise zur Mittagspause, #26 Push bei geschlossener App, #27 Arbeitsorte mit Ankunft und Verlassen.
+- Entscheide 2026-12-24: Push mit neutralem Text (Kachel); Standort nur auf dem Gerät, native App später (Chat).
+- `eduksx/core` sperrt den Standort mit `Permissions-Policy: geolocation=()`; `AllowGeolocation` öffnet ihn nur für die Stempel-App
+  und die Seite «Arbeitsorte».
+- Offen: Test auf echten Handys (Push braucht HTTPS), Kartenbilder von swisstopo im echten Netz, #29 native App,
+  [EduKSX-Architektur#424](https://github.com/MarkusKeller8200/EduKSX-Architektur/issues/424).
 
 ### Sitzung 2026-12-24 – Modul aufgebaut
 

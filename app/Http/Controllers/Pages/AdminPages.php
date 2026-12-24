@@ -15,6 +15,7 @@ use App\Models\SupervisorAssignment;
 use App\Models\User;
 use App\Models\VacationEntitlement;
 use App\Models\WorkingTimeRule;
+use App\Models\Workplace;
 use App\Models\WorkSchedule;
 use App\Support\AppVersion;
 use App\Support\InstanceSettings;
@@ -75,6 +76,11 @@ class AdminPages extends Controller
     public function rules(): Response
     {
         return Inertia::render('verwaltung/regeln', ['rules' => WorkingTimeRule::query()->orderByDesc('valid_from')->get()->map(Present::rule(...))->all(), 'today' => LocalTime::today()]);
+    }
+
+    public function workplaces(): Response
+    {
+        return Inertia::render('verwaltung/arbeitsorte', ['workplaces' => Workplace::query()->orderBy('name')->get()->map(Present::workplace(...))->all()]);
     }
 
     public function types(): Response

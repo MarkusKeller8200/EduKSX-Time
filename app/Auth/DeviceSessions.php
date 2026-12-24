@@ -3,6 +3,7 @@
 namespace App\Auth;
 
 use App\Models\DeviceSession;
+use App\Models\PushSubscription;
 use App\Models\User;
 use App\Time\LocalTime;
 use Carbon\CarbonImmutable;
@@ -75,6 +76,7 @@ final class DeviceSessions
             return;
         }
         $session->update(['revoked_at' => CarbonImmutable::now()]);
+        PushSubscription::query()->withoutGlobalScope('organization')->where('device_session_id', $session->id)->delete();
         LocalLogin::log('device.revoked', $session->organization_id, $by !== null ? new Actor('user', $by->id) : Actor::console(), ['device_session_id' => $session->id, 'user_id' => $session->user_id]);
     }
 

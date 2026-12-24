@@ -53,6 +53,7 @@ Route::middleware('auth')->group(function (): void {
             Route::middleware('can:time_rules.write')->group(function (): void {
                 Route::get('/regeln', 'rules')->name('rules');
                 Route::get('/arten', 'types')->name('types');
+                Route::get('/arbeitsorte', 'workplaces')->name('workplaces');
                 Route::get('/kalender', 'calendar')->name('calendar');
             });
             Route::middleware('can:month_closings.read_totals')->group(function (): void {

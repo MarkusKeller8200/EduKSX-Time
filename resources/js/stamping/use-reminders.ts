@@ -1,36 +1,52 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import {
+    askPermission,
+    notify,
+    readLocal,
+    readPermission,
+    unlockSound,
+    writeLocal,
+} from './notify.ts';
+import type { Permission } from './notify.ts';
+import { disablePush, enablePush } from './push.ts';
+import type { PushState } from './push.ts';
 import { dueReminder, parseSettings } from './reminders.ts';
 import type { Reminder, ReminderSettings } from './reminders.ts';
-import type { View } from './model.ts';
+import type { Stamping } from './use-stamping.ts';
 
 const SETTINGS_KEY = 'eduksx-time:hinweise';
 const SHOWN_KEY = 'eduksx-time:hinweis-gezeigt';
 const HIDDEN_KEY = 'eduksx-time:hinweis-weg';
 
-type Permission = NotificationPermission | 'unsupported';
-
 export type Reminders = {
     settings: ReminderSettings;
-    change: (change: Partial<ReminderSettings>) => void;
+    change: (change: Partial<Omit<ReminderSettings, 'pushAccount'>>) => void;
     permission: Permission;
+    push: PushState | 'busy';
+    changePush: (isOn: boolean) => void;
     /** Fällig und noch nicht geschlossen */
     due: Reminder | null;
     hide: () => void;
     test: () => void;
 };
 
-/** Hinweise zur Mittagspause, solange die App offen ist (auch im Hintergrund, soweit das Gerät sie laufen lässt). */
-export function useReminders(view: View | null, now: number): Reminders {
+/** Hinweise zur Mittagspause: bei offener App vom Gerät, bei geschlossener auf Wunsch vom Server. */
+export function useReminders(stamping: Stamping): Reminders {
+    const { view, now, status, connection } = stamping;
+    const account = status?.account_key ?? null;
     const [settings, setSettings] = useState(() =>
-        parseSettings(read(SETTINGS_KEY)),
+        parseSettings(readLocal(SETTINGS_KEY)),
     );
     const [permission, setPermission] = useState<Permission>(readPermission);
-    const [hidden, setHidden] = useState(() => read(HIDDEN_KEY));
+    const [push, setPush] = useState<PushState | 'busy'>('off');
+    const [hidden, setHidden] = useState(() => readLocal(HIDDEN_KEY));
+    const refreshed = useRef<string | null>(null);
     const due = view ? dueReminder(view, settings, now) : null;
     const key = due?.key;
+    const wantsPush =
+        settings.isOn && account !== null && settings.pushAccount === account;
 
     useEffect(() => {
-        // Browser spielen Ton erst nach einem Tipp; der erste gibt ihn frei
         window.addEventListener('pointerdown', unlockSound);
         window.addEventListener('keydown', unlockSound);
 
@@ -41,133 +57,96 @@ export function useReminders(view: View | null, now: number): Reminders {
     }, []);
 
     useEffect(() => {
-        if (!due || read(SHOWN_KEY) === due.key) {
+        if (!due || readLocal(SHOWN_KEY) === due.key) {
             return;
         }
-        write(SHOWN_KEY, due.key);
+        writeLocal(SHOWN_KEY, due.key);
         notify(due, settings.hasSound);
         // meldet sich je Hinweis einmal, nicht bei jeder Sekunde
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [key]);
 
-    const ask = async (): Promise<void> => {
-        if (readPermission() === 'default') {
-            await Notification.requestPermission();
+    useEffect(() => {
+        // einmal je Öffnen erneuern: Browser wechseln die Adresse gelegentlich
+        if (
+            !wantsPush ||
+            connection.state !== 'ok' ||
+            refreshed.current === account
+        ) {
+            return;
         }
-        setPermission(readPermission());
+        refreshed.current = account;
+        void enablePush(settings).then(setPush);
+    }, [wantsPush, connection.state, account, settings]);
+
+    const store = (next: ReminderSettings): void => {
+        setSettings(next);
+        writeLocal(SETTINGS_KEY, JSON.stringify(next));
     };
 
     return {
         settings,
         change: (change) => {
             const next = { ...settings, ...change };
-            setSettings(next);
-            write(SETTINGS_KEY, JSON.stringify(next));
+            if (!next.isOn) {
+                next.pushAccount = null;
+            }
+            store(next);
             if (change.isOn) {
-                void ask();
+                void askPermission().then(setPermission);
+            }
+            if (wantsPush) {
+                if (next.isOn) {
+                    void enablePush(next).then(setPush);
+                } else {
+                    setPush('off');
+                    void disablePush();
+                }
             }
         },
         permission,
+        push,
+        changePush: (isOn) => {
+            if (!isOn || !account) {
+                store({ ...settings, pushAccount: null });
+                setPush('off');
+                void disablePush();
+
+                return;
+            }
+            setPush('busy');
+            refreshed.current = account;
+            void askPermission().then(async (answer) => {
+                setPermission(answer);
+                const state = await enablePush(settings);
+                setPush(state);
+                store({
+                    ...settings,
+                    pushAccount: state === 'active' ? account : null,
+                });
+            });
+        },
         due: due && due.key !== hidden ? due : null,
         hide: () => {
             if (key) {
                 setHidden(key);
-                write(HIDDEN_KEY, key);
+                writeLocal(HIDDEN_KEY, key);
             }
         },
         test: () => {
             unlockSound();
-            void ask().then(() =>
+            void askPermission().then((answer) => {
+                setPermission(answer);
                 notify(
                     {
                         key: 'test',
+                        tag: 'test',
                         title: 'Hinweis von EduKSX-Time',
-                        text: 'So meldet sich die Mittagspause.',
+                        text: 'So melden sich die Hinweise.',
                     },
                     settings.hasSound,
-                ),
-            );
+                );
+            });
         },
     };
-}
-
-function notify(reminder: Reminder, hasSound: boolean): void {
-    if (hasSound) {
-        playSound();
-        navigator.vibrate?.([200, 100, 200]);
-    }
-    if (readPermission() !== 'granted') {
-        return;
-    }
-    const options = {
-        body: reminder.text,
-        tag: reminder.key,
-        icon: '/icon-192.png',
-        lang: 'de-CH',
-        silent: !hasSound,
-    };
-    // Android zeigt Benachrichtigungen nur über den Service Worker
-    void navigator.serviceWorker
-        ?.getRegistration()
-        .then(async (worker) => {
-            if (worker) {
-                await worker.showNotification(reminder.title, options);
-            } else {
-                new Notification(reminder.title, options);
-            }
-        })
-        .catch(() => undefined);
-}
-
-let audio: AudioContext | null = null;
-
-function unlockSound(): void {
-    try {
-        audio ??= new AudioContext();
-        void audio.resume();
-    } catch {
-        // kein Ton auf diesem Gerät: Hinweis und Benachrichtigung bleiben
-    }
-}
-
-/** Zwei kurze, weiche Töne; erzeugt statt geladen, darum auch offline. */
-function playSound(): void {
-    if (audio?.state !== 'running') {
-        return;
-    }
-    for (const [delay, frequency] of [
-        [0, 660],
-        [0.25, 880],
-    ]) {
-        const at = audio.currentTime + delay;
-        const tone = audio.createOscillator();
-        const volume = audio.createGain();
-        tone.frequency.value = frequency;
-        volume.gain.setValueAtTime(0, at);
-        volume.gain.linearRampToValueAtTime(0.3, at + 0.02);
-        volume.gain.exponentialRampToValueAtTime(0.001, at + 0.5);
-        tone.connect(volume).connect(audio.destination);
-        tone.start(at);
-        tone.stop(at + 0.5);
-    }
-}
-
-function readPermission(): Permission {
-    return 'Notification' in window ? Notification.permission : 'unsupported';
-}
-
-function read(key: string): string | null {
-    try {
-        return localStorage.getItem(key);
-    } catch {
-        return null;
-    }
-}
-
-function write(key: string, value: string): void {
-    try {
-        localStorage.setItem(key, value);
-    } catch {
-        // gesperrter Speicher: gilt nur bis zum Schliessen
-    }
 }

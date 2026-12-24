@@ -2,7 +2,7 @@ import { dateOf, instantOf } from '../time/format.ts';
 import type { View } from './model.ts';
 
 /**
- * Hinweise zur Mittagspause ohne Oberfläche: Was ist jetzt fällig? Ein Hinweis bucht nie selbst. Einstellung und
+ * Hinweise zur Mittagspause ohne Oberfläche: Was ist jetzt fällig? Gleiche Regel wie app/Push/LunchHint.php. Ein Hinweis bucht nie selbst. Einstellung und
  * gezeigte Hinweise bleiben auf dem Gerät.
  */
 export type ReminderSettings = {
@@ -11,11 +11,15 @@ export type ReminderSettings = {
     lunchAt: string;
     lunchMinutes: number;
     hasSound: boolean;
+    /** Konto, das Hinweise bei geschlossener App eingeschaltet hat; für ein anderes Konto gilt es nicht */
+    pushAccount: string | null;
 };
 
 export type Reminder = {
     /** Gleicher Schlüssel = gleicher Hinweis, er meldet sich nur einmal */
     key: string;
+    /** Gleiche Art ersetzt die vorige Benachrichtigung, auch die vom Server */
+    tag: string;
     title: string;
     text: string;
 };
@@ -41,6 +45,7 @@ export const DEFAULT_SETTINGS: ReminderSettings = {
     lunchAt: '12:00',
     lunchMinutes: 30,
     hasSound: true,
+    pushAccount: null,
 };
 
 const MINUTE = 60_000;
@@ -70,6 +75,7 @@ export function dueReminder(
         return now >= end && now < end + VALID
             ? {
                   key: `mittag-ende:${view.since}`,
+                  tag: 'lunch_end',
                   title: 'Mittagspause zu Ende',
                   text: `${settings.lunchMinutes} Minuten sind um. Weiterarbeiten? Dann «Pause beenden» antippen.`,
               }
@@ -81,12 +87,19 @@ export function dueReminder(
             isLunch(b.at),
     );
 
+    // wer erst über Mittag kommt, braucht keinen Hinweis
+    const isSinceMorning = view.today.some(
+        (b) => b.kind === 'clock_in' && b.at < start,
+    );
+
     return view.state === 'in' &&
+        isSinceMorning &&
         !hadLunch &&
         now >= start &&
         now < start + VALID
         ? {
               key: `mittag-beginn:${date}`,
+              tag: 'lunch_start',
               title: 'Zeit für die Mittagspause',
               text: `Geplant ab ${settings.lunchAt}. Für die Pause «Pause» antippen.`,
           }
@@ -114,5 +127,7 @@ export function parseSettings(stored: string | null): ReminderSettings {
                 ? lunchMinutes
                 : DEFAULT_SETTINGS.lunchMinutes,
         hasSound: value.hasSound !== false,
+        pushAccount:
+            typeof value.pushAccount === 'string' ? value.pushAccount : null,
     };
 }

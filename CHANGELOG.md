@@ -10,7 +10,10 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 
 - Stempel-App: kommen, Pause, gehen mit Buchungsart, laufender Zeit, Tagesachse mit Soll-Marke, Zurücknehmen in den ersten zwei
   Minuten und Nachtragen eines vergessenen Gehens. Installierbar, hell und dunkel, auch ohne Netz.
-- Hinweise zu Beginn und Ende der Mittagspause mit Benachrichtigung und Ton, einstellbar unter «Mehr» (#25).
+- Hinweise zu Beginn und Ende der Mittagspause mit Benachrichtigung und Ton, einstellbar unter «Mehr» (#25),
+  auf Wunsch auch bei geschlossener App als Push ohne Namen und Zeiten (#26).
+- Arbeitsorte mit Karte von swisstopo. Die offene Stempel-App erkennt Ankunft und Verlassen und erinnert ans Stempeln oder startet
+  die Zeit selbst, auf Wunsch einige Minuten nach der Ankunft (#27).
 - Verbundenes Gerät: lange, widerrufbare Sitzung, die nur stempeln und den heutigen Tag zeigen darf.
 - Verlauf, Monat mit Saldovortrag und Ferien, Monatsabschluss mit Visum und eingefrorenen Werten.
 - Abwesenheiten und Korrekturen als Antrag mit Entscheid der vorgesetzten Person.
@@ -31,5 +34,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 
 ### Datenschutz
 
+- Der Standort bleibt auf dem Gerät, freiwillig und ohne gespeicherte Koordinaten. Die Seite «Datenschutz» nennt Push-Dienste und
+  swisstopo.
 - Täglicher Löschlauf nach Frist, Export der eigenen Daten, keine Diagnose bei Krankheit und Unfall. Die Befunde der Prüfung vom
   24.12.2026 stehen im [Register der Auflagen](docs/DATENSCHUTZ-AUFLAGEN.md).

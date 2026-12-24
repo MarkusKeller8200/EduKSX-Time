@@ -28,6 +28,7 @@ final class AccessTest extends TimeTestCase
         '/verwaltung/personen' => ['editor', 'admin'],
         '/verwaltung/regeln' => ['editor', 'admin'],
         '/verwaltung/arten' => ['editor', 'admin'],
+        '/verwaltung/arbeitsorte' => ['editor', 'admin'],
         '/verwaltung/kalender' => ['editor', 'admin'],
         '/verwaltung/monate' => ['editor', 'admin'],
         '/verwaltung/monate/2026-12/export' => ['editor', 'admin'],

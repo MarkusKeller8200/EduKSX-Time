@@ -11,6 +11,7 @@ use App\Models\Booking;
 use App\Models\BookingCorrection;
 use App\Models\DeviceSession;
 use App\Models\MonthClosing;
+use App\Models\PushSubscription;
 use App\Models\SupervisorAssignment;
 use App\Models\User;
 use App\Models\VacationEntitlement;
@@ -43,6 +44,7 @@ final class PersonalExport
             'month_closings' => MonthClosing::query()->where('user_id', $id)->orderBy('month_on')->get()->map(Present::closing(...))->all(),
             'annual_plans' => AnnualPlan::query()->where('user_id', $id)->orderBy('starts_on')->get()->map(Present::annualPlan(...))->all(),
             'annual_work_entries' => AnnualWorkEntry::query()->where('user_id', $id)->orderBy('worked_on')->get()->map(Present::annualEntry(...))->all(),
+            'push_subscriptions' => PushSubscription::query()->where('user_id', $id)->get()->map(Present::pushSubscription(...))->all(),
             'device_sessions' => DeviceSession::query()->where('user_id', $id)->get()->map(Present::device(...))->all(),
         ];
     }

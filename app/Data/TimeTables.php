@@ -73,6 +73,24 @@ final class TimeTables
                 'expires_at' => [self::I, 'Gültig bis'],
                 'revoked_at' => [self::I, 'Widerrufen am'],
             ]],
+            'push_subscriptions' => ['kind' => TableKind::Personal, 'table' => ['Push-Adresse', 'Mittagshinweise bei geschlossener App', 'freiwillig, endet mit der Gerätesitzung'], 'columns' => $person + [
+                'device_session_id' => [self::I, 'Gerät', 'Verweis auf die Gerätesitzung'],
+                'endpoint' => [self::X, 'Adresse beim Push-Dienst', 'verschlüsselt'],
+                'public_key' => [self::X, 'Schlüssel des Geräts', 'verschlüsselt'],
+                'auth_token' => [self::X, 'Geheimnis des Geräts', 'verschlüsselt'],
+                'lunch_minute' => [self::P, 'Beginn der Mittagspause', 'Minuten seit Mitternacht, Ortszeit'],
+                'lunch_length_minutes' => [self::P, 'Dauer der Mittagspause', 'Minuten'],
+                'has_sound' => [self::I, 'Mit Ton'],
+                'start_sent_on' => [self::P, 'Hinweis zum Beginn gesendet am', 'nur das Datum, verhindert doppelte Hinweise'],
+                'end_sent_booking_id' => [self::I, 'Hinweis zum Ende gesendet für', 'Verweis auf die Buchung der Pause'],
+            ]],
+            'workplaces' => ['kind' => TableKind::Organization, 'table' => ['Arbeitsort', 'Orte der Schule mit Umkreis', 'nie ein Standort von Personen'], 'columns' => [
+                'name' => [self::I, 'Name'],
+                'latitude_e6' => [self::I, 'Breite', 'Millionstelgrad, WGS 84'],
+                'longitude_e6' => [self::I, 'Länge', 'Millionstelgrad, WGS 84'],
+                'radius_meters' => [self::I, 'Umkreis', 'Meter'],
+                'is_active' => [self::I, 'Aktiv'],
+            ]],
             'supervisor_assignments' => ['kind' => TableKind::Personal, 'table' => ['Vorgesetzte Person', 'Zuordnung mit Gültigkeit', 'bestimmt, wer visiert und das Team sieht'], 'columns' => $person + $period + [
                 'supervisor_id' => [self::P, 'Vorgesetzte Person', 'Verweis auf das Konto'],
             ]],
@@ -225,10 +243,11 @@ final class TimeTables
         $retention = config('time.retention.working_time_months').' Monate nach Ende des Jahres (ZU PRÜFEN)';
 
         return [
-            'time_recording' => ['purpose' => 'Arbeitszeit erfassen und Saldo berechnen', 'basis' => $basis, 'scope' => 'Mitarbeitende der Schule', 'subjects' => 'Mitarbeitende', 'recipients' => 'eigene Person, vorgesetzte Person; Schulverwaltung nur Monatssummen', 'retention' => $retention, 'tables' => ['bookings', 'booking_corrections', 'booking_types', 'working_time_rules', 'work_schedules', 'calendar_days', 'balance_adjustments', 'month_closings'], 'operations' => ['erfassen', 'berechnen', 'visieren', 'exportieren', 'löschen']],
+            'time_recording' => ['purpose' => 'Arbeitszeit erfassen und Saldo berechnen', 'basis' => $basis, 'scope' => 'Mitarbeitende der Schule', 'subjects' => 'Mitarbeitende', 'recipients' => 'eigene Person, vorgesetzte Person; Schulverwaltung nur Monatssummen', 'retention' => $retention, 'tables' => ['bookings', 'booking_corrections', 'booking_types', 'working_time_rules', 'work_schedules', 'calendar_days', 'balance_adjustments', 'month_closings', 'workplaces'], 'operations' => ['erfassen', 'berechnen', 'visieren', 'exportieren', 'löschen']],
             'absences' => ['purpose' => 'Abwesenheiten bewilligen und Ferienguthaben führen', 'basis' => $basis, 'scope' => 'Mitarbeitende der Schule', 'subjects' => 'Mitarbeitende', 'recipients' => 'eigene Person, vorgesetzte Person; Schulverwaltung nur Summen', 'retention' => $retention, 'tables' => ['absences', 'absence_types', 'vacation_entitlements'], 'operations' => ['beantragen', 'bewilligen', 'berechnen', 'löschen']],
             'annual_work' => ['purpose' => 'Jahresarbeitszeit der Lehrpersonen führen', 'basis' => 'Berufsauftrag des Kantons Zürich; ZU PRÜFEN durch die Schule', 'scope' => 'Lehrpersonen mit Jahresplan', 'subjects' => 'Lehrpersonen', 'recipients' => 'eigene Person', 'retention' => $retention, 'tables' => ['annual_plans', 'annual_work_entries'], 'operations' => ['planen', 'erfassen', 'berechnen', 'löschen']],
             'access' => ['purpose' => 'Anmelden, Rechte und verbundene Geräte', 'basis' => 'Informationssicherheit nach IDG', 'scope' => 'alle Konten', 'subjects' => 'Mitarbeitende', 'recipients' => 'Administration', 'retention' => 'bis zur Löschung des Kontos; Geräte 30 Tage nach Ablauf', 'tables' => ['organizations', 'users', 'device_sessions', 'supervisor_assignments'], 'operations' => ['anmelden', 'berechtigen', 'widerrufen']],
+            'lunch_hints' => ['purpose' => 'An Beginn und Ende der Mittagspause erinnern, auch bei geschlossener App', 'basis' => 'freiwillig, von der Person selbst eingeschaltet; ZU PRÜFEN durch die Schule', 'scope' => 'Mitarbeitende, die den Hinweis einschalten', 'subjects' => 'Mitarbeitende', 'recipients' => 'Push-Dienst des Browsers (Apple, Google oder Mozilla): Adresse des Geräts und Zeitpunkt, Inhalt verschlüsselt', 'retention' => 'bis zum Ausschalten, zum Trennen des Geräts oder zu dessen Ablauf', 'tables' => ['push_subscriptions'], 'operations' => ['einschalten', 'erinnern', 'löschen']],
             'events' => ['purpose' => 'Ereignisse an EduKSX-Connect melden', 'basis' => 'Plattformvertrag; ohne Personendaten', 'scope' => 'Stand der Monatsabschlüsse, nur Kennungen', 'subjects' => 'keine direkt bestimmbaren', 'recipients' => 'EduKSX-Connect', 'retention' => config('time.retention.outbox_days').' Tage', 'tables' => ['outbox_events'], 'operations' => ['melden', 'löschen']],
         ];
     }
