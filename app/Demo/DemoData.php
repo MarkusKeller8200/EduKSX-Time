@@ -26,6 +26,7 @@ use App\Models\WorkSchedule;
 use App\Support\Organization;
 use App\Time\LocalTime;
 use App\Time\MonthClosingService;
+use App\Time\PublicHolidays;
 use EduKSX\Core\Auth\RecoveryCodes;
 use Illuminate\Support\Facades\DB;
 
@@ -48,6 +49,7 @@ final class DemoData
 
             $today = LocalTime::today();
             $start = LocalTime::monthStart(LocalTime::addDays(LocalTime::monthStart($today), -40));
+            PublicHolidays::store((int) substr($start, 0, 4));
             foreach ([[$lea, 10000, 'Schulverwaltung', [1, 2, 3, 4, 5]], [$noah, 6000, 'Hausdienst', [1, 2, 4]], [$lead, 8000, 'Leitung Schulverwaltung', [1, 2, 3, 4]]] as [$user, $workload, $title, $days]) {
                 WorkSchedule::query()->create(['user_id' => $user->id, 'valid_from' => $start, 'employment_group' => EmploymentGroup::Staff, 'workload_basis_points' => $workload, 'job_title' => $title, 'workdays' => $days, 'daily_target_minutes' => 504, 'source' => ScheduleSource::Manual]);
                 BalanceAdjustment::query()->create(['user_id' => $user->id, 'effective_on' => $start, 'adjustment_kind' => AdjustmentKind::Opening, 'minutes' => 270, 'reason' => 'Vortrag aus der bisherigen Liste']);
@@ -100,7 +102,7 @@ final class DemoData
     private static function absences(User $lea, User $noah): void
     {
         $types = AbsenceType::query()->pluck('id', 'type_key');
-        $next = LocalTime::addDays(LocalTime::today(), 20);
+        $next = LocalTime::addDays(LocalTime::today(), 8);
         Absence::query()->create(['user_id' => $noah->id, 'absence_type_id' => $types['ferien'], 'valid_from' => $next, 'valid_until' => LocalTime::addDays($next, 4), 'status' => AbsenceStatus::Requested]);
         Absence::query()->create(['user_id' => $lea->id, 'absence_type_id' => $types['weiterbildung'], 'valid_from' => LocalTime::addDays($next, 3), 'valid_until' => LocalTime::addDays($next, 3), 'status' => AbsenceStatus::Approved, 'decided_at' => now()]);
     }

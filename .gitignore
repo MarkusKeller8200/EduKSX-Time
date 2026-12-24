@@ -47,3 +47,6 @@ __pycache__/
 /public/icon-maskable-512.png
 
 /public/version.json
+
+# Service Worker der Stempel-App (scripts/service-worker.mjs)
+/public/service-worker.js

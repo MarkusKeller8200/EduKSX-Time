@@ -11,8 +11,10 @@ use App\Support\AppVersion;
 use App\Time\Team;
 use Closure;
 use EduKSX\Core\Access\Abilities;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Inertia\Inertia;
 use Inertia\Middleware;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -25,6 +27,14 @@ class HandleInertiaRequests extends Middleware
     {
         $isSignedIn = $request->user() !== null;
         $response = parent::handle($request, $next);
+        // Die Stempel-App ist keine Inertia-Seite: nach der Anmeldung ganz neu laden statt nachladen
+        if ($request->hasHeader('X-Inertia') && $response instanceof RedirectResponse && parse_url($response->getTargetUrl(), PHP_URL_PATH) === '/stempeln') {
+            $cookies = $response->headers->getCookies();
+            $response = Inertia::location($response->getTargetUrl());
+            foreach ($cookies as $cookie) {
+                $response->headers->setCookie($cookie); // Gerätesitzung (TI4) kommt mit dieser Antwort
+            }
+        }
         if ($isSignedIn) {
             $response->headers->set('Cache-Control', 'no-store, private');
         }
@@ -71,7 +81,22 @@ class HandleInertiaRequests extends Middleware
             'legalHref' => '/rechtliches',
             'sourceUrl' => $repository.'/tree/'.$ref,
             'issuesUrl' => $issues !== '' ? $issues : null,
+            'links' => [
+                ['label' => 'Impressum', 'href' => '/impressum'],
+                ['label' => 'KI', 'href' => '/ki'],
+                ['label' => 'Entwickler', 'href' => '/entwickler'],
+                ['label' => 'API', 'href' => '/api/docs'],
+                ['label' => 'Daten: nicht freigegeben', 'href' => '/rechtliches#daten'],
+                ...self::external('Projektseite', config('time.footer.pages')),
+                ...self::external('Ko-fi', config('time.footer.sponsor')),
+            ],
         ];
+    }
+
+    /** @return list<array{label: string, href: string, external: bool}> */
+    private static function external(string $label, mixed $url): array
+    {
+        return is_string($url) && str_starts_with($url, 'https://') ? [['label' => $label, 'href' => $url, 'external' => true]] : [];
     }
 
     /** @return array{organization: string, roleLabel: string, openDecisions: int} */

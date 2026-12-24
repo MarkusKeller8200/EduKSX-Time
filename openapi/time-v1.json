@@ -6694,7 +6694,12 @@
             "description": "Pseudonym für die Warteschlange des Geräts"
           },
           "via_device": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Diese Anfrage kommt aus der Gerätesitzung statt aus einer Anmeldung"
+          },
+          "is_device_connected": {
+            "type": "boolean",
+            "description": "Dieses Gerät ist für das Stempeln mit diesem Konto verbunden"
           },
           "server_time": {
             "type": "string",
@@ -6756,6 +6761,7 @@
         "required": [
           "account_key",
           "via_device",
+          "is_device_connected",
           "server_time",
           "state",
           "last_booking",

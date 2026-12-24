@@ -1,0 +1,130 @@
+import InfoLayout, { InfoSection } from '@/layouts/info-layout';
+
+type Imprint = Record<
+    'operator' | 'address' | 'contact' | 'privacy_contact',
+    string | null
+>;
+type Props = { imprint: Imprint; retentionMonths: number; deviceDays: number };
+
+/** Datenschutzerklärung der Instanz (W6). Ändert mit jeder Funktion, die Personendaten anders bearbeitet. */
+export default function Privacy({
+    imprint,
+    retentionMonths,
+    deviceDays,
+}: Props) {
+    return (
+        <InfoLayout
+            title="Datenschutz"
+            lead="Was EduKSX-Time über Sie speichert, wozu, wie lange und wer es sieht."
+        >
+            <InfoSection id="stelle" title="Wer ist verantwortlich?">
+                <p>
+                    {imprint.operator
+                        ? `Verantwortlich ist ${imprint.operator}.`
+                        : 'Verantwortlich ist die Schule, die EduKSX-Time betreibt. Ihre Angaben fehlen noch im Impressum.'}{' '}
+                    {imprint.privacy_contact
+                        ? `Fragen zum Datenschutz: ${imprint.privacy_contact}.`
+                        : 'Fragen richten Sie bitte an die Schulverwaltung.'}
+                </p>
+            </InfoSection>
+            <InfoSection id="zweck" title="Wozu?">
+                <p>
+                    EduKSX-Time erfasst die Arbeitszeit, damit Zeitsaldo, Ferien
+                    und Abwesenheiten stimmen und die gesetzlichen Vorgaben zur
+                    Arbeitszeit eingehalten werden. Die Daten dienen nicht dazu,
+                    Leistung oder Verhalten zu überwachen. Es gibt keine
+                    Ranglisten und keine Auswertung einzelner Personen für
+                    andere Zwecke.
+                </p>
+            </InfoSection>
+            <InfoSection id="daten" title="Welche Daten?">
+                <ul>
+                    <li>
+                        Konto: Name, E-Mail, Rolle, Tag der letzten Anmeldung.
+                        Das Passwort liegt nur als Prüfwert vor.
+                    </li>
+                    <li>
+                        Arbeitsmodell: Pensum, Funktion, Arbeitstage,
+                        vorgesetzte Person.
+                    </li>
+                    <li>
+                        Buchungen: Art und Zeitpunkt, ob nachgetragen oder ohne
+                        Verbindung erfasst. Kein Standort, keine Fotos, keine
+                        IP-Adresse bei der Buchung.
+                    </li>
+                    <li>
+                        Abwesenheiten: Art und Dauer. Bei Krankheit und Unfall
+                        nie eine Diagnose, es gibt dafür bewusst kein Feld.
+                    </li>
+                    <li>
+                        Monatsabschlüsse, Korrekturanträge, Ferienanspruch,
+                        Saldovorträge und bei Lehrpersonen die
+                        Jahresarbeitszeit.
+                    </li>
+                    <li>
+                        Verbundene Geräte: der Name, den Sie dem Gerät geben,
+                        und der Tag der letzten Benutzung.
+                    </li>
+                </ul>
+            </InfoSection>
+            <InfoSection id="einsicht" title="Wer sieht was?">
+                <ul>
+                    <li>Sie sehen alle Ihre eigenen Daten.</li>
+                    <li>
+                        Ihre vorgesetzte Person sieht Ihre Tage, Abwesenheiten
+                        und Anträge. Jede Einsicht in einen Monat wird
+                        protokolliert.
+                    </li>
+                    <li>
+                        Die Schulverwaltung pflegt Arbeitsmodelle und
+                        Ferienansprüche und sieht die Summen der Monate, nicht
+                        die einzelnen Tage.
+                    </li>
+                    <li>
+                        Die Administration verwaltet Konten und sieht das
+                        Sicherheitsprotokoll.
+                    </li>
+                </ul>
+                <p>
+                    Die Daten gehen an niemanden ausserhalb der Schule. Exporte
+                    für die Lohnbuchhaltung lädt die Schulverwaltung selbst
+                    herunter; auch das wird protokolliert.
+                </p>
+            </InfoSection>
+            <InfoSection id="dauer" title="Wie lange?">
+                <ul>
+                    <li>
+                        Arbeitszeiten, Abwesenheiten und Monatsabschlüsse:{' '}
+                        {retentionMonths} Monate. Danach löscht EduKSX-Time sie
+                        und behält nur den Saldo.
+                    </li>
+                    <li>
+                        Verbundene Geräte: Ohne Benutzung endet die Verbindung
+                        nach {deviceDays} Tagen.
+                    </li>
+                </ul>
+            </InfoSection>
+            <InfoSection id="geraet" title="Was liegt auf meinem Gerät?">
+                <p>
+                    Die Stempel-App hält Ihre Buchungen von heute und noch nicht
+                    übertragene Buchungen auf dem Gerät, ohne Ihren Namen. Dazu
+                    kommen Einstellungen zur Darstellung. Zwei Cookies sind
+                    technisch nötig: eines für die Anmeldung, eines für das
+                    verbundene Gerät. EduKSX-Time lädt nichts von fremden
+                    Servern und misst keine Besuche.
+                </p>
+            </InfoSection>
+            <InfoSection id="rechte" title="Ihre Rechte">
+                <p>
+                    Es gilt das Gesetz über die Information und den Datenschutz
+                    des Kantons Zürich (IDG). Alle Daten über Sie laden Sie
+                    unter <a href="/konto">Konto</a> selbst herunter. Falsches
+                    berichtigen Sie mit einer{' '}
+                    <a href="/korrekturen">Korrektur</a> oder über die
+                    Schulverwaltung. Aufsicht hat die Datenschutzbeauftragte des
+                    Kantons Zürich.
+                </p>
+            </InfoSection>
+        </InfoLayout>
+    );
+}

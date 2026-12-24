@@ -10,7 +10,12 @@ import { defineConfig, lazyPlugins } from 'vite-plus';
 export default defineConfig({
     plugins: lazyPlugins(() => [
         laravel({
-            input: ['resources/css/app.css', 'resources/js/app.tsx'],
+            input: [
+                'resources/css/app.css',
+                'resources/js/app.tsx',
+                'resources/js/stempeln.tsx',
+                'resources/js/api-docs.ts',
+            ],
             refresh: true,
         }),
         inertia(),
@@ -58,8 +63,6 @@ export default defineConfig({
             // Vom Blueprint erzeugt bzw. überschrieben (apply.py, release.py) – nicht umformatieren
             '*.md',
             'docs/**',
-            // Erzeugte Schriften für TCPDF 7 (tc-lib-pdf-font), unverändert übernehmen
-            'resources/fonts/**',
         ],
         sortTailwindcss: {
             functions: ['clsx', 'cn', 'cva'],

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Auth\DeviceSessions;
 use App\Enums\BookingKind;
 use App\Enums\BookingOrigin;
 use App\Http\Controllers\Controller;
@@ -29,7 +30,7 @@ class StampingController extends Controller
 
     public function status(): JsonResponse
     {
-        return $this->json(Present::status($this->me(), CurrentUser::deviceSession() !== null));
+        return $this->json($this->currentStatus());
     }
 
     public function store(Request $request): JsonResponse
@@ -170,6 +171,9 @@ class StampingController extends Controller
     /** @return array<string, mixed> */
     private function currentStatus(): array
     {
-        return Present::status($this->me(), CurrentUser::deviceSession() !== null);
+        $user = $this->me();
+        $isViaDevice = CurrentUser::deviceSession() !== null;
+
+        return Present::status($user, $isViaDevice, $isViaDevice || (DeviceSessions::resolve(request())['user']->id ?? null) === $user->id);
     }
 }

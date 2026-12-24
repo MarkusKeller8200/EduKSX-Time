@@ -55,6 +55,9 @@ return [
     'footer' => [
         'repository' => 'https://github.com/MarkusKeller8200/EduKSX-Time',
         'issues' => env('TIME_ISSUES_URL', 'https://github.com/MarkusKeller8200/EduKSX-Time/issues'),
+        // Übersichtsseite des Repositorys und Sponsorseite (KONZEPT-MODULVORLAGE W11, W12); leer blendet den Link aus
+        'pages' => env('TIME_PAGES_URL', 'https://markuskeller8200.github.io/EduKSX-Time/'),
+        'sponsor' => env('TIME_SPONSOR_URL', 'https://ko-fi.com/markussxch'),
         'build' => env('TIME_BUILD'),
     ],
 

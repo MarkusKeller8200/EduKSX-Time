@@ -60,7 +60,7 @@ final class Present
      *
      * @return array<string, mixed>
      */
-    public static function status(User $user, bool $viaDevice): array
+    public static function status(User $user, bool $viaDevice, bool $isConnected): array
     {
         $now = CarbonImmutable::now();
         $account = new TimeAccount($user, $now);
@@ -80,6 +80,7 @@ final class Present
             // Pseudonym: ordnet die Warteschlange des Geräts dem Konto zu, ohne es zu nennen
             'account_key' => substr(hash_hmac('sha256', 'time-queue|'.$user->id, (string) config('app.key')), 0, 32),
             'via_device' => $viaDevice,
+            'is_device_connected' => $isConnected,
             'server_time' => self::instant($now),
             'state' => $state->value,
             'last_booking' => $last !== null ? self::booking($last) : null,

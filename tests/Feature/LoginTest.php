@@ -120,6 +120,19 @@ final class LoginTest extends TimeTestCase
         $this->getJson('/api/v1/me/status')->assertUnauthorized();
     }
 
+    public function test_verbinden_aus_der_oberflaeche_setzt_die_geraetesitzung(): void
+    {
+        $this->login($this->person());
+        $response = $this->withHeaders(['X-Inertia' => 'true'])
+            ->post('/geraete/verbinden', ['installation_id' => (string) Str::uuid7(), 'label' => 'Mein Handy'])
+            ->assertStatus(409)->assertHeader('X-Inertia-Location', url('/stempeln'));
+        $token = (string) $response->getCookie('eduksx_time_device', false)?->getValue();
+        $this->flushHeaders();
+        $this->getJson('/api/v1/me/status')->assertJsonPath('is_device_connected', false);
+        $this->withUnencryptedCookie('eduksx_time_device', $token)->withCredentials()
+            ->getJson('/api/v1/me/status')->assertJsonPath('via_device', false)->assertJsonPath('is_device_connected', true);
+    }
+
     public function test_neues_passwort_beendet_geraete(): void
     {
         $user = $this->person();
