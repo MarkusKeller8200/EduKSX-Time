@@ -101,7 +101,10 @@ export default function Privacy({
                     also Apple, Google oder Mozilla, auch über Server im
                     Ausland. Er erfährt, dass Ihr Gerät einen Hinweis dieser
                     Schule erhält und wann. Der Inhalt ist verschlüsselt und
-                    nennt weder Ihren Namen noch Ihre Zeiten.
+                    nennt weder Ihren Namen noch Ihre Zeiten. Der Hinweis kommt
+                    aber nur, wenn Sie eingestempelt sind. Der Hersteller und
+                    wer auf Ihr Handy schaut, können daraus schliessen, dass Sie
+                    arbeiten.
                 </p>
             </InfoSection>
             <InfoSection id="dauer" title="Wie lange?">
@@ -147,8 +150,11 @@ export default function Privacy({
                     verwirft ihn. Er geht nie an die Schule. Auf dem Gerät
                     bleibt nur, an welchem Arbeitsort Sie zuletzt waren und seit
                     wann. Schalten Sie die Hinweise aus, ist auch das gelöscht.
-                    Startet die App Ihre Zeit selbst, entsteht eine gewöhnliche
-                    Buchung ohne Hinweis auf den Standort.
+                    Nach dem Abmelden geschieht das beim nächsten Öffnen mit
+                    Verbindung. Startet die App Ihre Zeit selbst, entsteht eine
+                    gewöhnliche Buchung ohne Hinweis auf den Standort. Nur wer
+                    als Schulverwaltung einen Arbeitsort erfasst, kann dafür den
+                    eigenen Standort als Ort der Schule speichern.
                 </p>
             </InfoSection>
             <InfoSection id="rechte" title="Ihre Rechte">

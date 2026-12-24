@@ -76,6 +76,7 @@ final class TimeTables
             'push_subscriptions' => ['kind' => TableKind::Personal, 'table' => ['Push-Adresse', 'Mittagshinweise bei geschlossener App', 'freiwillig, endet mit der Gerätesitzung'], 'columns' => $person + [
                 'device_session_id' => [self::I, 'Gerät', 'Verweis auf die Gerätesitzung'],
                 'endpoint' => [self::X, 'Adresse beim Push-Dienst', 'verschlüsselt'],
+                'endpoint_hash' => [self::X, 'Prüfwert der Adresse', 'verhindert, dass ein Browser zu zwei Konten gehört'],
                 'public_key' => [self::X, 'Schlüssel des Geräts', 'verschlüsselt'],
                 'auth_token' => [self::X, 'Geheimnis des Geräts', 'verschlüsselt'],
                 'lunch_minute' => [self::P, 'Beginn der Mittagspause', 'Minuten seit Mitternacht, Ortszeit'],

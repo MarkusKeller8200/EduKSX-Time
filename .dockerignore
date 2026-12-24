@@ -11,6 +11,8 @@ public/version.json
 storage/logs/*
 storage/app/database/*
 storage/app/backups
+storage/app/private
+storage/app/.app_key
 storage/framework/views/*
 storage/framework/sessions/*
 bootstrap/cache/*.php

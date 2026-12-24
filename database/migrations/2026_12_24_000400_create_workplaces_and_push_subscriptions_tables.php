@@ -41,6 +41,7 @@ return new class extends Migration
             $t->foreignUuid('user_id')->constrained()->cascadeOnDelete();
             $t->foreignUuid('device_session_id')->unique()->constrained()->cascadeOnDelete();
             $t->text('endpoint');
+            $t->string('endpoint_hash', 64)->unique();
             $t->text('public_key');
             $t->text('auth_token');
             $t->integer('lunch_minute');

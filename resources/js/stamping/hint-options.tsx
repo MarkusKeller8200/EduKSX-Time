@@ -165,7 +165,7 @@ export function ReminderOptions({ reminders }: { reminders: Reminders }) {
                     {isPushSupported() ? (
                         <Checkbox
                             label="Auch bei geschlossener App"
-                            hint="Der Hinweis kommt über Apple, Google oder Mozilla, ohne Ihren Namen und ohne Ihre Zeiten."
+                            hint="Der Hinweis kommt über Apple, Google oder Mozilla, ohne Ihren Namen und ohne Ihre Zeiten. Er kommt nur, wenn Sie eingestempelt sind."
                             checked={push === 'active' || push === 'busy'}
                             disabled={push === 'busy'}
                             onChange={(e) => changePush(e.target.checked)}

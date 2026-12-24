@@ -147,7 +147,7 @@ export function duePlace(
                   key: `ankunft:${presence.since}`,
                   tag: 'arrival',
                   title: 'Am Arbeitsort angekommen',
-                  text: `${presence.name}: Für den Start «Kommen» antippen.`,
+                  text: 'Für den Start «Kommen» antippen.',
               }
             : null;
     }

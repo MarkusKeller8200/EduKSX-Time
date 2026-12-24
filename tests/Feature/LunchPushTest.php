@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Auth\DeviceSessions;
 use App\Models\Booking;
 use App\Models\DeviceSession;
 use App\Models\PushSubscription;
@@ -130,5 +131,21 @@ final class LunchPushTest extends TimeTestCase
         $this->at('2027-01-12 12:00');
         $this->artisan('time:mittagshinweise')->assertSuccessful();
         $this->assertSame(0, PushSubscription::query()->count());
+    }
+
+    public function test_geteiltes_geraet_gehoert_nur_dem_letzten_konto(): void
+    {
+        $first = $this->connected();
+        $this->actingAs($first)->putJson('/api/v1/me/push-subscription', $this->input())->assertNoContent();
+        $installation = DeviceSession::query()->where('user_id', $first->id)->firstOrFail()->installation_id;
+
+        // gleiche Push-Adresse, aber andere Installation (Speicher des Browsers gelöscht)
+        $second = $this->connected();
+        $this->actingAs($second)->putJson('/api/v1/me/push-subscription', $this->input())->assertNoContent();
+        $this->assertSame([$second->id], PushSubscription::query()->pluck('user_id')->all());
+
+        // gleiche Installation neu verbunden: Die Sitzung der Person davor endet
+        DeviceSessions::connect($second, $installation, 'Handy');
+        $this->assertFalse(DeviceSession::query()->where('user_id', $first->id)->whereNull('revoked_at')->exists());
     }
 }

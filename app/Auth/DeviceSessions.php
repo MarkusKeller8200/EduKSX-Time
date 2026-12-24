@@ -22,11 +22,14 @@ final class DeviceSessions
 {
     public static function connect(User $user, string $installationId, string $label): Cookie
     {
-        // dieselbe Installation neu verbunden oder zu viele Geräte: ältere Sitzungen enden
+        // Ein Browser gehört zu einem Konto: Sonst liefen auf einem geteilten Gerät Sitzung und Hinweise der Person davor weiter
+        DeviceSession::query()->where('installation_id', $installationId)->whereNull('revoked_at')->get()
+            ->each(fn (DeviceSession $session) => self::revoke($session, $user));
+        // zu viele Geräte: die ältesten enden
         $active = DeviceSession::query()->where('user_id', $user->id)->whereNull('revoked_at')->orderByDesc('created_at')->get();
         $keep = (int) config('time.device.max_per_user') - 1;
         foreach ($active->values() as $index => $session) {
-            if ($session->installation_id === $installationId || $index >= $keep) {
+            if ($index >= $keep) {
                 self::revoke($session, $user);
             }
         }

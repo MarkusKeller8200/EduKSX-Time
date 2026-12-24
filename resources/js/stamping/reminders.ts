@@ -77,7 +77,7 @@ export function dueReminder(
                   key: `mittag-ende:${view.since}`,
                   tag: 'lunch_end',
                   title: 'Mittagspause zu Ende',
-                  text: `${settings.lunchMinutes} Minuten sind um. Weiterarbeiten? Dann «Pause beenden» antippen.`,
+                  text: 'Weiterarbeiten? Dann «Pause beenden» antippen.',
               }
             : null;
     }
@@ -101,7 +101,7 @@ export function dueReminder(
               key: `mittag-beginn:${date}`,
               tag: 'lunch_start',
               title: 'Zeit für die Mittagspause',
-              text: `Geplant ab ${settings.lunchAt}. Für die Pause «Pause» antippen.`,
+              text: 'Für die Pause «Pause» antippen.',
           }
         : null;
 }

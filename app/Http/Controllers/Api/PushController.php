@@ -44,9 +44,13 @@ class PushController extends Controller
         ]);
         $device = $this->device($request) ?? throw new ProblemException(409, 'device_required', 'Hinweise bei geschlossener App brauchen ein verbundenes Gerät.');
         [$hour, $minute] = array_map(intval(...), explode(':', $data['lunch_at']));
+        $hash = hash('sha256', $data['endpoint']);
+        // derselbe Browser bei einem anderen Gerät bzw. Konto: Die Hinweise gelten nur noch für dieses
+        PushSubscription::query()->where('endpoint_hash', $hash)->where('device_session_id', '!=', $device->id)->delete();
         PushSubscription::query()->updateOrCreate(['device_session_id' => $device->id], [
             'user_id' => $device->user_id,
             'endpoint' => $data['endpoint'],
+            'endpoint_hash' => $hash,
             'public_key' => $data['public_key'],
             'auth_token' => $data['auth_token'],
             'lunch_minute' => $hour * 60 + $minute,

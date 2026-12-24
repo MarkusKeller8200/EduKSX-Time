@@ -46,7 +46,7 @@ Offen: Hosting (Ort, Anbieter), Verzeichnis der Bearbeitungstätigkeiten.
 | Konten Ausgetretener, beendete Arbeitsmodelle und Zuordnungen | sobald keine Zeiten mehr aufbewahrt werden | Im Test |
 | Gerätesitzungen | enden nach 90 Tagen ohne Benutzung, 30 Tage später gelöscht | Im Test |
 | Push-Adresse und Mittagszeit | bis zum Ausschalten, zum Trennen des Geräts oder zum Ablauf der Gerätesitzung | Im Test |
-| Ankunft bzw. Verlassen auf dem Gerät | nur das letzte Ereignis; gelöscht beim Ausschalten und beim Abmelden | Im Test |
+| Ankunft bzw. Verlassen auf dem Gerät | nur das letzte Ereignis; gelöscht beim Ausschalten, nach dem Abmelden beim nächsten Öffnen mit Verbindung | Im Test |
 | Ereignisse (Outbox) | 30 Tage | Im Test |
 | Sicherungen vor dem Start (nur SQLite) | 30 Tage | Im Test |
 | Sicherungen des Servers | durch den Betrieb festzulegen | Offen |
@@ -73,7 +73,7 @@ einem Klick dazu:
 
 | Dienst | Wann | Was er erfährt | Status |
 | --- | --- | --- | --- |
-| Push-Dienst des Browsers (Apple, Google, Mozilla; Server auch im Ausland) | Person schaltet «Auch bei geschlossener App» ein | Adresse des Geräts, Zeitpunkt, Herkunft vom Server der Schule. Der Inhalt ist verschlüsselt und nennt nur Beginn oder Ende der Mittagspause, ohne Namen und Zeiten | Im Test |
+| Push-Dienst des Browsers (Apple, Google, Mozilla; Server auch im Ausland) | Person schaltet «Auch bei geschlossener App» ein | Adresse des Geräts, Zeitpunkt, Herkunft vom Server der Schule. Der Inhalt ist verschlüsselt und nennt nur Beginn oder Ende der Mittagspause, ohne Namen und Zeiten. Der Hinweis kommt nur bei eingestempelten Personen; sein Eintreffen lässt also auf Arbeit schliessen | Im Test |
 | swisstopo (Bund, `wmts.geo.admin.ch`) | Schulverwaltung klickt auf «Karte laden» | IP-Adresse und Kartenausschnitt | Im Test |
 
 Die Bekanntgabe ins Ausland über die Push-Dienste ist durch die Schule zu prüfen (ZU PRÜFEN). KI-Dienste nutzt die Anwendung

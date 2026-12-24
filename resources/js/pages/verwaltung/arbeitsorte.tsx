@@ -160,7 +160,12 @@ function WorkplaceForm({ place }: { place?: Workplace }) {
         >
             {({ errors }) => (
                 <>
-                    <Field label="Name" required error={errors.name}>
+                    <Field
+                        label="Name"
+                        hint="Nur Orte der Schule, keine Privatadressen. Alle Mitarbeitenden erhalten die Liste."
+                        required
+                        error={errors.name}
+                    >
                         <Input
                             maxLength={80}
                             value={data.name}

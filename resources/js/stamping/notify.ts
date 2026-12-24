@@ -1,6 +1,6 @@
 import type { Reminder } from './reminders.ts';
 
-/** Benachrichtigung, Ton und Vibration der Stempel-App. */
+/** Benachrichtigung, Ton und Vibration der Stempel-App. Texte stehen auf dem Sperrbildschirm: keine Zeiten, keine Namen. */
 export type Permission = NotificationPermission | 'unsupported';
 
 export function readPermission(): Permission {
@@ -76,6 +76,15 @@ function playSound(): void {
         tone.stop(at + 0.5);
     }
 }
+
+/** Was die Hinweise über den Tag verraten; Einstellungen gehören nicht dazu. */
+export const TRACES = {
+    presence: 'eduksx-time:am-arbeitsort',
+    placeDone: 'eduksx-time:arbeitsort-erledigt',
+    placeHidden: 'eduksx-time:arbeitsort-weg',
+    lunchShown: 'eduksx-time:hinweis-gezeigt',
+    lunchHidden: 'eduksx-time:hinweis-weg',
+};
 
 export function readLocal(key: string): string | null {
     try {

@@ -4,6 +4,7 @@ import {
     notify,
     readLocal,
     readPermission,
+    TRACES,
     unlockSound,
     writeLocal,
 } from './notify.ts';
@@ -15,8 +16,8 @@ import type { Reminder, ReminderSettings } from './reminders.ts';
 import type { Stamping } from './use-stamping.ts';
 
 const SETTINGS_KEY = 'eduksx-time:hinweise';
-const SHOWN_KEY = 'eduksx-time:hinweis-gezeigt';
-const HIDDEN_KEY = 'eduksx-time:hinweis-weg';
+const SHOWN_KEY = TRACES.lunchShown;
+const HIDDEN_KEY = TRACES.lunchHidden;
 
 export type Reminders = {
     settings: ReminderSettings;
@@ -78,6 +79,17 @@ export function useReminders(stamping: Stamping): Reminders {
         refreshed.current = account;
         void enablePush(settings).then(setPush);
     }, [wantsPush, connection.state, account, settings]);
+
+    const isOtherAccount =
+        account !== null &&
+        settings.pushAccount !== null &&
+        settings.pushAccount !== account;
+    useEffect(() => {
+        // geteiltes Gerät: Hinweise der Person davor kommen hier nicht mehr an
+        if (isOtherAccount) {
+            void disablePush();
+        }
+    }, [isOtherAccount]);
 
     const store = (next: ReminderSettings): void => {
         setSettings(next);

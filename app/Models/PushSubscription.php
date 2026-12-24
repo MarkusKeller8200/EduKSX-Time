@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $user_id
  * @property string $device_session_id
  * @property string $endpoint
+ * @property string $endpoint_hash
  * @property string $public_key
  * @property string $auth_token
  * @property int $lunch_minute
@@ -23,7 +24,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class PushSubscription extends TimeModel
 {
-    protected $hidden = ['endpoint', 'public_key', 'auth_token'];
+    protected $hidden = ['endpoint', 'endpoint_hash', 'public_key', 'auth_token'];
 
     protected function casts(): array
     {

@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { clock } from '../time/format.ts';
 import {
     askPermission,
     notify,
     readLocal,
+    TRACES,
     unlockSound,
     writeLocal,
 } from './notify.ts';
@@ -12,9 +12,9 @@ import type { PlaceEvent, PlaceSettings, Presence } from './places.ts';
 import type { Stamping } from './use-stamping.ts';
 
 const SETTINGS_KEY = 'eduksx-time:arbeitsorte';
-const PRESENCE_KEY = 'eduksx-time:am-arbeitsort';
-const DONE_KEY = 'eduksx-time:arbeitsort-erledigt';
-const HIDDEN_KEY = 'eduksx-time:arbeitsort-weg';
+const PRESENCE_KEY = TRACES.presence;
+const DONE_KEY = TRACES.placeDone;
+const HIDDEN_KEY = TRACES.placeHidden;
 
 export type LocationState = 'off' | 'waiting' | 'ok' | 'denied' | 'unavailable';
 
@@ -96,7 +96,6 @@ export function usePlaces(
         return () => navigator.geolocation.clearWatch(id);
     }, [isWatching]);
 
-    const isSignedOut = connection.state === 'signed_out';
     /** Nichts über den Aufenthalt zurücklassen */
     const forget = (): void => {
         setPresence(null);
@@ -104,11 +103,17 @@ export function usePlaces(
             writeLocal(name, null),
         );
     };
+    const isLeft =
+        connection.state === 'signed_out' ||
+        (status !== null &&
+            settings.account !== null &&
+            settings.account !== status.account_key);
     useEffect(() => {
-        if (isSignedOut) {
-            writeLocal(PRESENCE_KEY, null);
+        // abgemeldet oder ein anderes Konto am gleichen Gerät
+        if (isLeft) {
+            Object.values(TRACES).forEach((name) => writeLocal(name, null));
         }
-    }, [isSignedOut]);
+    }, [isLeft]);
 
     const due = view && isOn ? duePlace(view, presence, settings, now) : null;
     const key = due?.key;
@@ -127,7 +132,7 @@ export function usePlaces(
         const type = status.booking_types.find((t) => t.symbol === 'work');
         void stamping.book('clock_in', type?.id).then((isBooked) => {
             const text = isBooked
-                ? `Kommen ${clock(Date.now())} gebucht. Falsch? Kurz danach geht «Rückgängig».`
+                ? '«Kommen» ist gebucht. Falsch? Kurz danach geht «Rückgängig».'
                 : due.text;
             notify(
                 {
