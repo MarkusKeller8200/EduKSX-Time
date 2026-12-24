@@ -26,8 +26,8 @@ danach wird er geschlossen.
 
 - Die offenen Punkte aus [PROJEKTSTAND.md](PROJEKTSTAND.md), als Issue mit `triage` nach dem Test.
 - Nach dem Merge: Probelauf des Workflows «Einstellungen anwenden».
-- `[konformitaet] von_hand_erledigt` in `.github/blueprint.toml` ist leer. Die von Hand gesetzten Einstellungen trägt nur ein, wer
-  sie geprüft hat und die Zustimmung von Markus Keller hat.
+- «Include in the home page» prüfen, sobald GitHub Pages läuft, danach `startseite` in `[konformitaet] von_hand_erledigt`
+  ergänzen. Die übrigen Einstellungen «von Hand» sind im Auftrag von Markus Keller gesetzt und eingetragen (2026-12-24).
 
 **Abgelegte Dateien aus Chats:** keine
 
