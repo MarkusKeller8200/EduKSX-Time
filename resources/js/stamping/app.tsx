@@ -38,6 +38,7 @@ import {
 } from '../time/format.ts';
 import { BOOKING_KIND } from '../time/labels.ts';
 import type { BookingKind } from '../time/types.ts';
+import ColorSchemeSwitch from '../components/color-scheme-switch.tsx';
 import ClockRing from './clock-ring.tsx';
 import { FOCUS_RING, FOOTER_LINKS } from '../lib/links.ts';
 import { useInstall } from './use-install.ts';
@@ -80,7 +81,7 @@ export default function StampingApp({ info }: { info: AppInfo }) {
             >
                 Zum Inhalt springen
             </a>
-            <header className="sticky top-0 z-10 flex items-center gap-2 border-b border-border bg-background px-4 pt-[calc(0.6rem+env(safe-area-inset-top))] pb-2.5">
+            <header className="sticky top-0 z-10 flex flex-wrap items-center gap-2 border-b border-border bg-background px-4 pt-[calc(0.6rem+env(safe-area-inset-top))] pb-2.5">
                 <a
                     href="/stempeln"
                     className={cn(
@@ -91,6 +92,7 @@ export default function StampingApp({ info }: { info: AppInfo }) {
                     <EduksxIcon name="time" size={26} />
                     <BrandWordmark brand="education" suffix="Time" />
                 </a>
+                <ColorSchemeSwitch className="ml-auto shrink-0" />
                 <ConnectionBadge stamping={stamping} />
             </header>
             <main
@@ -145,7 +147,7 @@ function ConnectionBadge({ stamping }: { stamping: Stamping }) {
             onClick={stamping.refresh}
             aria-label={`${text}. Jetzt übertragen`}
             className={cn(
-                'ml-auto inline-flex min-h-9 items-center gap-1.5 rounded-full bg-warning-soft px-3 text-xs font-medium text-warning',
+                'inline-flex min-h-9 items-center gap-1.5 rounded-full bg-warning-soft px-3 text-xs font-medium text-warning',
                 FOCUS_RING,
             )}
         >
@@ -388,7 +390,7 @@ function StateCard({
     return (
         <div
             className={cn(
-                'flex items-center gap-3 rounded-lg border border-l-4 border-border bg-card px-4 py-3',
+                'flex flex-wrap items-center gap-3 rounded-lg border border-l-4 border-border bg-card px-4 py-3',
                 look[1],
             )}
         >
@@ -409,7 +411,7 @@ function StateCard({
                     '!'
                 )}
             </span>
-            <span role="status">
+            <span role="status" className="min-w-32 flex-1">
                 <strong className="block">{look[0]}</strong>
                 {state === 'forgotten' ? null : (
                     <span className="text-sm text-muted-foreground">

@@ -19,7 +19,7 @@
 
 | Meilenstein | Issues | Status |
 | --- | --- | --- |
-| 0.1.0 – Grundgerüst und Stempeln | #1, #10 bis #14: Test durch Markus Keller | Im Test |
+| 0.1.0 – Grundgerüst und Stempeln | #1, #10 bis #14, #23 Hell und Dunkel: Test durch Markus Keller | Im Test |
 | 0.1.0 – Grundgerüst und Stempeln | #3 Vorabkontrolle, #17 Personalrecht, #21 Auflagen und Nachweise | Offen |
 | 0.2.0 – Passkeys und Anbindung | #15 Passkeys, #16 Entscheide TI5 bis TI7, #18 bis #20 Anbindung und Mandantentrennung | Offen |
 

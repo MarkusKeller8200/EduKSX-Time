@@ -93,6 +93,11 @@ export default function Help() {
                     Handy verloren? Trennen Sie es unter{' '}
                     <a href="/konto">Konto</a>.
                 </p>
+                <p>
+                    Hell oder dunkel? Wählen Sie oben rechts Sonne, Mond oder
+                    «Wie System». Die Wahl gilt auf allen Seiten in diesem
+                    Browser.
+                </p>
             </InfoSection>
             <InfoSection id="fehler" title="Etwas vergessen">
                 <p>
