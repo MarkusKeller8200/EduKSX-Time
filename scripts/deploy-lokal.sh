@@ -72,9 +72,9 @@ zusammenfuehren() {
     # Der Merge braucht einen Absender, auch wenn auf diesem Rechner keiner eingestellt ist
     git config user.name > /dev/null || git config user.name "EduKSX-Time lokal"
     git config user.email > /dev/null || git config user.email "lokal@eduksx-time.example"
-    if ! git merge --no-ff --no-edit -m "Merge «$zweig»" "origin/$zweig"; then
+    if ! git merge --quiet --no-stat --no-ff -m "Merge «$zweig»" "origin/$zweig"; then
         git merge --abort || true
-        abbruch "main und «$zweig» widersprechen sich. Bitte zuerst den Pull Request auf GitHub bereinigen. Der Container läuft unverändert weiter."
+        abbruch "main und «$zweig» widersprechen sich. Bitte zuerst den Pull Request auf GitHub bereinigen; ist er schon gemergt, das Skript mit --nur-main starten. Der Container läuft unverändert weiter."
     fi
 }
 
@@ -184,7 +184,12 @@ main() {
     [ -f Dockerfile ] || abbruch "In diesem Stand gibt es noch kein Dockerfile. Ist der Pull Request schon da? Sonst --zweig angeben."
 
     # Zuerst bauen: Schlägt der Bau fehl, läuft der bisherige Container weiter und auf GitHub ändert sich nichts
+    # Der Quellcode-Link in der Fusszeile braucht einen Commit, den es auf GitHub gibt: Bringt main nichts Neues, ist das der
+    # Zweig, nicht der Merge auf diesem Rechner
     commit="$(git rev-parse HEAD)"
+    if [ -n "$zweig" ] && [ "$push" = "nein" ] && git diff --quiet HEAD "origin/$zweig" 2> /dev/null; then
+        commit="$(git rev-parse "origin/$zweig")"
+    fi
     meldung "Image bauen, Commit ${commit:0:7} (beim ersten Mal einige Minuten)"
     # shellcheck disable=SC2086  # TIME_BUILD_OPTIONEN darf mehrere Angaben enthalten, z. B. für einen Proxy
     docker build ${TIME_BUILD_OPTIONEN:-} --label "$KENNZEICHEN" --build-arg "TIME_BUILD=$commit" --tag "$NAME:lokal" .
