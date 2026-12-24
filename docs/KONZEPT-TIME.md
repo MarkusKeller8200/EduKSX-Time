@@ -34,12 +34,12 @@ aus ──Kommen──► ein ──Pause──► pause ──Pause beenden─�
 
 ### Schritte der Umsetzung
 
-| Schritt | Inhalt | Anforderungen | Status |
-| --- | --- | --- | --- |
-| 1 | Stempeln, Tagesübersicht, Verlauf, offline, installierbar, Arbeitsmodell | TIM-F-01 bis 10 | Im Test |
-| 2 | Abwesenheiten, Korrekturen, Feiertage, Monatsübersicht mit Saldo und Ferien | TIM-F-11 bis 13, 15 | Im Test |
-| 3 | Monat einreichen, Visum, Teamübersicht | TIM-F-14, 16 | Im Test |
-| 4 | Lehrpersonen mit Jahresarbeitszeit nach Berufsauftrag | TIM-F-17 | Im Test |
+| Schritt | Inhalt | Anforderungen | Issue | Status |
+| --- | --- | --- | --- | --- |
+| 1 | Stempeln, Tagesübersicht, Verlauf, offline, installierbar, Arbeitsmodell | TIM-F-01 bis 10 | #10 | Im Test |
+| 2 | Abwesenheiten, Korrekturen, Feiertage, Monatsübersicht mit Saldo und Ferien | TIM-F-11 bis 13, 15 | #11 | Im Test |
+| 3 | Monat einreichen, Visum, Teamübersicht | TIM-F-14, 16 | #12 | Im Test |
+| 4 | Lehrpersonen mit Jahresarbeitszeit nach Berufsauftrag | TIM-F-17 | #13 | Im Test |
 
 ## 3. Entscheide
 
@@ -124,19 +124,19 @@ offen war, ist die Umsetzung so gewählt, dass sie sich später ohne Verlust än
 
 | Punkt | Umgesetzt | Bleibt offen | Verbindlichkeit | Status |
 | --- | --- | --- | --- | --- |
-| Pausenregel (TI2) | Stufen je Regel (`break_steps`), Vorgabe 5 h → 30 Min. | Abgleich mit dem Personalrecht | ZU PRÜFEN | Im Test |
-| Anmeldung (TIM-NF-06, AN13) | E-Mail und Passwort, zweiter Faktor (TOTP) für alle Rollen ausser Mitarbeitende | Passkeys und OIDC, sobald `eduksx/core` sie für Module ohne Ident anbietet | OFFEN | In Arbeit |
-| Gerätesitzung (TI4) | 90 Tage ab letzter Benutzung, höchstens 5 Geräte, widerrufbar, nur stempeln und heutiger Tag | Ausnahme zu AN5 in EduKSX-Architektur nachführen | BESCHLOSSEN | Im Test |
-| Historie (TI6) | nach Vorschlag: Saldovortrag und Ferienguthaben zum Stichtag, von Hand erfasst | Import aus dem bisherigen System | OFFEN | In Arbeit |
-| Vorgesetzte Person (TI7) | Zuordnung je Person mit Beginn und Ende, gepflegt von der Schulverwaltung | Herkunft aus Organisation oder Funktionendiagramm | OFFEN | In Arbeit |
+| Pausenregel (TI2) | Stufen je Regel (`break_steps`), Vorgabe 5 h → 30 Min. | Abgleich mit dem Personalrecht (#17) | ZU PRÜFEN | Im Test |
+| Anmeldung (TIM-NF-06, AN13) | E-Mail und Passwort, zweiter Faktor (TOTP) für alle Rollen ausser Mitarbeitende | Passkeys nach AN13 mit `Auth\Passkeys` aus `eduksx/core` (#15), OIDC der Schule | OFFEN | In Arbeit |
+| Gerätesitzung (TI4) | 90 Tage ab letzter Benutzung, höchstens 5 Geräte, widerrufbar, nur stempeln und heutiger Tag | Ausnahme zu AN5 in EduKSX-Architektur nachführen; Test #10 | BESCHLOSSEN | Im Test |
+| Historie (TI6) | nach Vorschlag: Saldovortrag und Ferienguthaben zum Stichtag, von Hand erfasst | Import aus dem bisherigen System (#16) | OFFEN | In Arbeit |
+| Vorgesetzte Person (TI7) | Zuordnung je Person mit Beginn und Ende, gepflegt von der Schulverwaltung | Herkunft aus Organisation oder Funktionendiagramm (#16) | OFFEN | In Arbeit |
 | Korrektur (TIM-F-12) | Antrag für einen ganzen Tag mit allen Buchungen, Original bleibt als Storno | – | EMPFOHLEN | Im Test |
-| Arbeitsmodell (TIM-F-10) | von der Schulverwaltung gepflegt | Übernahme aus `staffing` | OFFEN | In Arbeit |
-| Feiertage (TIM-F-15) | Feiertage des Kantons Zürich berechnet; Schulferien von Hand im Kalender | Übernahme aus `planner` | OFFEN | In Arbeit |
-| Visum mit `sign` (TIM-F-14) | Visum in der Anwendung, Werte eingefroren | Signatur über EduKSX-Sign | OFFEN | Offen |
-| Zeiten aus einem externen System (Kapitel 1) | – | Schnittstelle beschreiben und bauen | OFFEN | Offen |
-| NFC-Tag (TI5) | – | Entscheid | OFFEN | Offen |
-| Datenbank | Tabellen im Schema `public`, SQLite oder PostgreSQL 18 | Schema `time` und Row-Level-Security (G-06) bei gemeinsamer Datenbank | OFFEN | In Arbeit |
-| Ereignis `time.month_closing.changed` | wird geschrieben (Outbox) | Zustellung an `flow` | OFFEN | In Arbeit |
+| Arbeitsmodell (TIM-F-10) | von der Schulverwaltung gepflegt | Übernahme aus `staffing` (#18) | OFFEN | In Arbeit |
+| Feiertage (TIM-F-15) | Feiertage des Kantons Zürich berechnet; Schulferien von Hand im Kalender | Übernahme aus `planner` (#18) | OFFEN | In Arbeit |
+| Visum mit `sign` (TIM-F-14) | Visum in der Anwendung, Werte eingefroren | Signatur über EduKSX-Sign (#19) | OFFEN | Offen |
+| Zeiten aus einem externen System (Kapitel 1) | – | Schnittstelle beschreiben und bauen (#18) | OFFEN | Offen |
+| NFC-Tag (TI5) | – | Entscheid (#16) | OFFEN | Offen |
+| Datenbank | Tabellen im Schema `public`, SQLite oder PostgreSQL 18 | Schema `time` und Row-Level-Security (G-06) bei gemeinsamer Datenbank (#20) | OFFEN | In Arbeit |
+| Ereignis `time.month_closing.changed` | wird geschrieben (Outbox) | Zustellung an `flow` (#19) | OFFEN | In Arbeit |
 
 ### Rechte
 

@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="de-CH">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Einmalpasswort für die Demo von EduKSX-Time</title>
+        <style>
+            :root {
+                color-scheme: light dark;
+                font-family: system-ui, sans-serif;
+                line-height: 1.5;
+            }
+            main {
+                max-width: 34rem;
+                margin: 2rem auto;
+                padding: 0 1rem;
+            }
+            output {
+                display: block;
+                font-size: 3.5rem;
+                font-weight: 700;
+                letter-spacing: 0.15em;
+                font-variant-numeric: tabular-nums;
+            }
+            progress {
+                width: 100%;
+            }
+            th,
+            td {
+                text-align: left;
+                padding: 0.25rem 1rem 0.25rem 0;
+            }
+            code {
+                overflow-wrap: anywhere;
+            }
+        </style>
+    </head>
+    <body>
+        <main>
+            <h1>Einmalpasswort für die Demo</h1>
+            <p>
+                Diesen Code nach dem Passwort eingeben. Er gilt für die Leitung
+                und die Administration der Demo.
+            </p>
+            <output id="code" aria-live="off">······</output>
+            <button type="button" id="copy">Code kopieren</button>
+            <p>
+                <label
+                    >Noch <span id="rest">30</span> Sekunden gültig
+                    <progress id="bar" max="30" value="30"></progress
+                ></label>
+            </p>
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">E-Mail</th>
+                        <th scope="col">Rolle</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>sara.leitung@schule.example</td>
+                        <td>Leitung</td>
+                    </tr>
+                    <tr>
+                        <td>admin@schule.example</td>
+                        <td>Administration</td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>Passwort: <code>Muster-Stempeluhr-2027</code></p>
+            <p>
+                Alle Personen sind erfunden. Das Geheimnis steht offen im
+                Quellcode und gilt nur für die Demo, nie für echte Konten. Die
+                Uhr dieses Rechners muss stimmen.
+            </p>
+        </main>
+        <script>
+            // TOTP nach RFC 6238 (SHA-1, 6 Ziffern, 30 Sekunden); Geheimnis wie in app/Demo/DemoData.php
+            const SECRET = 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP';
+            const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+            const bits = [...SECRET]
+                .map((c) => ALPHABET.indexOf(c).toString(2).padStart(5, '0'))
+                .join('');
+            const bytes = Uint8Array.from(bits.match(/.{8}/g), (b) =>
+                parseInt(b, 2),
+            );
+
+            async function totp(step) {
+                const key = await crypto.subtle.importKey(
+                    'raw',
+                    bytes,
+                    { name: 'HMAC', hash: 'SHA-1' },
+                    false,
+                    ['sign'],
+                );
+                const message = new DataView(new ArrayBuffer(8));
+                message.setBigUint64(0, BigInt(step));
+                const mac = new DataView(
+                    await crypto.subtle.sign('HMAC', key, message.buffer),
+                );
+                const offset = mac.getUint8(19) & 15;
+                const number = (mac.getUint32(offset) & 0x7fffffff) % 1000000;
+                return String(number).padStart(6, '0');
+            }
+
+            const code = document.getElementById('code');
+            let shown = 0;
+            async function tick() {
+                const seconds = Math.floor(Date.now() / 1000);
+                const step = Math.floor(seconds / 30);
+                if (step !== shown) {
+                    shown = step;
+                    code.value = await totp(step);
+                }
+                const left = 30 - (seconds % 30);
+                document.getElementById('rest').textContent = left;
+                document.getElementById('bar').value = left;
+            }
+            tick();
+            setInterval(tick, 1000);
+            document
+                .getElementById('copy')
+                .addEventListener('click', () =>
+                    navigator.clipboard.writeText(code.value),
+                );
+        </script>
+    </body>
+</html>

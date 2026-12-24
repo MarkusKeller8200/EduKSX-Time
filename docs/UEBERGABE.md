@@ -11,20 +11,18 @@ danach wird er geschlossen.
 
 **Stand Code und CI**
 
-- Zweig `claude/project-thread-fht033` mit dem ganzen Modul; nach dem Merge gilt `main`.
+- `main` enthält das ganze Modul (#4).
 - Noch kein Release. Das erste (0.1.0) nur auf ausdrückliche Freigabe.
 - Prüfen: `composer ci:check` und `npm test`, je unter einer Minute.
 
 **Offene Issues und ihr Status**
 
-| Issue | Inhalt | Status |
-| --- | --- | --- |
-| #1 | Abgleich mit EduKSX-Architektur | Offen |
-| #3 | Datenschutz: Vorabkontrolle klären | Offen |
+Siehe [PROJEKTSTAND.md](PROJEKTSTAND.md) › «Offen bzw. geplant». #1 und #10 bis #14 stehen auf `_3 Beta-Test`, #3, #17 und #21 im
+Meilenstein 0.1.0 und #15, #16, #18 bis #20 im Meilenstein 0.2.0 auf `triage` (**nicht umgesetzt**, erst nach Freigabe).
 
 **Aufgaben für die nächste Version**
 
-- Die offenen Punkte aus [PROJEKTSTAND.md](PROJEKTSTAND.md), als Issue mit `triage` nach dem Test.
+- #15 bis #21, siehe [PROJEKTSTAND.md](PROJEKTSTAND.md).
 - Nach dem Merge: Probelauf des Workflows «Einstellungen anwenden».
 - «Include in the home page» prüfen, sobald GitHub Pages läuft, danach `startseite` in `[konformitaet] von_hand_erledigt`
   ergänzen. Die übrigen Einstellungen «von Hand» sind im Auftrag von Markus Keller gesetzt und eingetragen (2026-12-24).

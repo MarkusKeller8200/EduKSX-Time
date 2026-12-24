@@ -9,6 +9,7 @@ import {
     EduksxIcon,
     Field,
     Input,
+    Checkbox,
 } from '@eduksx/ui';
 import {
     CalendarDays,
@@ -565,15 +566,11 @@ function Forgotten({ stamping }: { stamping: Stamping }) {
                             onChange={(e) => setTime(e.target.value)}
                         />
                     </Field>
-                    <label className="flex items-center gap-2 text-sm">
-                        <input
-                            type="checkbox"
-                            className="size-4"
-                            checked={isNextDay}
-                            onChange={(e) => setIsNextDay(e.target.checked)}
-                        />
-                        nach Mitternacht gegangen
-                    </label>
+                    <Checkbox
+                        label="nach Mitternacht gegangen"
+                        checked={isNextDay}
+                        onChange={(e) => setIsNextDay(e.target.checked)}
+                    />
                 </form>
             </Dialog>
         </>

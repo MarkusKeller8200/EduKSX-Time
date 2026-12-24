@@ -199,7 +199,8 @@ main() {
     meldung "Fertig: http://localhost:$port"
     if [ "$modus" = "demo" ]; then
         echo "Demo mit erfundenen Personen. Anmelden als lea.muster@schule.example (Mitarbeitende) oder sara.leitung@schule.example (Leitung)."
-        echo "Passwort aller Demo-Konten: Muster-Stempeluhr-2027. Leitung und Administration brauchen zusätzlich einen Code (docs/DEPLOY.md)."
+        echo "Passwort aller Demo-Konten: Muster-Stempeluhr-2027. Leitung und Administration brauchen zusätzlich einen Code, ihn zeigt:"
+        echo "$(pwd -W 2> /dev/null || pwd)/scripts/einmalpasswort-demo.html"
     else
         echo "Erstes Konto anlegen: docker exec -it $NAME php artisan time:admin-anlegen <E-Mail> \"<Name>\""
     fi
