@@ -23,7 +23,7 @@ EduKSX-Architektur.
 
 **Aufgaben für die nächste Version**
 
-- #18 bis #20 und #29, siehe [PROJEKTSTAND.md](PROJEKTSTAND.md).
+- #18 bis #20, #29 und #30, siehe [PROJEKTSTAND.md](PROJEKTSTAND.md).
 - Erledigt (2026-12-24): GitHub Pages läuft, «Einstellungen anwenden» lief ohne Fehler, und alle Einstellungen «von Hand» samt
   `startseite` sind im Auftrag von Markus Keller gesetzt und in `[konformitaet] von_hand_erledigt` eingetragen.
 
@@ -56,7 +56,7 @@ gelegentlich gekürzt nach `PROJEKTSTAND-ARCHIV.md` verschieben.
 - Datenschutz: Plan (P3) und Umsetzung (P4, P5) unabhängig geprüft, Auflagen 18 bis 35 im Register.
 - Passkeys hängen an der Adresse: `APP_URL` muss stimmen, sonst HTTPS. Die Links der Administration verlieren ihre Gültigkeit mit
   jedem weiteren Eingriff ins Konto.
-- Offen: Test auf echten Geräten, Abweichungen von KONZEPT-ANMELDUNG in EduKSX-Architektur nachführen, Passkey-Pflicht.
+- Offen: Test auf echten Geräten, Abweichungen von KONZEPT-ANMELDUNG in EduKSX-Architektur nachführen, Passkey-Pflicht (#30).
 
 ### Sitzung 2026-12-24 – Mittagshinweise, Push und Arbeitsorte
 

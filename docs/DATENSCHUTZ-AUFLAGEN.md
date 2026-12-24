@@ -67,7 +67,7 @@ Ausland durch die Push-Dienste, Verhalten auf echten Handys.
 | 29 | P4 | vor dem Echtbetrieb | Administration herabstufen und dann zurücksetzen | Entzug sperrt beides 24 Stunden, Test in `PasskeyTest` | 🟢 Erledigt |
 | 30 | P4 | Hinweis | Angaben zum Zurücksetzen ohne Frist | `time:loeschfristen` löscht sie nach Ablauf der Links | 🟢 Erledigt |
 | 31 | P5 | blockierend | Links scheitern auf PostgreSQL (`max` auf UUID) | sortierte Abfrage, Tests auf PostgreSQL 18 | Im Test |
-| 32 | P5 | vor dem Echtbetrieb | Selbst angelegtes Zweitkonto der Administration umgeht die Sperre | 24 Stunden Wartefrist nach Erteilen der Rolle, Test in `PasskeyTest`; Bestätigung durch eine zweite Person fehlt | Im Test |
+| 32 | P5 | vor dem Echtbetrieb | Selbst angelegtes Zweitkonto der Administration umgeht die Sperre | 24 Stunden Wartefrist nach Erteilen der Rolle, Test in `PasskeyTest`; Bestätigung durch eine zweite Person: #30 | Im Test |
 | 33 | P5 | vor dem Echtbetrieb | Passwort-Link reicht für den Passkey eines bestehenden Kontos ohne Faktor | nur vor der ersten Anmeldung, Test in `PasskeyTest`; Restrisiko in der Folgenabschätzung R3 | Im Test |
 | 34 | P5 | vor dem Echtbetrieb | Gleichzeitige Eingriffe umgehen die Sperre | Transaktion mit Zeilensperre in `UserController` | Im Test |
 | 35 | P5 | Hinweis | Eingriffe bleiben in der Historie, Server-Befehle ohne Sperre und Protokoll | keine Historie für `account_recoveries`; Eingriffe auf dem Server sperren für alle und werden protokolliert | Im Test |

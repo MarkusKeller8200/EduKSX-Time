@@ -142,7 +142,7 @@ offen war, ist die Umsetzung so gewählt, dass sie sich später ohne Verlust än
 
 ### Abweichungen von KONZEPT-ANMELDUNG
 
-Das Modul versendet keine Mails und hat noch keine Notfallkonten. Bis dahin gilt, nachzuführen über EduKSX-Architektur:
+Das Modul versendet keine Mails und hat noch keine Notfallkonten (#30). Bis dahin gilt, nachzuführen über EduKSX-Architektur:
 
 | Regel | Im Modul | Status |
 | --- | --- | --- |
