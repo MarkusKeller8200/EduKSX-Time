@@ -23,9 +23,8 @@ Meilenstein 0.1.0 und #15, #16, #18 bis #20 im Meilenstein 0.2.0 auf `triage` (*
 **Aufgaben für die nächste Version**
 
 - #15 bis #21, siehe [PROJEKTSTAND.md](PROJEKTSTAND.md).
-- Nach dem Merge: Probelauf des Workflows «Einstellungen anwenden».
-- «Include in the home page» prüfen, sobald GitHub Pages läuft, danach `startseite` in `[konformitaet] von_hand_erledigt`
-  ergänzen. Die übrigen Einstellungen «von Hand» sind im Auftrag von Markus Keller gesetzt und eingetragen (2026-12-24).
+- Erledigt (2026-12-24): GitHub Pages läuft, «Einstellungen anwenden» lief ohne Fehler, und alle Einstellungen «von Hand» samt
+  `startseite` sind im Auftrag von Markus Keller gesetzt und in `[konformitaet] von_hand_erledigt` eingetragen.
 
 **Abgelegte Dateien aus Chats:** keine
 
