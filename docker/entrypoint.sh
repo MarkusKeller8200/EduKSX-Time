@@ -62,7 +62,13 @@ chown -R www-data:www-data storage bootstrap/cache public/version.json
 
 # Löschfristen und Aufräumen laufen in diesem Container mit (routes/console.php)
 if [ "${TIME_SCHEDULER:-true}" = "true" ]; then
-    setpriv --reuid=www-data --regid=www-data --init-groups php artisan schedule:work --no-ansi > /dev/null 2>&1 &
+    (
+        while true; do
+            setpriv --reuid=www-data --regid=www-data --init-groups php artisan schedule:work --no-ansi > /dev/null || true
+            melden "Planer beendet, startet neu." >&2
+            sleep 10
+        done
+    ) &
 fi
 
 exec "$@"

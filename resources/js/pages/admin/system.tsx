@@ -1,10 +1,11 @@
 import { usePage } from '@inertiajs/react';
-import { Button, Field, Textarea } from '@eduksx/ui';
+import { Alert, Button, Field, Textarea } from '@eduksx/ui';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { ActionError, useAction } from '@/components/action-provider';
 import { Panel, Section } from '@/components/kit';
 import AppLayout from '@/layouts/app-layout';
+import { dateShort } from '@/time/format';
 import type { SharedProps } from '@/types/shared';
 
 type Props = {
@@ -14,6 +15,7 @@ type Props = {
     database: string;
     timezone: string;
     retentionMonths: number;
+    lastRetentionRun: string | null;
     openEvents: number;
     settings: { key: string; label: string; value: string | null }[];
 };
@@ -21,6 +23,10 @@ type Props = {
 /** Steckbrief der Instanz und Angaben fürs Impressum. */
 export default function System(props: Props) {
     const { auth } = usePage<SharedProps>().props;
+    const [openedAt] = useState(() => Date.now());
+    const isOverdue =
+        props.lastRetentionRun !== null &&
+        openedAt - Date.parse(props.lastRetentionRun) > 2 * 86_400_000;
     const facts: [string, string][] = [
         [
             'Version',
@@ -34,11 +40,24 @@ export default function System(props: Props) {
         ],
         ['Zeitzone', props.timezone],
         ['Aufbewahrung der Zeiten', `${props.retentionMonths} Monate`],
+        [
+            'Letzter Löschlauf',
+            props.lastRetentionRun
+                ? dateShort(props.lastRetentionRun.slice(0, 10))
+                : 'noch keiner',
+        ],
         ['Ereignisse in der Warteschlange', String(props.openEvents)],
     ];
 
     return (
         <AppLayout title="System">
+            {isOverdue ? (
+                <Alert variant="warning" title="Der Löschlauf ist überfällig">
+                    Abgelaufene Daten werden jede Nacht gelöscht. Seit mehr als
+                    zwei Tagen ist das nicht passiert. Bitte den Betrieb
+                    informieren.
+                </Alert>
+            ) : null}
             <Section title="Steckbrief">
                 <Panel>
                     <dl className="divide-y divide-border">

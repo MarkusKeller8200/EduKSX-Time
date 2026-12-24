@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Pages;
 
+use App\Console\Commands\PruneExpired;
 use App\Http\Controllers\Controller;
 use App\Http\Present;
 use App\Models\AbsenceType;
@@ -22,6 +23,7 @@ use EduKSX\Core\Data\Actor;
 use EduKSX\Core\Module;
 use EduKSX\Core\Security\SecurityLog;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -114,11 +116,15 @@ class AdminPages extends Controller
                 return;
             }
             fwrite($out, "\u{FEFF}");   // damit Excel die Umlaute erkennt
-            fputcsv($out, ['Name', 'Status', 'Soll (h)', 'Ist (h)', 'Abwesenheit (h)', 'Übertrag (h)', 'Saldo (h)', 'Ferien bezogen (Tage)', 'Ferien Rest (Tage)'], ';', '"', '');
+            fputcsv($out, ['Name', 'Status', 'Soll (h)', 'Ist mit Abwesenheiten (h)', 'Übertrag (h)', 'Saldo (h)', 'Ferien bezogen (Tage)', 'Ferien Rest (Tage)'], ';', '"', '');
             foreach ($rows as $row) {
                 $closing = $row['closing'];
+                if ($closing !== null) {
+                    // zusammen, damit niemand aus der Datei auf Krankheit schliesst
+                    $closing['credited_minutes'] = $closing['actual_minutes'] + $closing['absence_minutes'];
+                }
                 $hours = fn (string $field): string => $closing !== null ? number_format($closing[$field] / 60, 2, '.', '') : '';
-                fputcsv($out, [self::csvText($row['name']), $row['status_label'], $hours('target_minutes'), $hours('actual_minutes'), $hours('absence_minutes'), $hours('carried_minutes'), $hours('total_minutes'), $closing['vacation_taken_days'] ?? '', $closing['vacation_remaining_days'] ?? ''], ';', '"', '');
+                fputcsv($out, [self::csvText($row['name']), $row['status_label'], $hours('target_minutes'), $hours('credited_minutes'), $hours('carried_minutes'), $hours('total_minutes'), $closing['vacation_taken_days'] ?? '', $closing['vacation_remaining_days'] ?? ''], ';', '"', '');
             }
             fclose($out);
         }, "eduksx-time-{$month}.csv", ['Content-Type' => 'text/csv; charset=UTF-8', 'Cache-Control' => 'no-store, private']);
@@ -141,6 +147,7 @@ class AdminPages extends Controller
             'database' => DB::connection()->getDriverName(),
             'timezone' => (string) config('time.timezone'),
             'retentionMonths' => (int) config('time.retention.working_time_months'),
+            'lastRetentionRun' => Cache::get(PruneExpired::LAST_RUN),
             'openEvents' => DB::table('outbox_events')->whereNull('delivered_at')->count(),
             'settings' => InstanceSettings::forForm(),
         ]);
@@ -155,7 +162,7 @@ class AdminPages extends Controller
         return array_values($users->map(function (User $user) use ($closings): array {
             $closing = $closings->get($user->id);
 
-            return ['id' => $user->id, 'name' => $user->name, 'status' => $closing->status->value ?? 'open', 'status_label' => $closing !== null ? $closing->status->label() : 'Offen', 'closing' => $closing !== null ? Present::closing($closing) : null];
+            return ['id' => $user->id, 'name' => $user->name, 'status' => $closing->status->value ?? 'open', 'status_label' => $closing !== null ? $closing->status->label() : 'Offen', 'closing' => $closing !== null ? Present::closingTotals($closing) : null];
         })->all());
     }
 

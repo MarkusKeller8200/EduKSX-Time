@@ -8,6 +8,7 @@ use App\Models\User;
 use EduKSX\Core\Auth\Totp;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -48,12 +49,17 @@ class TwoFactorController extends Controller
             'secret' => trim(chunk_split($secret, 4, ' ')),
             'uri' => Totp::uri($secret, $user->email),
             'isRequired' => $user->needsTwoFactor(),
+            'needsPassword' => $request->user() !== null,
         ]);
     }
 
     public function confirm(Request $request): RedirectResponse
     {
-        $data = $request->validate(['code' => ['required', 'string', 'max:20']]);
+        // In einer offenen Sitzung zuerst das Passwort: sonst richtet ihn jemand anderes am entsperrten Gerät ein
+        $data = $request->validate([
+            'code' => ['required', 'string', 'max:20'],
+            'current_password' => [Rule::requiredIf($request->user() !== null), Rule::when($request->user() !== null, 'current_password')],
+        ]);
         $user = $this->candidate($request);
         if ($user === null || $user->hasTwoFactor()) {
             return redirect()->route('login');

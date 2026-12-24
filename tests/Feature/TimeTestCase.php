@@ -79,7 +79,7 @@ abstract class TimeTestCase extends TestCase
     {
         $this->at($local);
 
-        return $this->postJson('/api/v1/me/bookings', ['id' => $id ?? (string) Str::uuid7(), 'booking_kind' => $kind, 'booked_at' => now()->format('Y-m-d\TH:i:s\Z')]);
+        return $this->postJson('/api/v1/me/bookings', ['id' => $id ?? (string) Str::uuid7(), 'booking_kind' => $kind, 'booked_at' => now()->format('Y-m-d\TH:i:s\Z'), 'sent_at' => now()->format('Y-m-d\TH:i:s\Z')]);
     }
 
     /** Ganzer Arbeitstag direkt in der Datenbank. */

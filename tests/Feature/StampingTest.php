@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\Absence;
+use App\Models\AbsenceType;
 use App\Models\Booking;
 use App\Models\BookingType;
 use Illuminate\Support\Str;
@@ -109,7 +111,7 @@ final class StampingTest extends TimeTestCase
     {
         $this->signIn($this->person());
         foreach (['2027-01-12T09:00:00Z' => 'booking_in_future', '2026-12-20T09:00:00Z' => 'booking_too_old'] as $at => $code) {
-            $this->postJson('/api/v1/me/bookings', ['id' => (string) Str::uuid7(), 'booking_kind' => 'clock_in', 'booked_at' => $at])->assertUnprocessable()->assertJsonPath('code', $code);
+            $this->postJson('/api/v1/me/bookings', ['sent_at' => now()->toIso8601ZuluString(), 'id' => (string) Str::uuid7(), 'booking_kind' => 'clock_in', 'booked_at' => $at])->assertUnprocessable()->assertJsonPath('code', $code);
         }
     }
 
@@ -155,7 +157,7 @@ final class StampingTest extends TimeTestCase
         $this->signIn($this->person());
         $home = BookingType::query()->where('type_key', 'homeoffice')->value('id');
         $this->at('2027-01-12 08:00');
-        $this->postJson('/api/v1/me/bookings', ['id' => (string) Str::uuid7(), 'booking_kind' => 'clock_in', 'booked_at' => '2027-01-12T07:00:00Z', 'booking_type_id' => $home])->assertCreated();
+        $this->postJson('/api/v1/me/bookings', ['sent_at' => now()->toIso8601ZuluString(), 'id' => (string) Str::uuid7(), 'booking_kind' => 'clock_in', 'booked_at' => '2027-01-12T07:00:00Z', 'booking_type_id' => $home])->assertCreated();
         $this->stamp('break_start', '2027-01-12 09:00')->assertJsonPath('booking.booking_type_id', $home);
     }
 
@@ -166,5 +168,24 @@ final class StampingTest extends TimeTestCase
         $this->withHeader('X-EduKSX-App', 'andere')->postJson('/api/v1/me/bookings', $body)->assertForbidden();
         $this->withHeaders(['X-EduKSX-App' => 'time', 'Origin' => 'https://fremd.example'])->postJson('/api/v1/me/bookings', $body)->assertForbidden();
         $this->assertSame(0, Booking::query()->count());
+    }
+
+    public function test_alte_zeit_als_frische_buchung_ist_gekennzeichnet(): void
+    {
+        $this->signIn($this->person());
+        $this->at('2027-01-14 09:00');
+        $data = ['id' => (string) Str::uuid7(), 'booking_kind' => 'clock_in', 'booked_at' => '2027-01-12T07:00:00Z'];
+        $this->postJson('/api/v1/me/bookings', $data)->assertUnprocessable();
+        $this->postJson('/api/v1/me/bookings', [...$data, 'sent_at' => '2027-01-14T08:00:00Z'])->assertCreated()->assertJsonPath('booking.is_offline', true);
+    }
+
+    public function test_stand_nennt_keinen_grund_der_abwesenheit(): void
+    {
+        $this->at('2027-01-12 09:00');
+        $user = $this->person();
+        $this->signIn($user);
+        Absence::query()->create(['user_id' => $user->id, 'absence_type_id' => AbsenceType::query()->where('type_key', 'krankheit')->value('id'), 'valid_from' => '2027-01-12', 'valid_until' => '2027-01-12', 'status' => 'recorded']);
+        $this->getJson('/api/v1/me/status')->assertOk()->assertJsonPath('today.absences', [])->assertDontSee('Krankheit');
+        $this->getJson('/api/v1/me/days/2027-01-12')->assertSee('Krankheit');
     }
 }

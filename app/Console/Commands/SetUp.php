@@ -7,11 +7,11 @@ use App\Models\BookingType;
 use App\Models\CalendarDay;
 use App\Models\Organization;
 use App\Models\WorkingTimeRule;
+use App\Support\AppVersion;
 use App\Support\Organization as CurrentOrganization;
 use App\Time\LocalTime;
 use App\Time\PublicHolidays;
 use Illuminate\Console\Command;
-use App\Support\AppVersion;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 

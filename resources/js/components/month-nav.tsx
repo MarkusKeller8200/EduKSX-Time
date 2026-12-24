@@ -6,11 +6,13 @@ import { addMonths, monthName } from '@/time/format';
 export default function MonthNav({
     month,
     last,
+    first,
     onChange,
     children,
 }: {
     month: string;
     last: string;
+    first?: string;
     onChange: (month: string) => void;
     children?: ReactNode;
 }) {
@@ -22,6 +24,7 @@ export default function MonthNav({
             <div className="flex w-full items-center justify-between gap-3 sm:w-auto">
                 <Button
                     variant="outline"
+                    disabled={first !== undefined && month <= first}
                     aria-label={`Zurück zu ${monthName(previous)}`}
                     onClick={() => onChange(previous)}
                 >

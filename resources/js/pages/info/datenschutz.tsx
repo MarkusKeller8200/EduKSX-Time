@@ -72,8 +72,8 @@ export default function Privacy({
                     <li>Sie sehen alle Ihre eigenen Daten.</li>
                     <li>
                         Ihre vorgesetzte Person sieht Ihre Tage, Abwesenheiten
-                        und Anträge. Jede Einsicht in einen Monat wird
-                        protokolliert.
+                        und Anträge ab dem Monat, seit dem sie zuständig ist.
+                        Jede Einsicht in einen Monat wird protokolliert.
                     </li>
                     <li>
                         Die Schulverwaltung pflegt Arbeitsmodelle und
@@ -99,6 +99,10 @@ export default function Privacy({
                         und behält nur den Saldo.
                     </li>
                     <li>
+                        Konten Ausgetretener: gelöscht, sobald keine Zeiten mehr
+                        aufbewahrt werden.
+                    </li>
+                    <li>
                         Verbundene Geräte: Ohne Benutzung endet die Verbindung
                         nach {deviceDays} Tagen.
                     </li>
@@ -107,19 +111,23 @@ export default function Privacy({
             <InfoSection id="geraet" title="Was liegt auf meinem Gerät?">
                 <p>
                     Die Stempel-App hält Ihre Buchungen von heute und noch nicht
-                    übertragene Buchungen auf dem Gerät, ohne Ihren Namen. Dazu
-                    kommen Einstellungen zur Darstellung. Zwei Cookies sind
-                    technisch nötig: eines für die Anmeldung, eines für das
-                    verbundene Gerät. EduKSX-Time lädt nichts von fremden
-                    Servern und misst keine Besuche.
+                    übertragene Buchungen auf dem Gerät, ohne Ihren Namen und
+                    ohne den Grund einer Abwesenheit. Melden Sie sich ab oder
+                    trennen Sie das Gerät, löscht die App den Tag beim nächsten
+                    Öffnen mit Verbindung. Dazu kommen Einstellungen zur
+                    Darstellung. Zwei Cookies sind technisch nötig: eines für
+                    die Anmeldung, eines für das verbundene Gerät. EduKSX-Time
+                    lädt nichts von fremden Servern und misst keine Besuche.
                 </p>
             </InfoSection>
             <InfoSection id="rechte" title="Ihre Rechte">
                 <p>
                     Es gilt das Gesetz über die Information und den Datenschutz
-                    des Kantons Zürich (IDG). Alle Daten über Sie laden Sie
-                    unter <a href="/konto">Konto</a> selbst herunter. Falsches
-                    berichtigen Sie mit einer{' '}
+                    des Kantons Zürich (IDG). Ihre Zeiten, Anträge und
+                    Abwesenheiten laden Sie unter <a href="/konto">Konto</a>{' '}
+                    selbst herunter. Wer Einsicht genommen hat, steht im
+                    Sicherheitsprotokoll; Auskunft gibt die Administration.
+                    Falsches berichtigen Sie mit einer{' '}
                     <a href="/korrekturen">Korrektur</a> oder über die
                     Schulverwaltung. Aufsicht hat die Datenschutzbeauftragte des
                     Kantons Zürich.

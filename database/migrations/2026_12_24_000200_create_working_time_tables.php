@@ -123,7 +123,7 @@ return new class extends Migration
             'bookings_offline_check' => '"is_offline" in (0, 1)',
             'bookings_deviant_check' => '"is_clock_deviant" in (0, 1)',
             'bookings_cancel_check' => '("cancelled_at" is null) = ("cancel_reason" is null)',
-            'bookings_reason_check' => '"cancel_reason" is null or "cancel_reason" in (\'undone\', \'corrected\')',
+            'bookings_reason_check' => '"cancel_reason" is null or "cancel_reason" in (\'undone\', \'undone_offline\', \'corrected\')',
         ]);
 
         Schema::create('booking_corrections', function (Blueprint $t) {

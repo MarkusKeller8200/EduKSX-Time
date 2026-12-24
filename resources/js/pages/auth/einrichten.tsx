@@ -8,6 +8,7 @@ type Props = {
     secret: string;
     uri: string;
     isRequired: boolean;
+    needsPassword: boolean;
 };
 
 /** Zweiten Faktor (TOTP) einrichten; für Leitung und Verwaltung Pflicht. */
@@ -16,12 +17,13 @@ export default function TwoFactorSetup({
     secret,
     uri,
     isRequired,
+    needsPassword,
 }: Props) {
-    const form = useForm({ code: '' });
+    const form = useForm({ code: '', current_password: '' });
     const submit = (event: FormEvent): void => {
         event.preventDefault();
         form.post('/anmelden/einrichten', {
-            onFinish: () => form.reset('code'),
+            onFinish: () => form.reset(),
         });
     };
 
@@ -71,6 +73,25 @@ export default function TwoFactorSetup({
                                 }
                             />
                         </Field>
+                        {needsPassword ? (
+                            <Field
+                                label="Ihr Passwort"
+                                error={form.errors.current_password}
+                                required
+                            >
+                                <Input
+                                    type="password"
+                                    autoComplete="current-password"
+                                    value={form.data.current_password}
+                                    onChange={(e) =>
+                                        form.setData(
+                                            'current_password',
+                                            e.target.value,
+                                        )
+                                    }
+                                />
+                            </Field>
+                        ) : null}
                         <Button type="submit" loading={form.processing}>
                             Bestätigen
                         </Button>

@@ -66,12 +66,13 @@ final class BookingService
                 'booked_at' => $bookedAt,
                 'work_on' => $points['work_on'],
                 'origin' => $origin,
-                'is_offline' => $isOffline,
+                // auch dann, wenn ein Gerät eine alte Zeit als frische Buchung schickt
+                'is_offline' => $isOffline || $bookedAt < $now->subSeconds($tolerance),
                 'clock_offset_seconds' => $clockOffset,
                 'is_clock_deviant' => abs($clockOffset) > $tolerance,
                 'received_at' => $now,
                 'cancelled_at' => $undoneAt?->min($now),
-                'cancel_reason' => $undoneAt !== null ? 'undone' : null,
+                'cancel_reason' => $undoneAt !== null ? ($now->diffInSeconds($bookedAt, true) > $tolerance ? 'undone_offline' : 'undone') : null,
             ]);
             $booking->id = $id;
             $booking->save();
@@ -99,7 +100,9 @@ final class BookingService
                 throw new ProblemException(409, 'undo_expired', 'Diese Buchung lässt sich nicht mehr zurücknehmen. Bitte eine Korrektur beantragen.');
             }
             MonthLock::assertOpen($user->id, $booking->work_on);
-            $booking->update(['cancelled_at' => $now, 'cancel_reason' => 'undone']);
+            // Zeitpunkt nur vom Gerät belegt: eigener Grund, damit späte Stornos erkennbar bleiben
+            $isLate = $booking->received_at->diffInSeconds($now) > $seconds;
+            $booking->update(['cancelled_at' => $now, 'cancel_reason' => $isLate ? 'undone_offline' : 'undone']);
 
             return $booking;
         });

@@ -47,6 +47,7 @@ return [
 
     // Fristen in Monaten (TIM-P-04, G-04; ZU PRÜFEN). Löschung: php artisan time:loeschfristen
     'retention' => [
+        'backup_days' => 30,                    // Sicherungen vor dem Start des Containers (nur SQLite)
         'working_time_months' => (int) env('TIME_RETENTION_MONTHS', 60),
         'device_session_days' => 30,
         'outbox_days' => 30,

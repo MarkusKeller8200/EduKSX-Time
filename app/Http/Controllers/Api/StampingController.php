@@ -35,8 +35,8 @@ class StampingController extends Controller
 
     public function store(Request $request): JsonResponse
     {
-        $data = $request->validate([...$this->bookingRules(), 'sent_at' => ['nullable', 'date']]);
-        $result = $this->record($data, $this->clockOffset($data['sent_at'] ?? null));
+        $data = $request->validate([...$this->bookingRules(), 'sent_at' => ['required', 'date']]);
+        $result = $this->record($data, $this->clockOffset($data['sent_at']));
 
         return $this->json(['booking' => Present::booking($result['booking']), 'status' => $this->currentStatus()], $result['created'] ? 201 : 200);
     }
@@ -94,11 +94,16 @@ class StampingController extends Controller
     {
         abort_unless(LocalTime::isDate($date), 404);
         $user = $this->me();
-        if (CurrentUser::deviceSession() !== null && $date !== LocalTime::today() && $date !== $this->bookings->last($user)?->work_on) {
-            throw new ProblemException(403, 'login_required', 'Frühere Tage zeigt EduKSX-Time nur nach einer normalen Anmeldung.');
+        $isViaDevice = CurrentUser::deviceSession() !== null;
+        if ($isViaDevice && $date !== LocalTime::today()) {
+            $last = $this->bookings->last($user);
+            if ($last === null || $last->booking_kind === BookingKind::ClockOut || $date !== $last->work_on) {
+                throw new ProblemException(403, 'login_required', 'Frühere Tage zeigt EduKSX-Time nur nach einer normalen Anmeldung.');
+            }
         }
+        $day = Present::day((new TimeAccount($user))->day($date));
 
-        return $this->json(Present::day((new TimeAccount($user))->day($date)));
+        return $this->json($isViaDevice ? [...$day, 'absences' => []] : $day);
     }
 
     /** @return array<string, list<mixed>> */

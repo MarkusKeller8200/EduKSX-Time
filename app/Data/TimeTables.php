@@ -120,7 +120,7 @@ final class TimeTables
                 'is_clock_deviant' => [self::I, 'Uhr weicht ab', 'Hinweis für die Prüfung'],
                 'received_at' => [self::I, 'Eingegangen am'],
                 'cancelled_at' => [self::I, 'Storniert am'],
-                'cancel_reason' => [self::I, 'Grund des Stornos', 'fester Wert', ['undone' => 'Rückgängig gemacht', 'corrected' => 'Durch Korrektur ersetzt']],
+                'cancel_reason' => [self::I, 'Grund des Stornos', 'fester Wert', ['undone' => 'Rückgängig gemacht', 'undone_offline' => 'Später übertragen rückgängig gemacht', 'corrected' => 'Durch Korrektur ersetzt']],
             ]],
             'booking_corrections' => ['kind' => TableKind::Personal, 'table' => ['Korrekturantrag', 'neue Buchungen für einen Tag', 'wirkt erst nach der Bestätigung'], 'columns' => $person + $decision + [
                 'work_on' => [self::P, 'Arbeitstag'],

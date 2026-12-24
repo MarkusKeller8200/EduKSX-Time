@@ -30,7 +30,12 @@ final class PersonalExport
             'account' => Present::user($user),
             'work_schedules' => WorkSchedule::query()->where('user_id', $id)->orderBy('valid_from')->get()->map(Present::schedule(...))->all(),
             'supervisors' => SupervisorAssignment::query()->with('supervisor')->where('user_id', $id)->orderBy('valid_from')->get()->map(Present::supervisorAssignment(...))->all(),
-            'bookings' => Booking::query()->where('user_id', $id)->orderBy('booked_at')->get()->map(Present::booking(...))->all(),
+            'bookings' => Booking::query()->where('user_id', $id)->orderBy('booked_at')->get()->map(fn (Booking $booking): array => [
+                ...Present::booking($booking),
+                'received_at' => Present::instant($booking->received_at),
+                'clock_offset_seconds' => $booking->clock_offset_seconds,
+                'cancel_reason' => $booking->cancel_reason,
+            ])->all(),
             'booking_corrections' => BookingCorrection::query()->where('user_id', $id)->orderBy('work_on')->get()->map(Present::correction(...))->all(),
             'absences' => Absence::query()->with('absenceType')->where('user_id', $id)->orderBy('valid_from')->get()->map(Present::absence(...))->all(),
             'vacation_entitlements' => VacationEntitlement::query()->where('user_id', $id)->orderBy('entitlement_year')->get()->map(Present::entitlement(...))->all(),

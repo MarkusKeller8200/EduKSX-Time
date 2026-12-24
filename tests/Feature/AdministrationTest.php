@@ -7,6 +7,7 @@ use App\Enums\Role;
 use App\Models\AbsenceType;
 use App\Models\Booking;
 use App\Models\CalendarDay;
+use App\Models\MonthClosing;
 use App\Models\User;
 use App\Models\WorkingTimeRule;
 use App\Models\WorkSchedule;
@@ -185,5 +186,31 @@ final class AdministrationTest extends TimeTestCase
         $this->signIn($teacher)->postJson('/api/v1/me/annual-work-entries', ['worked_on' => '2027-01-11', 'category' => 'teaching', 'minutes' => 480])->assertCreated();
         $this->getJson('/api/v1/me/annual-plans/'.$plan->json('id'))->assertOk()->assertJsonPath('actual_minutes', 480)->assertJsonPath('categories.0.actual_minutes', 480);
         $this->assertSame(0, $this->account($teacher)->day('2027-01-12')->targetMinutes);
+    }
+
+    public function test_konto_ausgetretener_verschwindet_nach_der_frist(): void
+    {
+        $this->at('2027-03-01 09:00');
+        $gone = $this->person();
+        $this->workday($gone, '2027-01-12');
+        $this->supervisorOf($gone);
+        $gone->forceFill(['disabled_at' => now()])->save();
+        $this->at('2031-01-05 09:00');
+        $this->artisan('time:loeschfristen', ['--ausfuehren' => true])->assertSuccessful();
+        $this->assertNotNull(User::query()->find($gone->id));
+        $this->at('2034-01-05 09:00');
+        $this->artisan('time:loeschfristen', ['--ausfuehren' => true])->assertSuccessful();
+        $this->assertNull(User::query()->find($gone->id));
+        $this->assertSame(0, WorkSchedule::query()->where('user_id', $gone->id)->count());
+    }
+
+    public function test_schulverwaltung_sieht_keine_begruendung(): void
+    {
+        $this->at('2027-03-01 09:00');
+        $user = $this->person();
+        MonthClosing::query()->create(['user_id' => $user->id, 'month_on' => '2027-01-01', 'status' => 'returned', 'target_minutes' => 0, 'actual_minutes' => 0, 'absence_minutes' => 0, 'adjustment_minutes' => 0, 'carried_minutes' => 0, 'total_minutes' => 0, 'vacation_taken_tenths' => 0, 'vacation_remaining_tenths' => 0, 'submitted_at' => now(), 'decided_at' => now(), 'decision_note' => 'Bitte Dienstag prüfen']);
+        $this->signIn(User::factory()->withTwoFactor()->create(['role' => 'editor']));
+        $this->getJson('/api/v1/org/month-closings?month=2027-01')->assertOk()->assertJsonCount(1, 'data')->assertDontSee('Dienstag');
+        $this->get('/verwaltung/monate?monat=2027-01')->assertOk()->assertDontSee('Dienstag');
     }
 }

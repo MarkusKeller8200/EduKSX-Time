@@ -740,20 +740,7 @@ function Notices({
                     Speicherplatz freigeben.
                 </Alert>
             ) : null}
-            {connection.state === 'signed_out' ? (
-                <Alert
-                    variant="warning"
-                    title="Dieses Gerät ist nicht mehr verbunden"
-                    action={
-                        <a href={CONNECT} className={buttonClasses({})}>
-                            Neu verbinden
-                        </a>
-                    }
-                >
-                    Sie können weiter stempeln. Übertragen wird, sobald Sie sich
-                    wieder anmelden.
-                </Alert>
-            ) : connection.state === 'offline' ? (
+            {connection.state === 'offline' ? (
                 <Alert variant="info">
                     Keine Verbindung. Buchungen bleiben auf diesem Gerät und
                     gehen später von selbst an EduKSX-Time.
@@ -872,6 +859,14 @@ function NotConnected({ stamping }: { stamping: Stamping }) {
                       ? stamping.connection.detail
                       : 'Melden Sie sich einmal an und verbinden Sie dieses Gerät. Danach stempeln Sie mit einem Tipp, auch ohne Verbindung.'}
             </p>
+            {stamping.waiting.length > 0 ? (
+                <Alert variant="warning" className="text-left">
+                    {stamping.waiting.length === 1
+                        ? 'Eine Buchung wartet'
+                        : `${stamping.waiting.length} Buchungen warten`}{' '}
+                    auf diesem Gerät. Übertragen wird, sobald Sie sich anmelden.
+                </Alert>
+            ) : null}
             {stamping.connection.state === 'signed_out' ? (
                 <a href={CONNECT} className={buttonClasses({ size: 'lg' })}>
                     Anmelden und verbinden

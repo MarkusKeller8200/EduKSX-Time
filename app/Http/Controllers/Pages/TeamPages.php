@@ -55,13 +55,14 @@ class TeamPages extends Controller
     /** Monat eines Teammitglieds; jede Einsicht steht im Sicherheitsprotokoll (TIM-P-05). */
     public function member(string $user, ?string $month = null): Response
     {
-        $member = Team::member($this->me(), $user);
         $month ??= substr(LocalTime::today(), 0, 7);
+        $member = Team::member($this->me(), $user, $month.'-01');
         SecurityLog::record('team.month_viewed', $member->organization_id, ['user_id' => $member->id, 'month' => $month], null, new Actor('user', $this->me()->id));
 
         return Inertia::render('team/monat', [
             'member' => ['id' => $member->id, 'name' => $member->name],
             'month' => Present::month((new TimeAccount($member))->month($month.'-01')),
+            'firstMonth' => substr(Team::firstMonth($this->me(), $member->id), 0, 7),
             'currentMonth' => substr(LocalTime::today(), 0, 7),
             'bookingTypes' => BookingType::query()->orderBy('sort_order')->get()->map(Present::bookingType(...))->all(),
         ]);

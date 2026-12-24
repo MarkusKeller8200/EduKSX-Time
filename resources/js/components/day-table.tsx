@@ -161,6 +161,15 @@ function Times({ day, types }: { day: Day; types: BookingType[] }) {
     if (from) {
         spans.push(`${clock(from)}–${day.is_today ? 'läuft' : 'offen'}`);
     }
+    // Kennzeichen, damit eine nicht live erfasste Zeit beim Visieren auffällt (TIM-F-06, TIM-NF-03)
+    const marks = [
+        day.bookings.some((b) => b.origin === 'backdated') && 'nachgetragen',
+        day.bookings.some((b) => b.is_offline && b.origin !== 'backdated') &&
+            'später übertragen',
+        day.bookings.some((b) => b.origin === 'correction') && 'korrigiert',
+        day.bookings.some((b) => b.is_clock_deviant) &&
+            'Uhr des Geräts wich ab',
+    ].filter(Boolean);
     const used = [...new Set(day.bookings.map((b) => b.booking_type_id))]
         .map((id) => types.find((t) => t.id === id)?.name)
         .filter(Boolean);
@@ -187,6 +196,9 @@ function Times({ day, types }: { day: Day; types: BookingType[] }) {
                 <span className="text-xs text-muted-foreground">
                     {used.join(', ')}
                 </span>
+            ) : null}
+            {marks.length > 0 ? (
+                <span className="text-xs text-warning">{marks.join(', ')}</span>
             ) : null}
             {day.is_incomplete ? (
                 <Badge variant="warning" className="w-fit">

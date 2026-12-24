@@ -156,8 +156,11 @@ export function useStamping(): Stamping {
         connection,
         isSyncing,
         clockOffsetSeconds,
+        // ohne Stand (abgemeldet) zählt alles, was auf dem Gerät liegt
         waiting: queue.filter(
-            (e) => e.account_key === status?.account_key && !e.rejected,
+            (e) =>
+                (!status || e.account_key === status.account_key) &&
+                !e.rejected,
         ),
         rejected: queue.filter(
             (e) => e.account_key === status?.account_key && e.rejected,

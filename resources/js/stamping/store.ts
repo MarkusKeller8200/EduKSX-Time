@@ -99,6 +99,11 @@ async function send(): Promise<SyncOutcome> {
     const started = Date.now();
     const response = await api<Status>('GET', 'me/status');
     if (!response.ok || !response.data) {
+        if (response.status === 401) {
+            // Abgemeldet oder getrennt: Der Tag darf nicht auf dem Gerät liegen bleiben, die Warteschlange schon
+            await clearStatus();
+        }
+
         return failed(response);
     }
     let status = response.data;

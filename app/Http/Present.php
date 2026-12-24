@@ -87,7 +87,8 @@ final class Present
             'undo_until' => $last !== null && $last->origin->value !== 'backdated' && $last->received_at->addSeconds($rule->undo_seconds) > $now
                 ? self::instant($last->received_at->addSeconds($rule->undo_seconds)) : null,
             'target_reached_at' => $reached !== null ? gmdate('Y-m-d\TH:i:s\Z', $reached) : null,
-            'today' => self::day($day),
+            // ohne Art der Abwesenheit: Die App legt den Stand auf dem Gerät ab
+            'today' => [...self::day($day), 'absences' => []],
             'rule' => self::rule($rule),
             'booking_types' => array_values(BookingType::query()->where('is_active', true)->orderBy('sort_order')->get()->map(self::bookingType(...))->all()),
             'forgotten_since' => $state === ClockState::Forgotten ? $last->work_on : null,
@@ -186,6 +187,16 @@ final class Present
     /** @return array<string, mixed> */
     public static function closing(MonthClosing $closing): array
     {
+        return [...self::closingTotals($closing), 'decided_at' => self::instant($closing->decided_at), 'decision_note' => $closing->decision_note];
+    }
+
+    /**
+     * Summen für die Schulverwaltung, ohne die Begründung der vorgesetzten Person.
+     *
+     * @return array<string, mixed>
+     */
+    public static function closingTotals(MonthClosing $closing): array
+    {
         return [
             'id' => $closing->id,
             'month' => substr($closing->month_on, 0, 7),
@@ -199,8 +210,6 @@ final class Present
             'vacation_taken_days' => $closing->vacation_taken_tenths / 10,
             'vacation_remaining_days' => $closing->vacation_remaining_tenths / 10,
             'submitted_at' => self::instant($closing->submitted_at),
-            'decided_at' => self::instant($closing->decided_at),
-            'decision_note' => $closing->decision_note,
             'lock_version' => $closing->lock_version,
         ];
     }

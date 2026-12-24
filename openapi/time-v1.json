@@ -5250,7 +5250,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PersonMonthClosingPage"
+                  "$ref": "#/components/schemas/MonthClosingTotalsPage"
                 }
               }
             }
@@ -6377,12 +6377,18 @@
               "null"
             ],
             "format": "uuid"
+          },
+          "sent_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Uhrzeit des Geräts beim Senden"
           }
         },
         "required": [
           "id",
           "booking_kind",
-          "booked_at"
+          "booked_at",
+          "sent_at"
         ]
       },
       "Segment": {
@@ -7498,19 +7504,6 @@
             "type": "string",
             "format": "date-time"
           },
-          "decided_at": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "date-time"
-          },
-          "decision_note": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
           "lock_version": {
             "type": "integer",
             "description": "Bearbeitungsstand; als ETag für If-Match"
@@ -7530,6 +7523,19 @@
               "id",
               "name"
             ]
+          },
+          "decided_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "decision_note": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -7545,10 +7551,10 @@
           "vacation_taken_days",
           "vacation_remaining_days",
           "submitted_at",
-          "decided_at",
-          "decision_note",
           "lock_version",
-          "user"
+          "user",
+          "decided_at",
+          "decision_note"
         ]
       },
       "Month": {
@@ -8764,6 +8770,118 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonMonthClosing"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          },
+          "links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        },
+        "required": [
+          "data",
+          "meta",
+          "links"
+        ]
+      },
+      "MonthClosingTotals": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "month": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "submitted",
+              "approved",
+              "returned"
+            ]
+          },
+          "target_minutes": {
+            "type": "integer",
+            "description": "Minuten"
+          },
+          "actual_minutes": {
+            "type": "integer",
+            "description": "Minuten"
+          },
+          "absence_minutes": {
+            "type": "integer",
+            "description": "Minuten"
+          },
+          "adjustment_minutes": {
+            "type": "integer",
+            "description": "Minuten"
+          },
+          "carried_minutes": {
+            "type": "integer",
+            "description": "Minuten"
+          },
+          "total_minutes": {
+            "type": "integer",
+            "description": "Minuten"
+          },
+          "vacation_taken_days": {
+            "type": "number"
+          },
+          "vacation_remaining_days": {
+            "type": "number"
+          },
+          "submitted_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lock_version": {
+            "type": "integer",
+            "description": "Bearbeitungsstand; als ETag für If-Match"
+          },
+          "user": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "month",
+          "status",
+          "target_minutes",
+          "actual_minutes",
+          "absence_minutes",
+          "adjustment_minutes",
+          "carried_minutes",
+          "total_minutes",
+          "vacation_taken_days",
+          "vacation_remaining_days",
+          "submitted_at",
+          "lock_version",
+          "user"
+        ]
+      },
+      "MonthClosingTotalsPage": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MonthClosingTotals"
             }
           },
           "meta": {

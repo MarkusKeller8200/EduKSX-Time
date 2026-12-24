@@ -192,7 +192,7 @@ class PeopleController extends Controller
         $data = $request->validate(['month' => ['required', 'date_format:Y-m']]);
         $query = MonthClosing::query()->with('user')->where('month_on', $data['month'].'-01');
 
-        return $this->json(CursorPagination::paginate($query, $request, ['submitted_at'], '-submitted_at', fn (MonthClosing $closing): array => [...Present::closing($closing), 'user' => ['id' => $closing->user_id, 'name' => $closing->user->name]]));
+        return $this->json(CursorPagination::paginate($query, $request, ['submitted_at'], '-submitted_at', fn (MonthClosing $closing): array => [...Present::closingTotals($closing), 'user' => ['id' => $closing->user_id, 'name' => $closing->user->name]]));
     }
 
     private function person(Request $request): User

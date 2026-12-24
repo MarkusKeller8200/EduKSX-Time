@@ -17,3 +17,5 @@ bootstrap/cache/*.php
 docs
 site
 tests
+docker/.env
+docker/secrets

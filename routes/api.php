@@ -87,8 +87,8 @@ Route::middleware(['auth', 'throttle:api'])->group(function (): void {
                 Route::put('vacation-entitlements', 'putEntitlement');
                 Route::post('balance-adjustments', 'storeAdjustment');
                 Route::delete('balance-adjustments/{id}', 'destroyAdjustment');
-                Route::post('supervisor-assignments', 'storeSupervisor');
-                Route::delete('supervisor-assignments/{id}', 'endSupervisor');
+                Route::post('supervisor-assignments', 'storeSupervisor')->middleware('eduksx.step-up');
+                Route::delete('supervisor-assignments/{id}', 'endSupervisor')->middleware('eduksx.step-up');
                 Route::put('annual-plans', 'putAnnualPlan');
             });
             Route::middleware('can:month_closings.read_totals')->get('month-closings', 'monthClosings');

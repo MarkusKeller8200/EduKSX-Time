@@ -24,7 +24,7 @@ class TeamController extends Controller
     public function monthClosings(Request $request): JsonResponse
     {
         $data = $request->validate(['status' => ['nullable', Rule::in(['submitted', 'approved', 'returned'])], 'month' => ['nullable', 'date_format:Y-m']]);
-        $query = $this->inTeam(MonthClosing::query()->with('user'))
+        $query = Team::closings($this->me(), MonthClosing::query()->with('user'))
             ->when($data['status'] ?? null, fn ($q, $status) => $q->where('status', $status))
             ->when($data['month'] ?? null, fn ($q, $month) => $q->where('month_on', $month.'-01'));
 
@@ -33,7 +33,7 @@ class TeamController extends Controller
 
     public function approveMonth(Request $request, string $id, MonthClosingService $service): JsonResponse
     {
-        $closing = $this->inTeam(MonthClosing::query())->findOrFail($id);
+        $closing = Team::closings($this->me(), MonthClosing::query())->findOrFail($id);
         ETag::requireMatch($request, $closing);
         $service->approve($closing, $this->me());
 
@@ -43,7 +43,7 @@ class TeamController extends Controller
     public function returnMonth(Request $request, string $id, MonthClosingService $service): JsonResponse
     {
         $data = $request->validate(['note' => ['required', 'string', 'min:3', 'max:500']]);
-        $closing = $this->inTeam(MonthClosing::query())->findOrFail($id);
+        $closing = Team::closings($this->me(), MonthClosing::query())->findOrFail($id);
         ETag::requireMatch($request, $closing);
         $service->return($closing, $this->me(), $data['note']);
 

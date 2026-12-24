@@ -5,6 +5,7 @@ import type { BookingType, Month } from '@/time/types';
 type Props = {
     member: { id: string; name: string };
     month: Month;
+    firstMonth: string;
     currentMonth: string;
     bookingTypes: BookingType[];
 };
@@ -13,6 +14,7 @@ type Props = {
 export default function TeamMonth({
     member,
     month,
+    firstMonth,
     currentMonth,
     bookingTypes,
 }: Props) {
@@ -23,6 +25,7 @@ export default function TeamMonth({
         >
             <MonthView
                 month={month}
+                firstMonth={firstMonth}
                 currentMonth={currentMonth}
                 types={bookingTypes}
                 href={`/team/${member.id}`}

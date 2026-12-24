@@ -12,6 +12,7 @@ import type { BookingType, Month } from '@/time/types';
 /** Monat mit Summen und Tagen, für die Person selbst und die vorgesetzte Person gleich (TIM-F-13). */
 export default function MonthView({
     month,
+    firstMonth,
     currentMonth,
     types,
     href,
@@ -19,6 +20,8 @@ export default function MonthView({
     actions,
 }: {
     month: Month;
+    /** Frühere Monate sind nicht zugänglich */
+    firstMonth?: string;
     currentMonth: string;
     types: BookingType[];
     /** Adresse ohne Monat, z. B. «/monat» */
@@ -41,6 +44,7 @@ export default function MonthView({
         <>
             <MonthNav
                 month={month.month}
+                first={firstMonth}
                 last={currentMonth}
                 onChange={(next) => router.visit(`${href}/${next}`)}
             >

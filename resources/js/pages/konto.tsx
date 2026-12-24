@@ -165,7 +165,7 @@ export default function Account({
             </Section>
             <Section
                 title="Meine Daten"
-                description="Alles, was EduKSX-Time über Sie speichert, als Datei (Auskunft nach IDG). Die Datei gehört nur Ihnen; bitte sicher aufbewahren."
+                description="Ihre Zeiten, Anträge, Abwesenheiten und Einstellungen als Datei. Wer Einsicht genommen oder einen Antrag entschieden hat, sagt Ihnen die Administration. Bitte die Datei sicher aufbewahren."
             >
                 <a
                     href="/api/v1/me/export"
