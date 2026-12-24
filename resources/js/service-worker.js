@@ -56,6 +56,22 @@ self.addEventListener('fetch', (event) => {
     }
 });
 
+/** Tipp auf eine Benachrichtigung: offene App nach vorne holen, sonst öffnen. */
+self.addEventListener('notificationclick', (event) => {
+    event.notification.close();
+    event.waitUntil(
+        self.clients
+            .matchAll({ type: 'window', includeUncontrolled: true })
+            .then((windows) => {
+                const open = windows.find(
+                    (client) => new URL(client.url).pathname === SHELL,
+                );
+
+                return open ? open.focus() : self.clients.openWindow(SHELL);
+            }),
+    );
+});
+
 /** Online die aktuelle Hülle, sonst (oder nach drei Sekunden) die gespeicherte. */
 async function shell(request) {
     const cached = await caches.match(SHELL);

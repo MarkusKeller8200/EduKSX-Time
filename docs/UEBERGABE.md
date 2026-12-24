@@ -47,6 +47,12 @@ Meilenstein 0.1.0 und #15, #16, #18 bis #20 im Meilenstein 0.2.0 auf `triage` (*
 Neueste oben. Je Sitzung: Datum und Zeit, Thema, umgesetzte Issues, Entscheide (mit Datum), Offenes. Ältere Sitzungen
 gelegentlich gekürzt nach `PROJEKTSTAND-ARCHIV.md` verschieben.
 
+### Sitzung 2026-12-24 – Mittagshinweise
+
+- Umgesetzt: #25 Hinweise zu Beginn und Ende der Mittagspause, nur bei offener App.
+- Offen: Entscheid zu Web Push (#26) und zu Arbeitsorten mit Standort (#27, Widerspruch zu TIM-NF-04). `eduksx/core` sperrt den
+  Standort mit `Permissions-Policy: geolocation=()`.
+
 ### Sitzung 2026-12-24 – Modul aufgebaut
 
 - Blueprint angewendet, Schritte 1 bis 4 des Konzepts umgesetzt, Docker und Skript fürs lokale Deployment.

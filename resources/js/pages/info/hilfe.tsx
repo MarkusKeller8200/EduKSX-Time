@@ -94,6 +94,23 @@ export default function Help() {
                     <a href="/konto">Konto</a>.
                 </p>
             </InfoSection>
+            <InfoSection id="mittag" title="An die Mittagspause erinnern">
+                <ol>
+                    <li>
+                        Öffnen Sie <a href="/stempeln#mehr">Mehr</a> und
+                        schalten Sie die Hinweise zur Mittagspause ein.
+                    </li>
+                    <li>Wählen Sie Beginn und Dauer.</li>
+                    <li>
+                        Tippen Sie auf «Hinweis testen» und erlauben Sie
+                        Benachrichtigungen.
+                    </li>
+                </ol>
+                <p>
+                    Der Hinweis kommt, solange EduKSX-Time offen ist. Stempeln
+                    müssen Sie selbst.
+                </p>
+            </InfoSection>
             <InfoSection id="fehler" title="Etwas vergessen">
                 <p>
                     «Gehen» vergessen: Beim nächsten Öffnen fragt EduKSX-Time,

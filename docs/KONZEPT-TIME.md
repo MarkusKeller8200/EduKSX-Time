@@ -91,6 +91,7 @@ Die Architektur wurde nach dem Prototyp weiterentwickelt. Diese Punkte sind im K
 | TIM-F-15 | Feiertage Kanton Zürich und Schulferien (aus `planner`) im Soll berücksichtigen, je Arbeitsmodell. | SOLL | – | Im Test |
 | TIM-F-16 | Teamübersicht für Vorgesetzte: offene Anträge, Monate zum Visieren. | KANN | – | Im Test |
 | TIM-F-17 | Lehrpersonen: Jahresarbeitszeit nach Berufsauftrag (Unterricht, Schule, Zusammenarbeit, Weiterbildung), Kürzung bei Absenzen über einem Monat, Übertrag des Saldos höchstens +300 h bzw. −50 h (ST-Z21; Werte ZU PRÜFEN). | SOLL (Schritt 4) | – (TI3) | Im Test |
+| TIM-F-18 | Hinweis zu Beginn (einstellbar 11:45 bis 12:30) und Ende (nach 30 bis 60 Minuten) der Mittagspause, in der App, als Benachrichtigung und mit Ton. Bucht nie selbst, Einstellung bleibt auf dem Gerät. | SOLL (BESCHLOSSEN 2026-12-24, Auftrag im Chat) | – | Im Test |
 
 ### 5.2 Nicht fachlich
 
@@ -227,5 +228,7 @@ die Chats des Projekts «EduKSX-Prototyp» bis 15.12.2026.
 
 ## 10. Verlauf
 
+- 2026-12-24: TIM-F-18 Mittagshinweise ergänzt (#25). Arbeitsorte und Standort (#27) widersprechen TIM-NF-04 und warten auf den
+  Entscheid.
 - 2026-12-24: Schritte 1 bis 4 umgesetzt, Stand und Abweichungen in Kapitel 6; Status nachgeführt.
 - 2026-12-24: Konzeptentwurf aus Prototyp 0.4.4, Pflichtenheft und Chats zusammengeführt; TI3 und TI4 per Kachel entschieden.

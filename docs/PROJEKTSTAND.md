@@ -8,6 +8,7 @@
 | Bereich | Status | Anforderungen |
 | --- | --- | --- |
 | Stempeln, Verlauf, offline, installierbar | Im Test | TIM-F-01 bis 09, TIM-NF-01 bis 05 |
+| Hinweise zur Mittagspause bei offener App (#25) | Im Test | TIM-F-18 |
 | Gerätesitzung mit kleinstem Recht | Im Test | TI4, TIM-NF-06 |
 | Arbeitsmodell je Person | In Arbeit (Übernahme aus `staffing` fehlt) | TIM-F-10 |
 | Abwesenheiten, Korrekturen, Monat, Ferien, Kalender | Im Test | TIM-F-11 bis 13, 15 |
@@ -21,6 +22,7 @@
 | --- | --- | --- |
 | 0.1.0 – Grundgerüst und Stempeln | #1, #10 bis #14: Test durch Markus Keller | Im Test |
 | 0.1.0 – Grundgerüst und Stempeln | #3 Vorabkontrolle, #17 Personalrecht, #21 Auflagen und Nachweise | Offen |
+| 0.2.0 – Passkeys und Anbindung | #26 Hinweise bei geschlossener App, #27 Arbeitsorte und Standort: Entscheid | Offen |
 | 0.2.0 – Passkeys und Anbindung | #15 Passkeys, #16 Entscheide TI5 bis TI7, #18 bis #20 Anbindung und Mandantentrennung | Offen |
 
 Ohne Issue in diesem Repository: Ausnahme zu AN5 (TI4) in EduKSX-Architektur nachführen (Offen).
