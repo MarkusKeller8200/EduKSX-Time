@@ -99,6 +99,46 @@ export default function Help() {
                     Browser.
                 </p>
             </InfoSection>
+            <InfoSection id="mittag" title="An die Mittagspause erinnern">
+                <ol>
+                    <li>
+                        Öffnen Sie <a href="/stempeln#mehr">Mehr</a> und
+                        schalten Sie die Hinweise zur Mittagspause ein.
+                    </li>
+                    <li>Wählen Sie Beginn und Dauer.</li>
+                    <li>
+                        Tippen Sie auf «Hinweis testen» und erlauben Sie
+                        Benachrichtigungen.
+                    </li>
+                </ol>
+                <p>
+                    Der Hinweis kommt, solange EduKSX-Time offen ist. Soll er
+                    auch sonst kommen, verbinden Sie das Gerät und schalten Sie
+                    «Auch bei geschlossener App» ein. Auf dem iPhone muss
+                    EduKSX-Time dafür auf dem Home-Bildschirm sein. Mit Edge
+                    geht es nicht. Stempeln müssen Sie selbst.
+                </p>
+            </InfoSection>
+            <InfoSection id="arbeitsort" title="Am Arbeitsort erinnern lassen">
+                <ol>
+                    <li>
+                        Öffnen Sie <a href="/stempeln#mehr">Mehr</a> und
+                        schalten Sie «Ankunft und Verlassen des Arbeitsorts
+                        erkennen» ein.
+                    </li>
+                    <li>Erlauben Sie den Standort und Benachrichtigungen.</li>
+                    <li>
+                        Wählen Sie, ob die App Sie erinnert oder die Zeit selbst
+                        startet, und wie viele Minuten nach der Ankunft.
+                    </li>
+                </ol>
+                <p>
+                    Es geht nur, solange EduKSX-Time offen ist. War die App zu,
+                    vergleicht sie beim nächsten Öffnen. Ihr Standort bleibt auf
+                    dem Gerät. Fehlt die Einstellung, hat die Schule noch keine
+                    Arbeitsorte erfasst.
+                </p>
+            </InfoSection>
             <InfoSection id="fehler" title="Etwas vergessen">
                 <p>
                     «Gehen» vergessen: Beim nächsten Öffnen fragt EduKSX-Time,

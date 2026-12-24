@@ -7,6 +7,7 @@ import {
     FileClock,
     GraduationCap,
     History,
+    MapPin,
     Settings,
     Tags,
     Timer,
@@ -90,6 +91,13 @@ export function navGroups(can: Can, openDecisions: number): NavGroup[] {
                     ),
                 can['time_rules.write'] &&
                     link('arten', 'Arten', '/verwaltung/arten', <Tags />),
+                can['time_rules.write'] &&
+                    link(
+                        'arbeitsorte',
+                        'Arbeitsorte',
+                        '/verwaltung/arbeitsorte',
+                        <MapPin />,
+                    ),
                 can['time_rules.write'] &&
                     link(
                         'kalender',

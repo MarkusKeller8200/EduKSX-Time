@@ -16,10 +16,12 @@ use App\Models\BookingType;
 use App\Models\CalendarDay;
 use App\Models\DeviceSession;
 use App\Models\MonthClosing;
+use App\Models\PushSubscription;
 use App\Models\SupervisorAssignment;
 use App\Models\User;
 use App\Models\VacationEntitlement;
 use App\Models\WorkingTimeRule;
+use App\Models\Workplace;
 use App\Models\WorkSchedule;
 use App\Time\BookingService;
 use App\Time\DayCalculator;
@@ -91,6 +93,8 @@ final class Present
             'today' => [...self::day($day), 'absences' => []],
             'rule' => self::rule($rule),
             'booking_types' => array_values(BookingType::query()->where('is_active', true)->orderBy('sort_order')->get()->map(self::bookingType(...))->all()),
+            // Orte der Schule für den Vergleich auf dem Gerät; dessen Position kommt nie zurück (TIM-NF-04)
+            'workplaces' => array_values(Workplace::query()->where('is_active', true)->orderBy('name')->get()->map(self::workplace(...))->all()),
             'forgotten_since' => $state === ClockState::Forgotten ? $last->work_on : null,
         ];
     }
@@ -127,6 +131,15 @@ final class Present
             'undo_seconds' => $rule->undo_seconds,
             'max_backdate_days' => $rule->max_backdate_days,
             'lock_version' => $rule->lock_version,
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    public static function workplace(Workplace $workplace): array
+    {
+        return [
+            'id' => $workplace->id, 'name' => $workplace->name, 'latitude' => $workplace->latitude_e6 / 1_000_000, 'longitude' => $workplace->longitude_e6 / 1_000_000,
+            'radius_meters' => $workplace->radius_meters, 'is_active' => $workplace->is_active, 'lock_version' => $workplace->lock_version,
         ];
     }
 
@@ -271,6 +284,18 @@ final class Present
     public static function supervisorAssignment(SupervisorAssignment $assignment): array
     {
         return ['id' => $assignment->id, 'user_id' => $assignment->user_id, 'supervisor_id' => $assignment->supervisor_id, 'supervisor_name' => $assignment->supervisor->name, 'valid_from' => $assignment->valid_from, 'valid_until' => $assignment->valid_until, 'lock_version' => $assignment->lock_version];
+    }
+
+    /** @return array<string, mixed> */
+    public static function pushSubscription(PushSubscription $subscription): array
+    {
+        return [
+            'service' => parse_url($subscription->endpoint, PHP_URL_HOST),
+            'lunch_at' => sprintf('%02d:%02d', intdiv($subscription->lunch_minute, 60), $subscription->lunch_minute % 60),
+            'lunch_minutes' => $subscription->lunch_length_minutes,
+            'has_sound' => $subscription->has_sound,
+            'last_start_on' => $subscription->start_sent_on,
+        ];
     }
 
     /** @return array<string, mixed> */

@@ -91,6 +91,8 @@ Die Architektur wurde nach dem Prototyp weiterentwickelt. Diese Punkte sind im K
 | TIM-F-15 | Feiertage Kanton Zürich und Schulferien (aus `planner`) im Soll berücksichtigen, je Arbeitsmodell. | SOLL | – | Im Test |
 | TIM-F-16 | Teamübersicht für Vorgesetzte: offene Anträge, Monate zum Visieren. | KANN | – | Im Test |
 | TIM-F-17 | Lehrpersonen: Jahresarbeitszeit nach Berufsauftrag (Unterricht, Schule, Zusammenarbeit, Weiterbildung), Kürzung bei Absenzen über einem Monat, Übertrag des Saldos höchstens +300 h bzw. −50 h (ST-Z21; Werte ZU PRÜFEN). | SOLL (Schritt 4) | – (TI3) | Im Test |
+| TIM-F-18 | Hinweis zu Beginn (einstellbar 11:45 bis 12:30) und Ende (nach 30 bis 60 Minuten) der Mittagspause, in der App, als Benachrichtigung und mit Ton. Bucht nie selbst. Auf Wunsch auch bei geschlossener App als Push mit neutralem Text über Apple, Google oder Mozilla; nur dann liegt die Einstellung auf dem Server. | SOLL (BESCHLOSSEN 2026-12-24, Auftrag im Chat und Kachel) | – | Im Test |
+| TIM-F-19 | Arbeitsorte der Schule mit Umkreis, erfasst auf der Karte von swisstopo oder mit Koordinaten. Die Stempel-App erkennt Ankunft und Verlassen, solange sie offen ist, und erinnert oder startet die Zeit selbst, mit Versatz von 0 bis 30 Minuten. Freiwillig, von der Person eingeschaltet. | SOLL (BESCHLOSSEN 2026-12-24, Antwort im Chat) | – | Im Test |
 
 ### 5.2 Nicht fachlich
 
@@ -99,7 +101,7 @@ Die Architektur wurde nach dem Prototyp weiterentwickelt. Diese Punkte sind im K
 | TIM-NF-01 | Buchungs-ID wird auf dem Gerät erzeugt; Übertragung idempotent (gleiche ID = gleiche Buchung). | MUSS | Im Test |
 | TIM-NF-02 | Buchungen werden nie überschrieben (Storno/Korrektur mit Verweis) – vollständige Nachvollziehbarkeit. | MUSS | Im Test |
 | TIM-NF-03 | Zeitprüfung: Gerätezeit gegen Serverzeit, Abweichung > 5 Min. wird markiert; keine Buchungen in der Zukunft. | MUSS | Im Test |
-| TIM-NF-04 | Kein Standort, keine Gerätekennung ausser einer App-Installations-ID; keine Leistungsüberwachung. | MUSS | Im Test |
+| TIM-NF-04 | Kein Standort auf dem Server; die Position wertet nur das Gerät aus und speichert keine Koordinaten (Abweichung BESCHLOSSEN 2026-12-24, Nachführung in [EduKSX-Architektur#424](https://github.com/MarkusKeller8200/EduKSX-Architektur/issues/424)). Keine Gerätekennung ausser einer App-Installations-ID; keine Leistungsüberwachung. | MUSS | Im Test |
 | TIM-NF-05 | Stempeln < 300 ms Antwort, App startet offline < 1 s. | SOLL | Im Test |
 | TIM-NF-06 | Anmeldung nach KONZEPT-ANMELDUNG. Fürs Stempeln eine lange, je Gerät widerrufbare Sitzung mit kleinstem Recht (stempeln, heutiger Tag); Verlauf, Anträge und Verwaltung verlangen eine normale Anmeldung (TI4). | MUSS | Im Test |
 
@@ -227,5 +229,8 @@ die Chats des Projekts «EduKSX-Prototyp» bis 15.12.2026.
 
 ## 10. Verlauf
 
+- 2026-12-24: TIM-F-18 um Push ergänzt (#26), TIM-F-19 Arbeitsorte neu (#27), TIM-NF-04 nach dem Entscheid von Markus Keller
+  angepasst: Standort nur auf dem Gerät. Eine native App mit Erkennung im Hintergrund folgt später (#29).
+- 2026-12-24: TIM-F-18 Mittagshinweise ergänzt (#25).
 - 2026-12-24: Schritte 1 bis 4 umgesetzt, Stand und Abweichungen in Kapitel 6; Status nachgeführt.
 - 2026-12-24: Konzeptentwurf aus Prototyp 0.4.4, Pflichtenheft und Chats zusammengeführt; TI3 und TI4 per Kachel entschieden.

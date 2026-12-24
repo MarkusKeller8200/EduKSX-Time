@@ -69,7 +69,7 @@ Anwendung unter «Konten». `docker/.env` und `docker/secrets/` sind von Git und
 | Was | Wie |
 | --- | --- |
 | Datenbank | `docker compose exec -T postgres pg_dump -U time -Fc time > time.dump` |
-| Schlüssel und Dateien | Volume `daten`, darin `storage/app/.app_key` |
+| Schlüssel und Dateien | Volume `daten`, darin `storage/app/.app_key` und `storage/app/private/web-push.json` |
 
 Ohne den Schlüssel sind die Geheimnisse der zweiten Faktoren nicht lesbar. Beides getrennt, verschlüsselt und in der Schweiz
 aufbewahren. Mit SQLite (lokal) legt der Container vor jedem Start eine Kopie unter `storage/app/backups` an; es bleiben zehn, und
@@ -77,7 +77,12 @@ nach 30 Tagen löscht sie der tägliche Löschlauf.
 
 ### Regelmässige Aufgaben
 
-Der Container führt sie selbst aus. `time:loeschfristen` löscht täglich, was die Frist überschritten hat; der letzte Lauf steht
+Der Container führt sie selbst aus. `time:mittagshinweise` läuft werktags über Mittag jede Minute und sendet die Hinweise an
+Personen, die sie eingeschaltet haben. Dafür braucht der Server HTTPS nach aussen zu `fcm.googleapis.com`,
+`*.push.apple.com` und `*.push.services.mozilla.com`, und die Stempel-App muss über HTTPS laufen. Fehlt der Schlüssel
+`web-push.json`, entsteht beim Start ein neuer; danach schaltet jede Person die Hinweise einmal neu ein.
+
+`time:loeschfristen` löscht täglich, was die Frist überschritten hat; der letzte Lauf steht
 unter «System».
 
 ## 3. Störungen

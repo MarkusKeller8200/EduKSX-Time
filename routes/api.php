@@ -2,11 +2,13 @@
 
 use App\Http\Controllers\Api\MeController;
 use App\Http\Controllers\Api\PeopleController;
+use App\Http\Controllers\Api\PushController;
 use App\Http\Controllers\Api\RulesController;
 use App\Http\Controllers\Api\SettingsController;
 use App\Http\Controllers\Api\StampingController;
 use App\Http\Controllers\Api\TeamController;
 use App\Http\Controllers\Api\UserController;
+use App\Http\Controllers\Api\WorkplaceController;
 use Illuminate\Support\Facades\Route;
 
 Route::pattern('id', '[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}');
@@ -20,6 +22,11 @@ Route::middleware(['stamping', 'throttle:stamping'])->prefix('me')->controller(S
     Route::post('bookings/{id}/cancellation', 'cancel');
     Route::post('bookings/clock-out-backdate', 'backdate');
     Route::get('days/{date}', 'day');
+});
+Route::middleware(['stamping', 'throttle:stamping'])->prefix('me')->controller(PushController::class)->group(function (): void {
+    Route::get('push-subscription', 'show');
+    Route::put('push-subscription', 'update');
+    Route::delete('push-subscription', 'destroy');
 });
 
 Route::middleware(['auth', 'throttle:api'])->group(function (): void {
@@ -76,6 +83,14 @@ Route::middleware(['auth', 'throttle:api'])->group(function (): void {
                 Route::put('calendar-days/{id}', 'updateCalendarDay');
                 Route::delete('calendar-days/{id}', 'destroyCalendarDay');
                 Route::post('calendar-days/import', 'importHolidays');
+            });
+        });
+        Route::controller(WorkplaceController::class)->group(function (): void {
+            Route::middleware('can:time_rules.read')->get('workplaces', 'index');
+            Route::middleware('can:time_rules.write')->group(function (): void {
+                Route::post('workplaces', 'store');
+                Route::put('workplaces/{id}', 'update');
+                Route::delete('workplaces/{id}', 'destroy');
             });
         });
         Route::controller(PeopleController::class)->group(function (): void {

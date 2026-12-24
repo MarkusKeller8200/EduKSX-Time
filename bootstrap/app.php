@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\AllowGeolocation;
 use App\Http\Middleware\AuthenticateStamping;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\RequireAppRequest;
@@ -30,6 +31,9 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // hinter einem Reverse Proxy: HTTPS und Client-IP aus den Proxy-Kopfzeilen; Schutz-Kopfzeilen setzt eduksx/core
         $middleware->trustProxies(at: '*');
+
+        // ganz aussen, denn eduksx/core sperrt den Standort in jeder Antwort
+        $middleware->prepend(AllowGeolocation::class);
 
         // Das Cookie der Gerätesitzung ist zufällig und serverseitig nur als Hash gespeichert
         $middleware->encryptCookies(except: ['eduksx_time_device']);

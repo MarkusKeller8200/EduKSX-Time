@@ -700,6 +700,201 @@
         ]
       }
     },
+    "/api/v1/me/push-subscription": {
+      "get": {
+        "operationId": "getPushSubscription",
+        "summary": "Stand der Hinweise bei geschlossener App",
+        "description": "Stand der Hinweise bei geschlossener App.",
+        "tags": [
+          "Stempeln"
+        ],
+        "x-eduksx-ability": "own_time.read",
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PushStatus"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nicht angemeldet",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Kein Recht oder Anfrage nicht aus der Anwendung",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Zu viele Anfragen",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "device": []
+          }
+        ]
+      },
+      "put": {
+        "operationId": "putPushSubscription",
+        "summary": "Mittagshinweise bei geschlossener App einschalten",
+        "description": "Mittagshinweise bei geschlossener App einschalten.",
+        "tags": [
+          "Stempeln"
+        ],
+        "x-eduksx-ability": "own_time.write",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PushSubscriptionInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Erfolg"
+          },
+          "401": {
+            "description": "Nicht angemeldet",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Kein Recht oder Anfrage nicht aus der Anwendung",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Passt nicht zum Stand der Daten",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Angaben unvollständig oder falsch",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Zu viele Anfragen",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "device": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "deletePushSubscription",
+        "summary": "Mittagshinweise bei geschlossener App ausschalten",
+        "description": "Mittagshinweise bei geschlossener App ausschalten.",
+        "tags": [
+          "Stempeln"
+        ],
+        "x-eduksx-ability": "own_time.write",
+        "responses": {
+          "204": {
+            "description": "Erfolg"
+          },
+          "401": {
+            "description": "Nicht angemeldet",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Kein Recht oder Anfrage nicht aus der Anwendung",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Zu viele Anfragen",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "device": []
+          }
+        ]
+      }
+    },
     "/api/v1/me/history": {
       "get": {
         "operationId": "getHistory",
@@ -3404,6 +3599,436 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Nicht angemeldet",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Kein Recht oder Anfrage nicht aus der Anwendung",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Gibt es nicht oder gehört einer anderen Person",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Passt nicht zum Stand der Daten",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Angaben unvollständig oder falsch",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Inzwischen geändert",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "If-Match fehlt",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Zu viele Anfragen",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/api/v1/org/workplaces": {
+      "get": {
+        "operationId": "listWorkplaces",
+        "summary": "Arbeitsort lesen",
+        "description": "Arbeitsort lesen.",
+        "tags": [
+          "Regeln"
+        ],
+        "x-eduksx-ability": "time_rules.read",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "Cursor aus meta",
+            "schema": {
+              "type": "string"
+            },
+            "example": "eyJpZCI6MTIwfQ"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Einträge je Seite",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            },
+            "example": 50
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkplacePage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nicht angemeldet",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Kein Recht oder Anfrage nicht aus der Anwendung",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Zu viele Anfragen",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "createWorkplace",
+        "summary": "Arbeitsort anlegen",
+        "description": "Arbeitsort anlegen.",
+        "tags": [
+          "Regeln"
+        ],
+        "x-eduksx-ability": "time_rules.write",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkplaceInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Workplace"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nicht angemeldet",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Kein Recht oder Anfrage nicht aus der Anwendung",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Passt nicht zum Stand der Daten",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Angaben unvollständig oder falsch",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Zu viele Anfragen",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/api/v1/org/workplaces/{id}": {
+      "put": {
+        "operationId": "updateWorkplace",
+        "summary": "Arbeitsort ändern",
+        "description": "Arbeitsort ändern.",
+        "tags": [
+          "Regeln"
+        ],
+        "x-eduksx-ability": "time_rules.write",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "0198f2a4-7c1e-7b3a-9d52-3f6a1b2c4d5e"
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "description": "ETag des gelesenen Stands",
+            "schema": {
+              "type": "string"
+            },
+            "example": "\"3\""
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkplaceInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Workplace"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nicht angemeldet",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Kein Recht oder Anfrage nicht aus der Anwendung",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Gibt es nicht oder gehört einer anderen Person",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Passt nicht zum Stand der Daten",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Angaben unvollständig oder falsch",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Inzwischen geändert",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "If-Match fehlt",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Zu viele Anfragen",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "deleteWorkplace",
+        "summary": "Arbeitsort löschen",
+        "description": "Arbeitsort löschen.",
+        "tags": [
+          "Regeln"
+        ],
+        "x-eduksx-ability": "time_rules.write",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "0198f2a4-7c1e-7b3a-9d52-3f6a1b2c4d5e"
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "description": "ETag des gelesenen Stands",
+            "schema": {
+              "type": "string"
+            },
+            "example": "\"3\""
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Erfolg"
           },
           "401": {
             "description": "Nicht angemeldet",
@@ -6949,6 +7574,13 @@
               "null"
             ],
             "format": "date"
+          },
+          "workplaces": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Workplace"
+            },
+            "description": "Arbeitsorte der Schule für den Vergleich auf dem Gerät"
           }
         },
         "required": [
@@ -6963,7 +7595,8 @@
           "today",
           "rule",
           "booking_types",
-          "forgotten_since"
+          "forgotten_since",
+          "workplaces"
         ],
         "description": "Stand der Stempeluhr, ohne Namen"
       },
@@ -9135,6 +9768,167 @@
         "required": [
           "id",
           "booked_at"
+        ]
+      },
+      "WorkplaceInput": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "latitude": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90,
+            "description": "Grad, WGS 84"
+          },
+          "longitude": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180,
+            "description": "Grad, WGS 84"
+          },
+          "radius_meters": {
+            "type": "integer",
+            "minimum": 50,
+            "maximum": 1000
+          },
+          "is_active": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "latitude",
+          "longitude",
+          "radius_meters",
+          "is_active"
+        ]
+      },
+      "Workplace": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "latitude": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90,
+            "description": "Grad, WGS 84"
+          },
+          "longitude": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180,
+            "description": "Grad, WGS 84"
+          },
+          "radius_meters": {
+            "type": "integer",
+            "minimum": 50,
+            "maximum": 1000
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "lock_version": {
+            "type": "integer",
+            "description": "Bearbeitungsstand; als ETag für If-Match"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "latitude",
+          "longitude",
+          "radius_meters",
+          "is_active",
+          "lock_version"
+        ]
+      },
+      "WorkplacePage": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Workplace"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          },
+          "links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        },
+        "required": [
+          "data",
+          "meta",
+          "links"
+        ]
+      },
+      "PushStatus": {
+        "type": "object",
+        "properties": {
+          "public_key": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Öffentlicher Schlüssel der Instanz für den Browser"
+          },
+          "is_active": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "public_key",
+          "is_active"
+        ]
+      },
+      "PushSubscriptionInput": {
+        "type": "object",
+        "properties": {
+          "endpoint": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 2000,
+            "description": "Adresse beim Push-Dienst von Apple, Google oder Mozilla"
+          },
+          "public_key": {
+            "type": "string"
+          },
+          "auth_token": {
+            "type": "string"
+          },
+          "lunch_at": {
+            "type": "string",
+            "pattern": "^(11:(4[5-9]|5[0-9])|12:([0-2][0-9]|30))$",
+            "description": "Beginn der Mittagspause, Ortszeit"
+          },
+          "lunch_minutes": {
+            "type": "integer",
+            "minimum": 30,
+            "maximum": 60
+          },
+          "has_sound": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "endpoint",
+          "public_key",
+          "auth_token",
+          "lunch_at",
+          "lunch_minutes",
+          "has_sound"
         ]
       }
     }

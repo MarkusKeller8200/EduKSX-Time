@@ -34,6 +34,12 @@ return [
         'max_per_user' => 5,
     ],
 
+    // Mittagshinweise bei geschlossener App (TIM-F-18): Schlüssel der Instanz und zugelassene Dienste (Google, Mozilla, Apple)
+    'push' => [
+        'key_file' => storage_path('app/private/web-push.json'),
+        'hosts' => ['fcm.googleapis.com', '*.push.services.mozilla.com', '*.push.apple.com'],
+    ],
+
     'accounts' => [
         'setup_link_hours' => 72,
     ],

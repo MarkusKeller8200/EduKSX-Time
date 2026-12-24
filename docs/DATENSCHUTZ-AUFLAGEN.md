@@ -18,12 +18,13 @@ Geprüft hat jeweils der `privacy-reviewer` in eigenem Kontext, nicht die Stelle
 | Prüfung | Datum | Gegenstand (Plan, Issue, PR) | Urteil | Auflagen |
 | ------- | ----- | ---------------------------- | ------ | -------- |
 | P1 | 2026-12-24 | Umsetzung der Schritte 1 bis 4 (vor dem ersten Pull Request) | unbedenklich mit Auflagen, nichts Blockierendes | 1–11 |
+| P2 | 2026-12-24 | Umsetzung Push, Arbeitsorte und Standort auf dem Gerät (#25, #26, #27; Pull Request #28) | unbedenklich mit Auflagen, nichts Blockierendes | 12–17 |
 
 Urteile: «unbedenklich», «unbedenklich mit Auflagen» oder «nicht freigeben». Ein Urteil über einen Plan gilt nicht für
 die Umsetzung.
 
 **Nicht geprüft:** Hosting und Verträge, Rechtsgrundlage und Fristen im Personalrecht, Vorabkontrolle (Issue #3), die Behebung der
-Befunde 1–11 (Nachprüfung ausstehend).
+Befunde 1–17 (Nachprüfung ausstehend), Bekanntgabe ins Ausland durch die Push-Dienste, Verhalten auf echten Handys.
 
 ## Auflagen
 
@@ -40,5 +41,11 @@ Befunde 1–11 (Nachprüfung ausstehend).
 | 9 | P1 | Hinweis | Vorgesetzte zuordnen ohne erneute Bestätigung | `eduksx.step-up` auf der Zuordnung | Im Test |
 | 10 | P1 | Hinweis | Zweiter Faktor in offener Sitzung ohne Passwort einrichtbar | aktuelles Passwort verlangt | Im Test |
 | 11 | P1 | Hinweis | Export der eigenen Daten unvollständig | Kennzeichen und Storno im Export ergänzt | Im Test |
+| 12 | P2 | vor dem Echtbetrieb | Auf einem geteilten Gerät erreichen Mittagshinweise der Person davor die nächste | `app/Auth/DeviceSessions.php` beendet Sitzungen derselben Installation, `endpoint_hash` ist eindeutig, Test in `LunchPushTest` | Im Test |
+| 13 | P2 | vor dem Echtbetrieb | Spuren der Hinweise blieben nach dem Abmelden im Browser | `TRACES` in `resources/js/stamping/notify.ts`, gelöscht bei 401 und bei Kontowechsel | Im Test |
+| 14 | P2 | vor dem Echtbetrieb | Eintreffen des Push lässt auf Arbeit schliessen, Texte sagten es nicht | Seite «Datenschutz», Einstellung, `docs/DATENSCHUTZ.md` | Im Test |
+| 15 | P2 | Hinweis | Verwaltung kann den eigenen Standort als Arbeitsort speichern | Hinweis im Formular und auf der Seite «Datenschutz» | Im Test |
+| 16 | P2 | Hinweis | Benachrichtigungen nannten Zeiten und Arbeitsort auf dem Sperrbildschirm | neutrale Texte in `reminders.ts`, `places.ts`, `use-places.ts` | Im Test |
+| 17 | P2 | Hinweis | Push-Schlüssel könnte ins Image gelangen | `.dockerignore` | Im Test |
 
 Schwere: blockierend (vor dem Merge), vor dem Echtbetrieb, Hinweis. Nummern werden nicht neu vergeben.

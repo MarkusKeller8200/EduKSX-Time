@@ -41,8 +41,13 @@ import type { BookingKind } from '../time/types.ts';
 import ColorSchemeSwitch from '../components/color-scheme-switch.tsx';
 import ClockRing from './clock-ring.tsx';
 import { FOCUS_RING, FOOTER_LINKS } from '../lib/links.ts';
+import { PlaceOptions, ReminderOptions } from './hint-options.tsx';
 import { useInstall } from './use-install.ts';
 import type { Install } from './use-install.ts';
+import { usePlaces } from './use-places.ts';
+import type { Places } from './use-places.ts';
+import { useReminders } from './use-reminders.ts';
+import type { Reminders } from './use-reminders.ts';
 import { useStamping } from './use-stamping.ts';
 import type { Stamping } from './use-stamping.ts';
 
@@ -63,8 +68,10 @@ const ACTIONS: Record<string, BookingKind[]> = {
 export default function StampingApp({ info }: { info: AppInfo }) {
     const stamping = useStamping();
     const install = useInstall();
+    const reminders = useReminders(stamping);
     const page = useHash() === '#mehr' ? 'mehr' : 'stempeln';
     const [announcement, setAnnouncement] = useState('');
+    const places = usePlaces(stamping, setAnnouncement);
 
     return (
         <div className="mx-auto flex min-h-dvh max-w-xl flex-col pb-[calc(4.5rem+env(safe-area-inset-bottom))]">
@@ -103,9 +110,25 @@ export default function StampingApp({ info }: { info: AppInfo }) {
                 <h1 className="sr-only">
                     {page === 'mehr' ? 'Mehr' : 'Stempeln'}
                 </h1>
+                {[places, reminders].map(({ due, hide }) =>
+                    due ? (
+                        <Alert
+                            key={due.key}
+                            variant="warning"
+                            announce
+                            title={due.title}
+                            onDismiss={hide}
+                            dismissLabel="Hinweis schliessen"
+                        >
+                            {due.text}
+                        </Alert>
+                    ) : null,
+                )}
                 {page === 'mehr' ? (
                     <MorePage
                         stamping={stamping}
+                        reminders={reminders}
+                        places={places}
                         install={install}
                         info={info}
                     />
@@ -886,10 +909,14 @@ function NotConnected({ stamping }: { stamping: Stamping }) {
 
 function MorePage({
     stamping,
+    reminders,
+    places,
     install,
     info,
 }: {
     stamping: Stamping;
+    reminders: Reminders;
+    places: Places;
     install: Install;
     info: AppInfo;
 }) {
@@ -904,6 +931,8 @@ function MorePage({
                     ['/konto', 'Konto und verbundene Geräte'],
                 ]}
             />
+            <PlaceOptions places={places} />
+            <ReminderOptions reminders={reminders} />
             <section className="flex flex-col gap-2">
                 <h2 className="font-semibold">App</h2>
                 <p className="text-sm text-muted-foreground">

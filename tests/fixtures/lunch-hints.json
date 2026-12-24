@@ -1,0 +1,132 @@
+{
+    "note": "Gemeinsame Beispiele für app/Push/LunchHint.php und resources/js/stamping/reminders.ts",
+    "cases": [
+        {
+            "name": "vor der gewählten Zeit",
+            "bookings": [["clock_in", "07:30"]],
+            "lunch_at": "12:00",
+            "minutes": 30,
+            "now": "11:59",
+            "expected": null
+        },
+        {
+            "name": "zur gewählten Zeit",
+            "bookings": [["clock_in", "07:30"]],
+            "lunch_at": "12:00",
+            "minutes": 30,
+            "now": "12:00",
+            "expected": "lunch_start"
+        },
+        {
+            "name": "bis 29 Minuten danach",
+            "bookings": [["clock_in", "07:30"]],
+            "lunch_at": "12:00",
+            "minutes": 30,
+            "now": "12:29",
+            "expected": "lunch_start"
+        },
+        {
+            "name": "nach einer halben Stunde nicht mehr",
+            "bookings": [["clock_in", "07:30"]],
+            "lunch_at": "12:00",
+            "minutes": 30,
+            "now": "12:30",
+            "expected": null
+        },
+        {
+            "name": "erst nach dem Beginn gekommen",
+            "bookings": [["clock_in", "12:10"]],
+            "lunch_at": "12:00",
+            "minutes": 30,
+            "now": "12:15",
+            "expected": null
+        },
+        {
+            "name": "nicht eingestempelt",
+            "bookings": [],
+            "lunch_at": "12:00",
+            "minutes": 30,
+            "now": "12:00",
+            "expected": null
+        },
+        {
+            "name": "schon gegangen",
+            "bookings": [
+                ["clock_in", "07:30"],
+                ["clock_out", "11:50"]
+            ],
+            "lunch_at": "12:00",
+            "minutes": 30,
+            "now": "12:00",
+            "expected": null
+        },
+        {
+            "name": "Mittagspause schon gemacht",
+            "bookings": [
+                ["clock_in", "07:30"],
+                ["break_start", "11:15"],
+                ["break_end", "11:50"]
+            ],
+            "lunch_at": "12:00",
+            "minutes": 30,
+            "now": "12:00",
+            "expected": null
+        },
+        {
+            "name": "Znünipause zählt nicht als Mittag",
+            "bookings": [
+                ["clock_in", "07:30"],
+                ["break_start", "09:30"],
+                ["break_end", "09:45"]
+            ],
+            "lunch_at": "12:00",
+            "minutes": 30,
+            "now": "12:00",
+            "expected": "lunch_start"
+        },
+        {
+            "name": "Pause noch nicht zu Ende",
+            "bookings": [
+                ["clock_in", "07:30"],
+                ["break_start", "12:10"]
+            ],
+            "lunch_at": "12:00",
+            "minutes": 45,
+            "now": "12:54",
+            "expected": null
+        },
+        {
+            "name": "Pause zu Ende",
+            "bookings": [
+                ["clock_in", "07:30"],
+                ["break_start", "12:10"]
+            ],
+            "lunch_at": "12:00",
+            "minutes": 45,
+            "now": "12:55",
+            "expected": "lunch_end"
+        },
+        {
+            "name": "Ende lange vorbei",
+            "bookings": [
+                ["clock_in", "07:30"],
+                ["break_start", "12:10"]
+            ],
+            "lunch_at": "12:00",
+            "minutes": 45,
+            "now": "13:25",
+            "expected": null
+        },
+        {
+            "name": "lange Znünipause",
+            "bookings": [
+                ["clock_in", "07:30"],
+                ["break_start", "09:30"]
+            ],
+            "lunch_at": "12:00",
+            "minutes": 30,
+            "now": "10:05",
+            "expected": null
+        }
+    ]
+}

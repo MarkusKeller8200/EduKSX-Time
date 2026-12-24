@@ -32,6 +32,16 @@ export type BookingType = {
     lock_version: number;
 };
 
+export type Workplace = {
+    id: string;
+    name: string;
+    latitude: number;
+    longitude: number;
+    radius_meters: number;
+    is_active: boolean;
+    lock_version: number;
+};
+
 export type Rule = {
     id: string;
     valid_from: string;
@@ -71,6 +81,8 @@ export type Status = {
     today: Day;
     rule: Rule;
     booking_types: BookingType[];
+    /** fehlt in einem Stand, den eine ältere Version gespeichert hat */
+    workplaces?: Workplace[];
     forgotten_since: string | null;
 };
 
