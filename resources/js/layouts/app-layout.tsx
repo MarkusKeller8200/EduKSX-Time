@@ -5,7 +5,6 @@ import {
     BrandWordmark,
     Breadcrumbs,
     cn,
-    EduksxIcon,
     SidebarLayout,
     SideNav,
     SideNavHeader,
@@ -86,7 +85,7 @@ export default function AppLayout({
                                         suffix="Time"
                                     />
                                 }
-                                mark={<EduksxIcon name="time" size={28} />}
+                                module="time"
                                 organization={shell?.organization || undefined}
                                 homeHref="/stempeln"
                             />

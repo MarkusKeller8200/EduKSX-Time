@@ -27,6 +27,7 @@ export function navGroups(can: Can, openDecisions: number): NavGroup[] {
         {
             id: 'ich',
             label: 'Meine Zeit',
+            short: 'Zeit',
             icon: <Clock />,
             items: [
                 link('stempeln', 'Stempeln', '/stempeln', <Timer />),
@@ -110,6 +111,7 @@ export function navGroups(can: Can, openDecisions: number): NavGroup[] {
         {
             id: 'admin',
             label: 'Administration',
+            short: 'Admin',
             icon: <Wrench />,
             items: [
                 can['accounts.manage'] &&

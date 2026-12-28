@@ -18,6 +18,7 @@
 | Monatsabschluss, Visum, Team | Im Test | TIM-F-14, 16 |
 | Jahresarbeitszeit der Lehrpersonen | Im Test | TIM-F-17 |
 | Docker, Skript fürs lokale Deployment | Im Test | – |
+| Blueprint 0.17.0 und EduKSX-UI 0.18.0 (#33) | Im Test | – |
 
 ## Offen bzw. geplant
 
