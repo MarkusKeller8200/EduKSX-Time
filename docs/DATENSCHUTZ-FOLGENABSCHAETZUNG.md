@@ -6,7 +6,7 @@ DB-Standard B10. Im Kanton Zürich gilt **zusätzlich** die Vorlage des Kantons;
 bzw. dem Datenschutzbeauftragten zur **Vorabkontrolle** vor (#3). Arbeitshilfe, keine Rechtsberatung und keine Aussage, dass das Modul
 datenschutzkonform ist.
 
-Stand: 2026-12-24 · Modulversion: 0.1.0 (nicht veröffentlicht) · Erstellt von: Claude im Auftrag von Markus Keller · Geprüft durch
+Stand: 2026-12-24 · Modulversion: 0.1.0 · Erstellt von: Claude im Auftrag von Markus Keller · Geprüft durch
 Fachperson: **offen**
 
 **Status:** Entwurf 🟡 Im Test. Einschätzungen zu Risiko und Restrisiko sind Vorschläge und **ZU PRÜFEN**.

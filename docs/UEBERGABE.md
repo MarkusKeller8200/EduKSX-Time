@@ -1,29 +1,29 @@
 # Übergabe an einen neuen Chat – EduKSX-Time
 
-Stand: **2026-12-24** – Modul nach dem Konzept umgesetzt, erster Pull Request, noch kein Release.
+Stand: **2026-12-28** – Version 0.1.0 freigegeben, erstes Release.
 [PROJEKTSTAND.md](PROJEKTSTAND.md) (aktuell), [PROJEKTSTAND-ARCHIV.md](PROJEKTSTAND-ARCHIV.md) (Verlauf), Konzepte in
 `docs/KONZEPT-*.md`. Bei jeder Übergabe nachführen, spätestens wenn in einem Chat oder Thread alles erledigt ist –
 danach wird er geschlossen.
 
-## Start nächster Chat (Übergabe 2026-12-24)
+## Start nächster Chat (Übergabe 2026-12-28)
 
 **Zuerst lesen:** CLAUDE.md → AGENTS.md → dieser Abschnitt → PROJEKTSTAND.md → [KONZEPT-TIME.md](KONZEPT-TIME.md) Kapitel 6.
 
 **Stand Code und CI**
 
 - `main` enthält das ganze Modul (#4).
-- Noch kein Release. Das erste (0.1.0) nur auf ausdrückliche Freigabe.
+- Erstes Release ist 0.1.0 (Freigabe Markus Keller im Chat, 2026-12-28). Das nächste nur auf ausdrückliche Freigabe.
 - Prüfen: `composer ci:check` und `npm test`, je unter einer Minute.
 
 **Offene Issues und ihr Status**
 
-Siehe [PROJEKTSTAND.md](PROJEKTSTAND.md) › «Offen bzw. geplant». #1, #10 bis #16, #21, #23 und #25 bis #27
-warten auf den Test. #3 und #17 klärt die Schule. #18 und #19 brauchen die anderen Module, #20 den Entscheid DB-E5 in
-EduKSX-Architektur.
+Siehe [PROJEKTSTAND.md](PROJEKTSTAND.md) › «Offen bzw. geplant». Alle offenen Issues gehören zu 0.2.0.
+#35 sammelt, was vor dem Echtbetrieb noch zu prüfen ist: echte Handys, Nachprüfung der Auflagen 20 und 31 bis 35, Nachweise.
+#3 und #17 klärt die Schule. #18 und #19 brauchen die anderen Module, #20 den Entscheid DB-E5 in EduKSX-Architektur.
 
 **Aufgaben für die nächste Version**
 
-- #18 bis #20, #29 und #30, siehe [PROJEKTSTAND.md](PROJEKTSTAND.md).
+- #3, #6, #17 bis #20, #29, #30, #32 und #35, dazu die Pull Requests #7 und #8, siehe [PROJEKTSTAND.md](PROJEKTSTAND.md).
 - Erledigt (2026-12-24): GitHub Pages läuft, «Einstellungen anwenden» lief ohne Fehler, und alle Einstellungen «von Hand» samt
   `startseite` sind im Auftrag von Markus Keller gesetzt und in `[konformitaet] von_hand_erledigt` eingetragen.
 
@@ -48,6 +48,12 @@ EduKSX-Architektur.
 
 Neueste oben. Je Sitzung: Datum und Zeit, Thema, umgesetzte Issues, Entscheide (mit Datum), Offenes. Ältere Sitzungen
 gelegentlich gekürzt nach `PROJEKTSTAND-ARCHIV.md` verschieben.
+
+### Sitzung 2026-12-28 – Version 0.1.0
+
+- Entscheid 2026-12-28 (Auftrag im Chat): 0.1.0 veröffentlichen, Issues im Test abhaken und schliessen, offene nach 0.2.0.
+- Geschlossen in 0.1.0: #1, #10 bis #16, #21, #23, #25 bis #27. Punkte ohne Nachweis im Repository stehen in #35.
+- Offen: #35 vor dem Echtbetrieb.
 
 ### Sitzung 2026-12-28 – Blueprint 0.17.0 und EduKSX-UI 0.18.0
 
