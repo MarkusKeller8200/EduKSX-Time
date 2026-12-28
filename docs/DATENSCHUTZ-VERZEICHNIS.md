@@ -5,7 +5,7 @@ Entwurf nach der Vorlage aus EduKSX-Architektur
 DB-Standard B7–B9, API-Standard C9. Arbeitshilfe, keine Rechtsberatung. Zweck, Empfänger und Fristen je Tabelle stehen auch im Code
 (`app/Data/TimeTables.php`).
 
-Stand: 2026-12-24 · Modulversion: 0.1.0 (nicht veröffentlicht) · Verantwortlich (Modul): Markus Keller · Geprüft durch Fachperson:
+Stand: 2026-12-24 · Modulversion: 0.1.0 · Verantwortlich (Modul): Markus Keller · Geprüft durch Fachperson:
 **offen**
 
 **Status:** Entwurf 🟡 Im Test. Felder mit «ZU PRÜFEN» füllt die Schule aus.

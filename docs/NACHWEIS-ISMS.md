@@ -6,7 +6,7 @@ Entwurf für das ISMS der Schule (Leitfaden Informationssicherheit in Volksschul
 [AUFTRAGSBEARBEITUNG-ZH.md](https://github.com/MarkusKeller8200/EduKSX-Architektur/blob/main/docs/vorlagen/AUFTRAGSBEARBEITUNG-ZH.md).
 Arbeitshilfe, keine Rechtsberatung. Prüfung durch eine Fachperson: **offen**.
 
-Stand: 2026-12-24 · Modulversion: 0.1.0 (nicht veröffentlicht) · Höchste Stufe Kanton ZH: vertraulich (ZU PRÜFEN) ·
+Stand: 2026-12-24 · Modulversion: 0.1.0 · Höchste Stufe Kanton ZH: vertraulich (ZU PRÜFEN) ·
 Verantwortlich: Markus Keller (Modul), Schule (Betrieb) **offen**
 
 Der Status gilt für den Teil des Moduls. Was Betrieb und Schule tun, ist vor dem Echtbetrieb zu klären.

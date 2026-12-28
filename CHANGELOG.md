@@ -6,6 +6,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 
 ## [Unveröffentlicht]
 
+## [0.1.0] – 2026-12-28
+
 ### Neu
 
 - Stempel-App: kommen, Pause, gehen mit Buchungsart, laufender Zeit, Tagesachse mit Soll-Marke, Zurücknehmen in den ersten zwei
@@ -55,3 +57,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
   swisstopo.
 - Täglicher Löschlauf nach Frist, Export der eigenen Daten, keine Diagnose bei Krankheit und Unfall. Die Befunde der Prüfung vom
   24.12.2026 stehen im [Register der Auflagen](docs/DATENSCHUTZ-AUFLAGEN.md).
+
+### Bekannte Einschränkungen
+
+- Noch nicht für den Echtbetrieb: Der Test auf echten Handys und die letzte Nachprüfung zum Datenschutz (Auflagen 20 und 31 bis
+  35) stehen aus (#35), ebenso die Vorabkontrolle (#3) und der Abgleich mit dem Personalrecht (#17).
