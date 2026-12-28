@@ -14,7 +14,7 @@
         "test": "node --test tests/js/*.test.ts"
     },
     "dependencies": {
-        "@eduksx/ui": "^0.13.0",
+        "@eduksx/ui": "^0.18.0",
         "@inertiajs/react": "^3.0.0",
         "@inertiajs/vite": "^3.0.0",
         "@scalar/api-reference": "^1.89.0",

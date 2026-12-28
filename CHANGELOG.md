@@ -36,6 +36,12 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 - Saldo und Ferien aus der bisherigen Zeiterfassung als CSV für alle Personen übernehmen, mit Vorschau (#16).
 - Folgenabschätzung, Verzeichnis und Nachweis ISMS als Entwurf (#21).
 
+### Geändert
+
+- Oberfläche auf EduKSX-UI 0.18.0 (bisher 0.13.0): Die eingeklappte Seitenleiste zeigt je Hauptmenü ein Symbol mit Kurzwort. Der Stil
+  bleibt Klassisch (#33).
+- GitHub-Blueprint 0.17.0: Veröffentlichen der Projektseite in zwei Schritten, Prüfungen und Ablauf-Doku nachgeführt (#33).
+
 ### Sicherheit
 
 - Ein zweiter Faktor für Vorgesetzte, Schulverwaltung und Administration wird nur noch mit einem Link der Administration und dem

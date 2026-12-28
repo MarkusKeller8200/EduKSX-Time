@@ -49,6 +49,13 @@ EduKSX-Architektur.
 Neueste oben. Je Sitzung: Datum und Zeit, Thema, umgesetzte Issues, Entscheide (mit Datum), Offenes. Ältere Sitzungen
 gelegentlich gekürzt nach `PROJEKTSTAND-ARCHIV.md` verschieben.
 
+### Sitzung 2026-12-28 – Blueprint 0.17.0 und EduKSX-UI 0.18.0
+
+- Umgesetzt: #33, Blueprint von 0.17.0-beta.1 und EduKSX-UI von 0.13.0 angehoben, «Übernahme nötig» umgesetzt.
+- Nur der Stil Klassisch ist wählbar (`app-tools.tsx`). Campus, Bühne und Clay brauchen die Schrift Space Grotesk als neue Abhängigkeit.
+- Das Skript in `partials/app-head.blade.php` ist eine Kopie von `colorSchemeInitScript()`; bei jedem Update von EduKSX-UI vergleichen.
+- Offen: Test durch Markus Keller.
+
 ### Sitzung 2026-12-24 – Passkeys, NFC-Tag, Übernahme per CSV
 
 - Umgesetzt: #15 Passkeys mit `Auth\Passkeys` aus `eduksx/core`, #16 NFC-Tag und CSV, #21 Entwürfe, zu #20 ein Test mit zwei Schulen.
