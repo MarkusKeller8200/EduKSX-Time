@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\DeviceController;
+use App\Http\Controllers\Auth\FactorResetController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasskeyController;
 use App\Http\Controllers\Auth\PasswordController;
@@ -29,6 +30,11 @@ Route::middleware('guest')->group(function (): void {
 Route::get('/anmelden/passwort/{user}', [PasswordController::class, 'show'])->whereUuid('user')->name('password.setup');
 Route::post('/anmelden/passwort/{user}', [PasswordController::class, 'store'])->whereUuid('user')->middleware('throttle:login')->name('password.store');
 Route::get('/anmelden/zweiter-faktor/{user}', [TwoFactorController::class, 'link'])->whereUuid('user')->middleware('throttle:login')->name('two-factor.link');
+// Link aus der Mail nach dem Zurücksetzen, mit persönlich übergebenem Code (eduksx.account_management.link)
+Route::controller(FactorResetController::class)->prefix('/konto/zweiter-faktor')->middleware('throttle:login')->group(function (): void {
+    Route::get('/{token}', 'show')->where('token', '[A-Za-z0-9]{64}')->name('factor-reset.show');
+    Route::post('/{token}', 'store')->where('token', '[A-Za-z0-9]{64}')->name('factor-reset.store');
+});
 // zweiter Faktor einrichten: im ersten Schritt der Anmeldung oder angemeldet unter «Konto»
 Route::middleware('personal')->group(function (): void {
     Route::get('/anmelden/einrichten', [TwoFactorController::class, 'setup'])->name('two-factor.setup');

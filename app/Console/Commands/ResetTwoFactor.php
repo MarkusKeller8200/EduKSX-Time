@@ -2,11 +2,13 @@
 
 namespace App\Console\Commands;
 
+use App\Auth\FactorResets;
 use App\Auth\Recovery;
 use App\Auth\SetupLink;
 use App\Models\User;
 use EduKSX\Core\Auth\LocalLogin;
 use EduKSX\Core\Data\Actor;
+use EduKSX\Core\Problem\ProblemException;
 use Illuminate\Console\Command;
 use Illuminate\Support\Str;
 
@@ -21,6 +23,19 @@ class ResetTwoFactor extends Command
         $user = User::query()->where('email', Str::lower(trim((string) $this->argument('email'))))->whereNull('emergency_number')->first();
         if ($user === null) {
             $this->components->error('Kein Konto mit dieser Adresse.');
+
+            return self::FAILURE;
+        }
+        if (FactorResets::byMail()) {
+            // sonst fehlten der Code und die Meldungen, und ein offener Antrag gälte daneben weiter
+            $this->components->error("Mailserver und Funktionsadresse sind eingerichtet. Bitte: php artisan eduksx:zweiter-faktor {$user->id} --organisation={$user->organization_id} --auftrag=<nummer>");
+
+            return self::FAILURE;
+        }
+        try {
+            Recovery::assertAddressSettled($user);
+        } catch (ProblemException $e) {
+            $this->components->error($e->getMessage());
 
             return self::FAILURE;
         }

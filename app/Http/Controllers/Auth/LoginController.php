@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Auth\FactorResets;
 use App\Auth\SecondFactor;
 use App\Auth\SetupLink;
 use App\Http\Controllers\Controller;
@@ -68,6 +69,11 @@ class LoginController extends Controller
             SecondFactor::begin($request, $user, mayEnroll: $hasLink);
 
             return redirect()->route($user->hasTwoFactor() ? 'login.code' : 'two-factor.setup');
+        }
+        if (FactorResets::mustUseLink($user)) {
+            LocalLogin::log('login.failed', $user->organization_id, new Actor('user', $user->id), ['step' => 'factor_link']);
+
+            throw ValidationException::withMessages(['email' => 'Ihr zweiter Faktor wurde zurückgesetzt. Bitte zuerst den Link der Administration öffnen; ist er abgelaufen, melden Sie sich dort.']);
         }
         // ohne zweiten Faktor nur die eigenen Zeiten (User::roleNames)
         SecondFactor::signIn($request, $user, false);

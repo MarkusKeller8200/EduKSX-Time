@@ -65,8 +65,11 @@ Anwendung unter «Konten». `docker/.env` und `docker/secrets/` sind von Git und
 **Passkeys** gehören zur Adresse der Anwendung. `APP_URL` muss genau der Adresse im Browser entsprechen, mit HTTPS; ohne HTTPS geht
 es nur unter `http://localhost`. Ändert die Adresse später, müssen alle ihre Passkeys neu einrichten.
 
-**Zweiter Faktor verloren:** Die Administration setzt ihn unter «Konten» zurück und übergibt den Link. Für ein Konto der
-Administration geht das nur auf dem Server: `docker compose exec app php artisan time:zweiten-faktor-zuruecksetzen` mit der E-Mail.
+**Zweiter Faktor verloren:** Die Administration setzt ihn unter «Konten» zurück. Mit Mailserver und `EDUKSX_ACCOUNT_CONTACT` erhält die
+Person einen Link per Mail und den Code dazu persönlich; bei erhöhten Rechten bestätigt eine zweite Person der Administration. Konten der
+Administration nur auf dem Server: `docker compose exec app php artisan eduksx:zweiter-faktor <konto> --organisation=<schule> --auftrag=<nummer>`.
+Beide Kennungen nennt `time:zweiten-faktor-zuruecksetzen` mit der E-Mail. Ohne Mailserver setzt dieser Befehl selbst zurück und gibt den Link aus,
+auch für Schulverwaltung und Vorgesetzte.
 
 **Aktualisieren:** neuen Stand holen, sichern, `docker compose up -d --build`. Die Migrationen laufen beim Start.
 
@@ -83,10 +86,11 @@ MAIL_USERNAME=zeit@schule.example
 MAIL_FROM_ADDRESS=zeit@schule.example
 MAIL_PASSWORD_FILE=/run/secrets/mail_password
 EDUKSX_EMERGENCY_CONTACTS=leitung@schule.example,betrieb@schule.example
+EDUKSX_ACCOUNT_CONTACT=leitung@schule.example
 ```
 
-Das Passwort liegt als Datei `docker/secrets/mail_password` und wird in `docker/compose.yaml` wie `db_password` eingetragen. Beide Kontakte sind
-Funktionsadressen, keine persönlichen. Danach je Konto, mit der Nummer des schriftlichen Auftrags:
+Das Passwort liegt als Datei `docker/secrets/mail_password` und wird in `docker/compose.yaml` wie `db_password` eingetragen. Alle Kontakte sind
+Funktionsadressen, keine persönlichen; `EDUKSX_ACCOUNT_CONTACT` erhält jedes Zurücksetzen eines zweiten Faktors. Danach je Konto, mit der Nummer des schriftlichen Auftrags:
 
 ```bash
 docker compose exec app php artisan eduksx:notfallkonto anlegen 1 --auftrag=<nummer>

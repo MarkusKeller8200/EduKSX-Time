@@ -3,9 +3,12 @@
 namespace App\Auth;
 
 use App\Enums\RecoveryKind;
+use App\Enums\Role;
 use App\Models\AccountRecovery;
 use App\Models\User;
+use App\Support\MailDelivery;
 use Carbon\CarbonImmutable;
+use EduKSX\Core\Accounts\AccountManagement;
 use EduKSX\Core\Auth\Passkeys;
 use EduKSX\Core\Problem\ProblemException;
 use Illuminate\Database\Eloquent\Builder;
@@ -21,7 +24,7 @@ use Illuminate\Support\Str;
 final class Recovery
 {
     /** Zwischen Passwort und zweitem Faktor durch dieselbe Person (KONZEPT-ANMELDUNG §3d PP6, §3c ZF10) */
-    private const LOCK_DAYS = 7;
+    public const LOCK_DAYS = 7;
 
     /** Nach dem Erteilen der Rolle «Administration» */
     private const NEW_ADMIN_HOURS = 24;
@@ -31,6 +34,9 @@ final class Recovery
     {
         if (AccountRecovery::query()->where('user_id', $by->id)->where('recovery_kind', RecoveryKind::AdminGranted)->where('recovered_at', '>', now()->subHours(self::NEW_ADMIN_HOURS))->exists()) {
             throw new ProblemException(409, 'second_person_required', 'Sie haben die Rolle «Administration» erst seit Kurzem. Zugänge zurücksetzen können Sie 24 Stunden danach; bitte solange eine andere Person der Administration fragen.');
+        }
+        if ($kind === RecoveryKind::Password && ! AccountManagement::mayChangeCredentials($by, $user->id)) {
+            throw new ProblemException(409, 'second_person_required', 'Sie haben den zweiten Faktor dieses Kontos vor Kurzem zurückgesetzt. Bitte eine andere Person der Administration fragen.');
         }
         $earlier = self::recent($user)
             ->where(fn (Builder $query) => $query->where('created_by_id', $by->id)->orWhereNull('created_by_id'))
@@ -67,16 +73,6 @@ final class Recovery
         }
     }
 
-    /** Offene Links für dieses Konto entwerten, z. B. beim Sperren; nach dem Entsperren gelten sie nicht wieder. */
-    public static function invalidateLinks(User $user, User $by): void
-    {
-        $latest = AccountRecovery::query()->where('user_id', $user->id)->whereIn('recovery_kind', [RecoveryKind::Password, RecoveryKind::SecondFactor])
-            ->where('recovered_at', '>', self::expiredBefore())->latest('recovered_at')->first();
-        if ($latest !== null) {
-            self::record($user, $latest->recovery_kind, $by);
-        }
-    }
-
     /**
      * Eingriff merken; ältere Links für dieses Konto gelten danach nicht mehr (SetupLink). Ohne Eintrag in der Historie:
      * Die Angaben sollen mit der Sperre verschwinden, das Sicherheitsprotokoll hält den Vorgang fest.
@@ -97,17 +93,21 @@ final class Recovery
             ->where('recovered_at', '>', CarbonImmutable::instance($user->created_at)->addMinute());
     }
 
-    private static function insert(User $user, RecoveryKind $kind, ?string $by): void
+    public static function insert(User $user, RecoveryKind $kind, ?string $by): string
     {
+        $id = (string) Str::uuid7();
         DB::table('account_recoveries')->insert([
-            'id' => (string) Str::uuid7(), 'organization_id' => $user->organization_id, 'user_id' => $user->id, 'recovery_kind' => $kind->value,
+            'id' => $id, 'organization_id' => $user->organization_id, 'user_id' => $user->id, 'recovery_kind' => $kind->value,
             'recovered_at' => now(), 'created_by_id' => $by, 'updated_by_id' => $by, 'created_at' => now(), 'updated_at' => now(),
         ]);
+
+        return $id;
     }
 
-    public static function latestId(User $user): string
+    /** Stand des Zugangs: Jeder Eingriff, jede Sperre und jeder Wechsel der Rolle beendet offene Links und begonnene Anmeldungen. */
+    public static function version(User $user): string
     {
-        return (string) AccountRecovery::query()->withoutGlobalScope('organization')->where('user_id', $user->id)->orderByDesc('recovered_at')->orderByDesc('id')->value('id');
+        return $user->access_changed_at?->getTimestamp().'|'.AccountRecovery::query()->withoutGlobalScope('organization')->where('user_id', $user->id)->orderByDesc('recovered_at')->orderByDesc('id')->value('id');
     }
 
     /** Ab hier sind Sperre und Links abgelaufen, die Angaben werden gelöscht. */
@@ -120,10 +120,40 @@ final class Recovery
     public static function resetSecondFactor(User $user, ?User $by): void
     {
         DB::transaction(function () use ($user, $by): void {
-            $user->update(['two_factor_secret' => null, 'two_factor_confirmed_at' => null, 'two_factor_recovery_codes' => null, 'two_factor_last_step' => null, 'passkey_notice_at' => null]);
-            Passkeys::forgetAccount($user->id);
+            self::clearSecondFactor($user, $by);
             self::record($user, RecoveryKind::SecondFactor, $by);
-            Sessions::endEverywhere($user, $by);
+            FactorResets::withdrawBy($user);
+            MailDelivery::notify($user, 'factor_reset');
         });
+    }
+
+    /** Ab jetzt öffnet das Passwort allein nichts mehr, bis der neue Faktor eingerichtet ist (ZF5, PP6). */
+    public static function clearSecondFactor(User $user, ?User $by): void
+    {
+        $user->update(['two_factor_secret' => null, 'two_factor_confirmed_at' => null, 'two_factor_recovery_codes' => null, 'two_factor_last_step' => null, 'passkey_notice_at' => null, 'factor_link_required_at' => now()]);
+        Passkeys::forgetAccount($user->id);
+        Sessions::endEverywhere($user, $by);
+    }
+
+    /** Eine fremde Änderung der E-Mail sperrt das Zurücksetzen 7 Tage, gleich durch wen (PP6). Vor der ersten Anmeldung ist es eine Korrektur. */
+    public static function assertAddressSettled(User $user): void
+    {
+        if ($user->last_login_on !== null && $user->email_changed_at?->gt(now()->subDays(self::LOCK_DAYS))) {
+            throw new ProblemException(409, 'address_changed', 'Die E-Mail dieses Kontos wurde vor Kurzem geändert. Der zweite Faktor lässt sich erst 7 Tage danach zurücksetzen oder einrichten.');
+        }
+    }
+
+    /** Erhöhte Rechte heute oder in den letzten 7 Tagen; im Zweifel ja, damit ein kurzer Wechsel der Rolle nichts öffnet. */
+    public static function isPrivileged(User $user): bool
+    {
+        $since = now()->toImmutable()->subDays(self::LOCK_DAYS);
+
+        return $user->needsTwoFactor() || $user->access_changed_at?->gt($since) || $user->wasSupervisorSince($since);
+    }
+
+    public static function wasAdministrator(User $user): bool
+    {
+        return $user->role === Role::Admin || AccountRecovery::query()->withoutGlobalScope('organization')->where('user_id', $user->id)
+            ->where('recovery_kind', RecoveryKind::AdminRevoked)->where('recovered_at', '>', now()->subDays(self::LOCK_DAYS))->exists();
     }
 }

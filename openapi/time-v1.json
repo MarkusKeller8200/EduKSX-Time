@@ -6802,7 +6802,7 @@
       "post": {
         "operationId": "createTwoFactorLink",
         "summary": "Link für den zweiten Faktor erstellen",
-        "description": "Link für ein Konto ohne zweiten Faktor. Wer in den letzten 24 Stunden das Passwort zurückgesetzt hat, erhält 409.",
+        "description": "Nur für Konten ohne zweiten Faktor. Mit Mailserver geht der Link direkt an die Person, sonst steht er in der Antwort. Er wirkt nur zusammen mit dem Passwort.",
         "tags": [
           "Administration"
         ],
@@ -6942,7 +6942,7 @@
       "delete": {
         "operationId": "resetTwoFactor",
         "summary": "Zweiten Faktor zurücksetzen",
-        "description": "Entfernt Code, Passkeys und Wiederherstellungscodes und beendet alle Sitzungen. Die Antwort enthält den Link zum Einrichten.",
+        "description": "Entfernt Code, Passkeys und Wiederherstellungscodes und beendet alle Sitzungen. Mit Mailserver und Funktionsadresse geht ein Link per Mail an die Person, und die Antwort enthält den Code, den sie persönlich erhält; bei erhöhten Rechten bestätigt zuerst eine zweite Person. Ohne Mailserver enthält die Antwort den Link zum Einrichten.",
         "tags": [
           "Administration"
         ],
@@ -7196,6 +7196,199 @@
           },
           "422": {
             "description": "Angaben unvollständig oder falsch",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "423": {
+            "description": "Bestätigung mit dem zweiten Faktor nötig",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Zu viele Anfragen",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/api/v1/org/factor-resets/{id}/confirm": {
+      "post": {
+        "operationId": "confirmFactorReset",
+        "summary": "Zurücksetzen als zweite Person bestätigen",
+        "description": "Setzt den zweiten Faktor zurück und schickt der betroffenen Person den Link. Den Code erhält nur, wer bestätigt.",
+        "tags": [
+          "Administration"
+        ],
+        "x-eduksx-ability": "accounts.reset_factor",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "0198f2a4-7c1e-7b3a-9d52-3f6a1b2c4d5e"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FactorResetCode"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nicht angemeldet",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Kein Recht oder Anfrage nicht aus der Anwendung",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Gibt es nicht oder gehört einer anderen Person",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Passt nicht zum Stand der Daten",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "423": {
+            "description": "Bestätigung mit dem zweiten Faktor nötig",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Zu viele Anfragen",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/api/v1/org/factor-resets/{id}": {
+      "delete": {
+        "operationId": "rejectFactorReset",
+        "summary": "Antrag auf Zurücksetzen ablehnen",
+        "description": "Als zweite Person ablehnen oder als erste zurückziehen; der zweite Faktor bleibt.",
+        "tags": [
+          "Administration"
+        ],
+        "x-eduksx-ability": "accounts.reset_factor",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "0198f2a4-7c1e-7b3a-9d52-3f6a1b2c4d5e"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Erledigt"
+          },
+          "401": {
+            "description": "Nicht angemeldet",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Kein Recht oder Anfrage nicht aus der Anwendung",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Gibt es nicht oder gehört einer anderen Person",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Passt nicht zum Stand der Daten",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -9416,6 +9609,10 @@
           "has_two_factor": {
             "type": "boolean"
           },
+          "needs_factor_link": {
+            "type": "boolean",
+            "description": "Zurückgesetzt, der neue Faktor fehlt noch"
+          },
           "is_active": {
             "type": "boolean"
           },
@@ -9437,6 +9634,7 @@
           "email",
           "role",
           "has_two_factor",
+          "needs_factor_link",
           "is_active",
           "last_login_on",
           "lock_version"
@@ -9467,6 +9665,10 @@
           "has_two_factor": {
             "type": "boolean"
           },
+          "needs_factor_link": {
+            "type": "boolean",
+            "description": "Zurückgesetzt, der neue Faktor fehlt noch"
+          },
           "is_active": {
             "type": "boolean"
           },
@@ -9492,6 +9694,7 @@
           "email",
           "role",
           "has_two_factor",
+          "needs_factor_link",
           "is_active",
           "last_login_on",
           "lock_version",
@@ -10167,9 +10370,12 @@
         "type": "object",
         "properties": {
           "two_factor_link": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "format": "uri",
-            "description": "Wirkt nur zusammen mit dem Passwort der Person"
+            "description": "Wirkt nur zusammen mit dem Passwort der Person; null = per Mail an sie verschickt"
           }
         },
         "required": [
@@ -10182,7 +10388,37 @@
             "$ref": "#/components/schemas/User"
           },
           {
-            "$ref": "#/components/schemas/TwoFactorLink"
+            "type": "object",
+            "properties": {
+              "reset_status": {
+                "type": "string",
+                "enum": [
+                  "pending",
+                  "issued"
+                ],
+                "description": "pending = wartet auf die zweite Person"
+              },
+              "reset_code": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Nur mit Mailserver; einmal sichtbar, persönlich übergeben, nie per Mail"
+              },
+              "two_factor_link": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uri",
+                "description": "Nur ohne Mailserver; wirkt nur zusammen mit dem Passwort der Person"
+              }
+            },
+            "required": [
+              "reset_status",
+              "reset_code",
+              "two_factor_link"
+            ]
           }
         ]
       },
@@ -10289,6 +10525,18 @@
         "required": [
           "rows",
           "saved_count"
+        ]
+      },
+      "FactorResetCode": {
+        "type": "object",
+        "properties": {
+          "reset_code": {
+            "type": "string",
+            "description": "Einmal sichtbar; persönlich übergeben, nie per Mail"
+          }
+        },
+        "required": [
+          "reset_code"
         ]
       }
     }

@@ -15,7 +15,7 @@ import {
 } from '@eduksx/ui';
 import { useState } from 'react';
 import type { Action } from '@/components/action-provider';
-import { ConfirmButton, FormDialog, Panel } from '@/components/kit';
+import { ConfirmButton, FormDialog, Panel, Section } from '@/components/kit';
 import AppLayout from '@/layouts/app-layout';
 import { etagOf } from '@/lib/api';
 import { dateNumeric } from '@/time/format';
@@ -26,9 +26,26 @@ type User = {
     email: string;
     role: 'reader' | 'editor' | 'admin';
     has_two_factor: boolean;
+    /** Zurückgesetzt, der neue Faktor fehlt noch */
+    needs_factor_link: boolean;
     is_active: boolean;
     last_login_on: string | null;
     lock_version: number;
+};
+
+type PendingReset = {
+    id: string;
+    name: string;
+    requested_by: string;
+    is_own: boolean;
+    expires_at: string;
+};
+
+/** Was nach einem Schritt am zweiten Faktor zu tun bleibt. */
+type Outcome = {
+    name: string;
+    kind: 'pending' | 'code' | 'mailed';
+    code?: string;
 };
 
 const ROLE: Record<User['role'], string> = {
@@ -41,32 +58,50 @@ const ROLE: Record<User['role'], string> = {
 export default function Users({
     users,
     linkHours,
+    isResetByMail,
+    pendingResets,
 }: {
     users: User[];
     linkHours: number;
+    isResetByMail: boolean;
+    pendingResets: PendingReset[];
 }) {
     const [link, setLink] = useState<{
         name: string;
         url: string;
         isFactor?: boolean;
     } | null>(null);
+    const [outcome, setOutcome] = useState<Outcome | null>(null);
 
     const factorLink = async (
         action: Action,
         method: 'POST' | 'DELETE',
         user: User,
     ) => {
-        const result = await action.run<{ two_factor_link: string }>(
+        const result = await action.run<{
+            two_factor_link: string | null;
+            reset_status?: 'pending' | 'issued';
+            reset_code?: string | null;
+        }>(
             method,
             `org/users/${user.id}/${method === 'POST' ? 'two-factor-link' : 'two-factor'}`,
             { etag: etagOf(user) },
         );
         if (result?.data) {
-            setLink({
-                name: user.name,
-                url: result.data.two_factor_link,
-                isFactor: true,
-            });
+            const {
+                two_factor_link: url,
+                reset_status,
+                reset_code,
+            } = result.data;
+            if (url) {
+                setLink({ name: user.name, url, isFactor: true });
+            } else if (reset_status === 'pending') {
+                setOutcome({ name: user.name, kind: 'pending' });
+            } else if (reset_code) {
+                setOutcome({ name: user.name, kind: 'code', code: reset_code });
+            } else {
+                setOutcome({ name: user.name, kind: 'mailed' });
+            }
         }
 
         return result;
@@ -80,6 +115,14 @@ export default function Users({
                 <UserForm onCreated={(name, url) => setLink({ name, url })} />
             }
         >
+            {pendingResets.length > 0 ? (
+                <PendingResets
+                    resets={pendingResets}
+                    onConfirmed={(name, code) =>
+                        setOutcome({ name, kind: 'code', code })
+                    }
+                />
+            ) : null}
             <Panel>
                 <Table scrollLabel="Konten">
                     <TableHeader>
@@ -114,7 +157,11 @@ export default function Users({
                                 </TableCell>
                                 <TableCell>{ROLE[user.role]}</TableCell>
                                 <TableCell>
-                                    {user.has_two_factor ? 'eingerichtet' : '–'}
+                                    {user.has_two_factor
+                                        ? 'eingerichtet'
+                                        : user.needs_factor_link
+                                          ? 'zurückgesetzt'
+                                          : '–'}
                                 </TableCell>
                                 <TableCell>
                                     {user.last_login_on
@@ -153,14 +200,20 @@ export default function Users({
                                             }}
                                         />
                                         {/* Administration: nur auf dem Server */}
-                                        {user.has_two_factor &&
+                                        {(user.has_two_factor ||
+                                            (isResetByMail &&
+                                                user.needs_factor_link)) &&
                                         user.role !== 'admin' ? (
                                             <ConfirmButton
                                                 label="2FA zurücksetzen"
                                                 variant="ghost"
                                                 ariaLabel={`2FA zurücksetzen: ${user.name}`}
                                                 title={`Zweiten Faktor von ${user.name} zurücksetzen?`}
-                                                description="Bitte zuerst persönlich prüfen, wer fragt. Entfernt Codes und Passkeys und meldet überall ab. Danach erhalten Sie einen Link zum Einrichten. Das Passwort kann in den nächsten 7 Tagen nur eine andere Person zurücksetzen."
+                                                description={
+                                                    isResetByMail
+                                                        ? 'Bitte zuerst persönlich prüfen, wer fragt. Entfernt Codes und Passkeys und meldet überall ab. Die Person erhält einen Link per Mail, Sie einen Code für sie. Bei erhöhten Rechten bestätigt zuerst eine zweite Person der Administration.'
+                                                        : 'Bitte zuerst persönlich prüfen, wer fragt. Entfernt Codes und Passkeys und meldet überall ab. Danach erhalten Sie einen Link zum Einrichten. Das Passwort kann in den nächsten 7 Tagen nur eine andere Person zurücksetzen.'
+                                                }
                                                 confirmLabel="Zurücksetzen"
                                                 run={(action) =>
                                                     factorLink(
@@ -171,7 +224,11 @@ export default function Users({
                                                 }
                                             />
                                         ) : null}
-                                        {!user.has_two_factor ? (
+                                        {!user.has_two_factor &&
+                                        !(
+                                            isResetByMail &&
+                                            user.needs_factor_link
+                                        ) ? (
                                             <ConfirmButton
                                                 label="2FA-Link"
                                                 variant="ghost"
@@ -259,7 +316,128 @@ export default function Users({
                     </Alert>
                 </div>
             </Dialog>
+            <Dialog
+                open={outcome !== null}
+                onOpenChange={() => setOutcome(null)}
+                title={
+                    outcome?.kind === 'pending'
+                        ? 'Zweite Person nötig'
+                        : outcome?.kind === 'code'
+                          ? `Code für ${outcome.name}`
+                          : 'Link verschickt'
+                }
+                description={
+                    outcome?.kind === 'pending'
+                        ? `${outcome.name} hat erhöhte Rechte. Eine andere Person der Administration bestätigt den Antrag innert 7 Tagen auf dieser Seite. Bis dahin ändert sich nichts.`
+                        : outcome?.kind === 'code'
+                          ? 'Die Person hat einen Link per Mail erhalten. Er gilt 60 Minuten und nur mit diesem Code.'
+                          : `${outcome?.name ?? ''} erhält einen Link per Mail. Er gilt ${linkHours} Stunden und nur zusammen mit dem eigenen Passwort.`
+                }
+            >
+                {outcome?.kind === 'code' ? (
+                    <div className="flex flex-col gap-3">
+                        <CopyField label="Code" value={outcome.code ?? ''} />
+                        <Alert variant="warning">
+                            Der Code erscheint nur jetzt. Bitte persönlich oder
+                            am Telefon weitergeben, nie per Mail.
+                        </Alert>
+                    </div>
+                ) : null}
+            </Dialog>
         </AppLayout>
+    );
+}
+
+/** Anträge zum Zurücksetzen bei Konten mit erhöhten Rechten; bestätigen muss eine andere Person. */
+function PendingResets({
+    resets,
+    onConfirmed,
+}: {
+    resets: PendingReset[];
+    onConfirmed: (name: string, code: string) => void;
+}) {
+    return (
+        <Section
+            title="Wartet auf eine zweite Person"
+            description="Zurücksetzen des zweiten Faktors bei Konten mit erhöhten Rechten."
+        >
+            <Panel>
+                <ul className="divide-y divide-border">
+                    {resets.map((reset) => (
+                        <li
+                            key={reset.id}
+                            className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5"
+                        >
+                            <span className="min-w-0">
+                                <span className="font-medium">
+                                    {reset.name}
+                                </span>
+                                <span className="block text-xs text-muted-foreground">
+                                    beantragt von{' '}
+                                    {reset.is_own
+                                        ? 'Ihnen'
+                                        : reset.requested_by}
+                                    , gültig bis {dateNumeric(reset.expires_at)}
+                                </span>
+                            </span>
+                            <span className="flex flex-wrap gap-1">
+                                {!reset.is_own ? (
+                                    <ConfirmButton
+                                        label="Bestätigen"
+                                        ariaLabel={`Zurücksetzen für ${reset.name} bestätigen`}
+                                        title={`Zweiten Faktor von ${reset.name} zurücksetzen?`}
+                                        description="Bitte selbst prüfen, wer fragt. Danach erhält die Person einen Link per Mail und Sie einen Code für sie."
+                                        confirmLabel="Zurücksetzen"
+                                        run={async (action) => {
+                                            const result = await action.run<{
+                                                reset_code: string;
+                                            }>(
+                                                'POST',
+                                                `org/factor-resets/${reset.id}/confirm`,
+                                            );
+                                            if (result?.data) {
+                                                onConfirmed(
+                                                    reset.name,
+                                                    result.data.reset_code,
+                                                );
+                                            }
+
+                                            return result;
+                                        }}
+                                    />
+                                ) : null}
+                                <ConfirmButton
+                                    label={
+                                        reset.is_own
+                                            ? 'Zurückziehen'
+                                            : 'Ablehnen'
+                                    }
+                                    variant="ghost"
+                                    ariaLabel={`Antrag für ${reset.name} ${reset.is_own ? 'zurückziehen' : 'ablehnen'}`}
+                                    title={
+                                        reset.is_own
+                                            ? 'Antrag zurückziehen?'
+                                            : 'Antrag ablehnen?'
+                                    }
+                                    description="Der zweite Faktor bleibt, wie er ist."
+                                    confirmLabel={
+                                        reset.is_own
+                                            ? 'Zurückziehen'
+                                            : 'Ablehnen'
+                                    }
+                                    run={(action) =>
+                                        action.run(
+                                            'DELETE',
+                                            `org/factor-resets/${reset.id}`,
+                                        )
+                                    }
+                                />
+                            </span>
+                        </li>
+                    ))}
+                </ul>
+            </Panel>
+        </Section>
     );
 }
 

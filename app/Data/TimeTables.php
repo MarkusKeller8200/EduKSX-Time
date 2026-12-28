@@ -67,6 +67,9 @@ final class TimeTables
                 'last_login_on' => [self::P, 'Letzte Anmeldung', 'nur das Datum'],
                 'disabled_at' => [self::I, 'Gesperrt am'],
                 'emergency_number' => [self::I, 'Notfallkonto', '1 oder 2; leer bei Konten von Personen'],
+                'factor_link_required_at' => [self::I, 'Zweiter Faktor zurückgesetzt am', 'bis zum neuen Faktor öffnet das Passwort allein nichts'],
+                'access_changed_at' => [self::I, 'Sperre oder Rolle geändert am', 'beendet offene Links und begonnene Anmeldungen'],
+                'email_changed_at' => [self::I, 'E-Mail durch die Administration geändert am', 'sperrt das Zurücksetzen 7 Tage'],
             ]],
             'account_recoveries' => ['kind' => TableKind::Personal, 'table' => ['Eingriff in den Zugang', 'Zurücksetzen durch die Administration', 'erschwert, dass eine Person allein ein Konto übernimmt; gelöscht nach Ablauf der Links'], 'columns' => $person + [
                 'recovery_kind' => [self::I, 'Art', 'was zurückgesetzt wurde', RecoveryKind::class],

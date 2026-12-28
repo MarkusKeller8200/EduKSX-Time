@@ -26,6 +26,8 @@ Geprüft hat jeweils der `privacy-reviewer` in eigenem Kontext, nicht die Stelle
 | P7 | 2026-12-28 | Nachprüfung 36 bis 38 | 37 und 38 erledigt; 36 nach 25 bis 73 Stunden umgehbar, danach Frist auf 7 Tage verlängert | – |
 | P8 | 2026-12-28 | Nachprüfung 36 nach der Verlängerung | teilweise erfüllt, nichts Blockierendes | 39–41 |
 | P9 | 2026-12-28 | Umsetzung Notfallkonten mit `eduksx/core` 0.13.0 (#30) | eine blockierend, danach behoben | 42–44 |
+| P10 | 2026-12-28 | Plan zum Zurücksetzen mit Mail und zweiter Person (#30) | eine blockierend, vor der Umsetzung eingearbeitet | – |
+| P11 | 2026-12-28 | Umsetzung dazu | nicht freigegeben, eine blockierend; danach alle behoben | 45–48 |
 
 Urteile: «unbedenklich», «unbedenklich mit Auflagen» oder «nicht freigeben». Ein Urteil über einen Plan gilt nicht für
 die Umsetzung.
@@ -78,12 +80,16 @@ Ausland durch die Push-Dienste, Verhalten auf echten Handys.
 | 35 | P5 | Hinweis | Eingriffe bleiben in der Historie, Server-Befehle ohne Sperre und Protokoll | keine Historie für `account_recoveries`; Eingriffe auf dem Server sperren für alle und werden protokolliert | 🟢 Erledigt |
 | 36 | P6 | vor dem Echtbetrieb | Passwort-Link und kurzer Rollenwechsel reichen für einen Passkey (Lücke in 20 und 33) | `Recovery::mayEnrollWithPassword` und Sperre, je 7 Tage ab dem gesetzten Passwort (P7), Test in `PasskeyTest` | Im Test |
 | 37 | P6 | vor dem Echtbetrieb | Push in Produktion nicht gesperrt, obwohl Ausland und Freiwilligkeit ungeklärt sind | `TIME_PUSH`, in Produktion aus, Test in `LunchPushTest` | 🟢 Erledigt |
-| 38 | P6 | Hinweis | Alter Link gilt nach Sperren und Entsperren wieder | `Recovery::invalidateLinks`, Test in `PasskeyTest` | 🟢 Erledigt |
-| 39 | P8 | vor dem Echtbetrieb | Nach dem Zurücksetzen des zweiten Faktors genügt bei Konten ohne erhöhte Rechte das Passwort für einen Passkey (ZF5) | #30 | Offen |
-| 40 | P8 | vor dem Echtbetrieb | Nie benutzte Konten und freiwillig eingerichtete Passkeys: ein Merkmal allein genügt | #30, Folgenabschätzung R3 | Offen |
-| 41 | P8 | Hinweis | Sperren beendet begonnene Anmeldungen und geöffnete Einrichtungen nicht in jedem Fall; Passwort-Link ohne Zeilensperre | #30 | Offen |
+| 38 | P6 | Hinweis | Alter Link gilt nach Sperren und Entsperren wieder | `Recovery::version`, Test in `PasskeyTest` | 🟢 Erledigt |
+| 39 | P8 | vor dem Echtbetrieb | Nach dem Zurücksetzen des zweiten Faktors genügt bei Konten ohne erhöhte Rechte das Passwort für einen Passkey (ZF5) | `users.factor_link_required_at`, Test in `FactorResetTest`; P11 bestätigt | 🟢 Erledigt |
+| 40 | P8 | vor dem Echtbetrieb | Nie benutzte Konten und freiwillig eingerichtete Passkeys: ein Merkmal allein genügt | Meldung per Mail mildert es; geschlossen mit der Passkey-Pflicht (PP10, #30), Folgenabschätzung R3 | Offen |
+| 41 | P8 | Hinweis | Sperren beendet begonnene Anmeldungen und geöffnete Einrichtungen nicht in jedem Fall; Passwort-Link ohne Zeilensperre | `Recovery::version`, Zeilensperren beim Passwort und beim Einrichten, Test in `FactorResetTest` | Im Test |
 | 42 | P9 | blockierend | Gestörtes Protokoll verhindert die Meldung zur Anmeldung eines Notfallkontos (NK4) | Meldung zuerst, Test in `EmergencyAccountTest` | Im Test |
 | 43 | P9 | vor dem Echtbetrieb | Nicht versandte Meldungen bleiben unbemerkt, wenn der Planer steht | Warnung unter «System», Test in `EmergencyAccountTest` | Im Test |
 | 44 | P9 | Hinweis | Notfallkonto erreicht `me/step-up` | Route nur für Konten von Personen, Test in `EmergencyAccountTest` | Im Test |
+| 45 | P11 | blockierend | Link per Mail übernimmt den Host der Anfrage und lässt sich fälschen | `SetupLink` nimmt `APP_URL`, Test in `FactorResetTest` | Im Test |
+| 46 | P11 | vor dem Echtbetrieb | Geheimnis des Links im Zugriffsprotokoll des Webservers | `docker/apache.conf`, mit Apache nachgeprüft | Im Test |
+| 47 | P11 | vor dem Echtbetrieb | Befehl des Moduls läuft neben einem offenen Vorgang des Core, ohne Meldungen | mit Mailserver nur `eduksx:zweiter-faktor`; sonst verfallen offene Vorgänge, Meldung an die Person, Test in `FactorResetTest` | Im Test |
+| 48 | P11 | vor dem Echtbetrieb | Eine am selben Tag beendete Zuteilung als vorgesetzte Person hinterlässt keine Spur, danach genügt eine Person | `PeopleController::endSupervisor`, Test in `FactorResetTest` | Im Test |
 
 Schwere: blockierend (vor dem Merge), vor dem Echtbetrieb, Hinweis. Nummern werden nicht neu vergeben.

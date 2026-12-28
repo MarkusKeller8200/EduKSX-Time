@@ -47,7 +47,9 @@ export default function Privacy({
                 <ul>
                     <li>
                         Konto: Name, E-Mail, Rolle, Tag der letzten Anmeldung.
-                        Das Passwort liegt nur als Prüfwert vor.
+                        Das Passwort liegt nur als Prüfwert vor. Ändert sich
+                        etwas an Ihrem Zugang, erhalten Sie eine Mail, wenn die
+                        Schule ihren Mailserver eingerichtet hat.
                     </li>
                     <li>
                         Wenn Sie einen Passkey einrichten: Ihre Bezeichnung, der

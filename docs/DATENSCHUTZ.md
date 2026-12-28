@@ -48,11 +48,12 @@ Das [Verzeichnis der Bearbeitungen](DATENSCHUTZ-VERZEICHNIS.md) und die
 | Konten Ausgetretener, beendete Arbeitsmodelle und Zuordnungen | sobald keine Zeiten mehr aufbewahrt werden | Im Test |
 | Passkeys | bis zum Entfernen, zum Zurücksetzen oder zur Löschung des Kontos | Im Test |
 | Eingriffe der Administration in einen Zugang | 7 Tage, so lange gilt die Vier-Augen-Sperre | Im Test |
+| Vorgänge zum Zurücksetzen des zweiten Faktors | 30 Tage nach dem Abschluss; Link und Code nur als Prüfwert und nur bis dahin | Im Test |
 | CSV-Datei mit Saldo und Ferien | wird nur gelesen, nie gespeichert | Im Test |
 | Gerätesitzungen | enden nach 90 Tagen ohne Benutzung, spätestens nach 12 Monaten; 30 Tage später gelöscht | Im Test |
 | Push-Adresse und Mittagszeit | bis zum Ausschalten, zum Trennen des Geräts oder zum Austritt; nach Ablauf der Gerätesitzung beim nächsten täglichen Löschlauf | Im Test |
 | Ankunft bzw. Verlassen auf dem Gerät | nur das letzte Ereignis; gelöscht beim Ausschalten, nach dem Abmelden beim nächsten Öffnen mit Verbindung | Im Test |
-| Meldungen zu Notfallkonten in der Warteschlange | bis zum Versand; gescheiterte 30 Tage | Im Test |
+| Meldungen zu Konten und Notfallkonten in der Warteschlange | bis zum Versand; gescheiterte 30 Tage | Im Test |
 | Ereignisse (Outbox) | 30 Tage | Im Test |
 | Sicherungen vor dem Start (nur SQLite) | 30 Tage | Im Test |
 | Sicherungen des Servers | durch den Betrieb festzulegen | Offen |
@@ -66,7 +67,7 @@ Rechte stehen in [ROLLEN-RECHTE.md](ROLLEN-RECHTE.md) und werden bei jedem Aufru
 | Punkt | Umsetzung | Status |
 | --- | --- | --- |
 | Anmeldung | Passkey, oder Passwort mit zweitem Faktor für alle Rollen ausser Mitarbeitende | Im Test |
-| Zugang zurücksetzen | Der Link für den zweiten Faktor wirkt nur mit dem Passwort; dieselbe Person setzt innert 7 Tagen nicht beides zurück, neue Administrator:innen warten 24 Stunden. Konten ohne zweiten Faktor schützt das nicht (Folgenabschätzung R3) | Im Test |
+| Zugang zurücksetzen | Link per Mail an die Person und Code persönlich, bei erhöhten Rechten mit zweiter Person; ohne Mailserver ein persönlicher Link, der nur mit dem Passwort wirkt. Bis zum neuen Faktor öffnet das Passwort allein nichts. Dieselbe Person setzt innert 7 Tagen nicht beides zurück, neue Administrator:innen warten 24 Stunden. Konten, die nie einen zweiten Faktor hatten, schützt das nicht (Folgenabschätzung R3) | Im Test |
 | Heikle Schritte | erneute Bestätigung (Konten, Zuordnungen, Impressum) | Im Test |
 | Einsicht in Monate des Teams, Exporte | im Sicherheitsprotokoll | Im Test |
 | Notfallkonten | zwei Konten ohne Person, nur auf dem Server geändert; sehen nur den Betriebsstand, keine Zeiten und Personen. Anmeldungen gehen an zwei Funktionsadressen | Im Test |
@@ -83,6 +84,7 @@ durch die Person dazu:
 | --- | --- | --- | --- |
 | Push-Dienst des Browsers (Apple, Google, Mozilla; Server auch im Ausland) | Person schaltet «Auch bei geschlossener App» ein | Adresse des Geräts, Zeitpunkt, Herkunft vom Server der Schule. Der Inhalt ist verschlüsselt und nennt nur Beginn oder Ende der Mittagspause, ohne Namen und Zeiten. Der Hinweis kommt nur bei eingestempelten Personen; sein Eintreffen lässt also auf Arbeit schliessen | Im Test |
 | Anbieter des Geräts (z. B. Apple, Google, Microsoft) | Person richtet einen Passkey ein, den das Gerät abgleicht | Passkey und Anmeldename (E-Mail). Der Austausch läuft zwischen Gerät und Anbieter, nicht über die Schule. Ein Sicherheitsschlüssel vermeidet ihn | Im Test |
+| Mailserver der Schule | Änderung am Zugang einer Person, wenn eingerichtet | E-Mail der Person, Art der Änderung, beim Zurücksetzen ein Link, der ohne Code oder Passwort nichts öffnet; an die Funktionsadresse nur die Kennung des Vorgangs. Keine Namen, keine handelnde Person | Im Test |
 | Mailserver der Schule | Änderung oder Anmeldung eines Notfallkontos, wenn eingerichtet | zwei Funktionsadressen, Ereignis, Zeitpunkt, Adresse der Installation und «Notfallkonto 1» bzw. «2»; keine Namen | Im Test |
 | swisstopo (Bund, `wmts.geo.admin.ch`) | Schulverwaltung klickt auf «Karte laden» | IP-Adresse und Kartenausschnitt | Im Test |
 

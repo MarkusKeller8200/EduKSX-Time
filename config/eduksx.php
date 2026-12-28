@@ -79,6 +79,9 @@ return [
 
     'schedule' => true,
 
+    // Zurücksetzen des zweiten Faktors: Funktionsadresse für die Kontrolle (KONZEPT-ANMELDUNG ZF7) und Seite hinter dem Link
+    'account_management' => ['contact' => env('EDUKSX_ACCOUNT_CONTACT'), 'link' => 'konto/zweiter-faktor'],
+
     'auth' => [
         'local' => (bool) env('EDUKSX_AUTH_LOCAL', true),
         // kurze Sitzung (30 Minuten Leerlauf) überall, wo fremde Zeiten oder Konten sichtbar sind

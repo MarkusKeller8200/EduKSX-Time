@@ -122,6 +122,8 @@ Route::middleware(['auth', 'throttle:api'])->group(function (): void {
                 Route::post('users/{id}/setup-link', 'setupLink');
                 Route::post('users/{id}/two-factor-link', 'twoFactorLink');
                 Route::delete('users/{id}/two-factor', 'resetTwoFactor');
+                Route::post('factor-resets/{id}/confirm', 'confirmReset')->whereUuid('id')->middleware('can:accounts.reset_factor');
+                Route::delete('factor-resets/{id}', 'rejectReset')->whereUuid('id')->middleware('can:accounts.reset_factor');
             });
         });
     });

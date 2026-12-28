@@ -2,6 +2,7 @@
 
 namespace App\Http;
 
+use App\Auth\FactorResets;
 use App\Enums\AnnualCategory;
 use App\Enums\BookingKind;
 use App\Enums\ClockState;
@@ -317,6 +318,7 @@ final class Present
             'email' => $user->email,
             'role' => $user->role->value,
             'has_two_factor' => $user->hasTwoFactor(),
+            'needs_factor_link' => FactorResets::mustUseLink($user),
             'is_active' => $user->isActive(),
             'last_login_on' => $user->last_login_on !== null ? substr($user->last_login_on, 0, 10) : null,
             'lock_version' => $user->lock_version,

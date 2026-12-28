@@ -3,12 +3,14 @@
 namespace App\Providers;
 
 use App\Auth\Accounts;
+use App\Auth\ManagedUsers;
 use App\Data\TimeTables;
 use App\Models\User;
 use App\Support\CurrentUser;
 use App\Support\InstanceSettings;
 use Carbon\CarbonImmutable;
 use EduKSX\Core\Access\Abilities;
+use EduKSX\Core\Accounts\ManagedAccounts;
 use EduKSX\Core\Auth\LocalLogin;
 use EduKSX\Core\Data\DataChanges;
 use EduKSX\Core\Data\DataClasses;
@@ -28,6 +30,7 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->bind(ManagedAccounts::class, ManagedUsers::class);
         $this->app->afterResolving(Settings::class, function (Settings $settings): void {
             LocalLogin::register($settings);
             InstanceSettings::define($settings);

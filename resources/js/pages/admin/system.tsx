@@ -74,8 +74,8 @@ export default function System(props: Props) {
                 </Panel>
             </Section>
             <Section
-                title="Notfallkonten"
-                description="Zwei Konten ohne Person für den Ausfall der Anmeldung. Eingerichtet und geändert werden sie nur auf dem Server."
+                title="Notfallkonten und Meldungen"
+                description="Zwei Konten ohne Person für den Ausfall der Anmeldung, eingerichtet und geändert nur auf dem Server. Dazu der Versand von Meldungen."
             >
                 <Panel>
                     <ul className="divide-y divide-border">

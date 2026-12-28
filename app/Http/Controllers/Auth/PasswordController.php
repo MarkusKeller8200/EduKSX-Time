@@ -2,18 +2,21 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Auth\FactorResets;
 use App\Auth\Recovery;
 use App\Auth\SecondFactor;
 use App\Auth\Sessions;
 use App\Auth\SetupLink;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\MailDelivery;
 use EduKSX\Core\Auth\LocalLogin;
 use EduKSX\Core\Auth\PasswordRules;
 use EduKSX\Core\Data\Actor;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -31,15 +34,20 @@ class PasswordController extends Controller
 
     public function store(Request $request, string $user): RedirectResponse
     {
-        $account = SetupLink::account($request, $user);
-        $isNew = $account->last_login_on === null;
-        $this->change($account, $request->validate(['password' => ['required', 'string', 'confirmed', PasswordRules::rule($account->needsTwoFactor())]])['password']);
-        Recovery::passwordSet($account);
+        [$account, $isNew] = DB::transaction(function () use ($request, $user): array {
+            User::query()->whereKey($user)->lockForUpdate()->value('id');   // zuerst sperren: Der Link gilt nur einmal, auch bei zwei gleichzeitigen Anfragen
+            $account = SetupLink::account($request, $user);
+            $isNew = $account->last_login_on === null;
+            $this->change($account, $request->validate(['password' => ['required', 'string', 'confirmed', PasswordRules::rule($account->needsTwoFactor())]])['password']);
+            Recovery::passwordSet($account);
+
+            return [$account, $isNew];
+        });
 
         Auth::guard('web')->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
-        if (! $isNew || $account->hasTwoFactor()) {
+        if (! $isNew || $account->hasTwoFactor() || FactorResets::mustUseLink($account)) {
             // ein Link allein genügt nie für Passwort und Passkey eines bestehenden Kontos
             return redirect()->route('login')->with('status', 'Passwort gesetzt. Bitte melden Sie sich an.');
         }
@@ -69,6 +77,7 @@ class PasswordController extends Controller
     {
         $user->update(['password' => $password, 'passkey_notice_at' => $user->hasPasskey() ? now() : null]);
         Sessions::endEverywhere($user, $user, $keepSession);
+        MailDelivery::notify($user, 'password_changed');
         LocalLogin::log('password.reset', $user->organization_id, new Actor('user', $user->id));
     }
 

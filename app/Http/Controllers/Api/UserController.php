@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Auth\FactorResets;
 use App\Auth\Recovery;
 use App\Auth\Sessions;
 use App\Auth\SetupLink;
@@ -10,6 +11,7 @@ use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Http\Present;
 use App\Models\User;
+use App\Support\MailDelivery;
 use EduKSX\Core\Auth\LocalLogin;
 use EduKSX\Core\Data\Actor;
 use EduKSX\Core\Http\CursorPagination;
@@ -58,13 +60,16 @@ class UserController extends Controller
             }
             $roleChanged = $data['role'] !== $user->role->value;
             $isAdminRevoked = $roleChanged && $user->role === Role::Admin;
-            $user->update($data);
+            $previousEmail = $user->email;
+            $user->update([...$data, ...($roleChanged ? ['access_changed_at' => now()] : []), ...($isEmailChanged ? ['email_changed_at' => now()] : [])]);
             if ($isEmailChanged) {
                 Recovery::record($user, RecoveryKind::Password, $this->me());
                 $this->log('account.email_changed', $user);
+                MailDelivery::notify($user, 'email_changed', address: $previousEmail);
             }
             if ($isAdminRevoked) {
                 Recovery::record($user, RecoveryKind::AdminRevoked, $this->me());
+                FactorResets::withdrawBy($user);
             }
             if ($roleChanged && $user->role === Role::Admin) {
                 Recovery::record($user, RecoveryKind::AdminGranted, $this->me());
@@ -88,10 +93,10 @@ class UserController extends Controller
             if ($user->id === $this->me()->id) {
                 throw new ProblemException(409, 'own_account', 'Das eigene Konto lässt sich nicht sperren.');
             }
-            $user->update(['disabled_at' => $data['is_active'] ? null : now()]);
+            $user->update(['disabled_at' => $data['is_active'] ? null : now(), 'access_changed_at' => now()]);
             if (! $data['is_active']) {
                 Sessions::endEverywhere($user, $this->me());
-                Recovery::invalidateLinks($user, $this->me());
+                FactorResets::withdrawBy($user);
             }
             $this->log($data['is_active'] ? 'account.enabled' : 'account.disabled', $user);
 
@@ -107,12 +112,16 @@ class UserController extends Controller
             Recovery::assertAllowed($user, $this->me(), RecoveryKind::Password);
             Recovery::record($user, RecoveryKind::Password, $this->me());
             $this->log('account.setup_link', $user);
+            MailDelivery::notify($user, 'password_link');
 
             return $this->json(['setup_link' => SetupLink::for($user)]);
         });
     }
 
-    /** Link zum Einrichten des zweiten Faktors; wirkt nur zusammen mit dem Passwort der Person (ZF5). */
+    /**
+     * Link zum ersten Einrichten des zweiten Faktors; wirkt nur zusammen mit dem Passwort der Person (ZF5). Mit Mailserver geht er
+     * direkt an die Person, sonst wird er persönlich übergeben.
+     */
     public function twoFactorLink(Request $request, string $id): JsonResponse
     {
         return DB::transaction(function () use ($request, $id): JsonResponse {
@@ -120,28 +129,83 @@ class UserController extends Controller
             if ($user->hasTwoFactor()) {
                 throw new ProblemException(409, 'already_set_up', 'Dieses Konto hat schon einen zweiten Faktor. Bitte zuerst zurücksetzen.');
             }
+            if (FactorResets::mustUseLink($user)) {
+                // sonst ersetzte dieser Link den Code und die zweite Person
+                if (FactorResets::byMail()) {
+                    throw new ProblemException(409, 'reset_again', 'Der zweite Faktor wurde zurückgesetzt. Ist der Link aus der Mail abgelaufen, bitte nochmals zurücksetzen.');
+                }
+                $this->assertPersonalReset($user);
+            }
             Recovery::assertAllowed($user, $this->me(), RecoveryKind::SecondFactor);
+            Recovery::assertAddressSettled($user);
             Recovery::record($user, RecoveryKind::SecondFactor, $this->me());
             $this->log('mfa.setup_link', $user);
+            $link = SetupLink::forSecondFactor($user);
+            if (MailDelivery::isConfigured()) {
+                MailDelivery::notify($user, 'factor_link', $link);
+                $link = null;
+            }
 
-            return $this->json(['two_factor_link' => SetupLink::forSecondFactor($user)]);
+            return $this->json(['two_factor_link' => $link]);
         });
     }
 
     /** Zweiten Faktor zurücksetzen (KONZEPT-ANMELDUNG §3c): nie für das eigene oder ein gleichrangiges Konto. */
-    public function resetTwoFactor(Request $request, string $id): JsonResponse
+    public function resetTwoFactor(Request $request, FactorResets $resets, string $id): JsonResponse
     {
+        if (FactorResets::byMail()) {
+            $user = DB::transaction(function () use ($request, $id): User {
+                $user = $this->account($request, $id);
+                $this->assertLowerRank($user);
+
+                return $user;
+            });
+            $result = $resets->request($request, $user, $this->me());
+            $user->refresh();
+
+            return $this->json([...Present::user($user), 'reset_status' => $result['status'], 'reset_code' => $result['code'], 'two_factor_link' => null], 200, $user);
+        }
+
         return DB::transaction(function () use ($request, $id): JsonResponse {
             $user = $this->account($request, $id);
-            if ($user->id === $this->me()->id || $user->role === Role::Admin) {
-                throw new ProblemException(409, 'server_only', 'Für dieses Konto geht das nur auf dem Server: php artisan time:zweiten-faktor-zuruecksetzen');
-            }
+            $this->assertLowerRank($user);
+            $this->assertPersonalReset($user);
             Recovery::assertAllowed($user, $this->me(), RecoveryKind::SecondFactor);
+            Recovery::assertAddressSettled($user);
             Recovery::resetSecondFactor($user, $this->me());
             $this->log('mfa.reset', $user);
 
-            return $this->json([...Present::user($user), 'two_factor_link' => SetupLink::forSecondFactor($user)], 200, $user);
+            return $this->json([...Present::user($user), 'reset_status' => 'issued', 'reset_code' => null, 'two_factor_link' => SetupLink::forSecondFactor($user)], 200, $user);
         });
+    }
+
+    /** Als zweite Person bestätigen; danach geht der Link an die betroffene Person. */
+    public function confirmReset(Request $request, FactorResets $resets, string $id): JsonResponse
+    {
+        return $this->json(['reset_code' => $resets->confirm($request, $id, $this->me())]);
+    }
+
+    /** Antrag ablehnen oder zurückziehen. */
+    public function rejectReset(Request $request, FactorResets $resets, string $id): JsonResponse
+    {
+        $resets->reject($request, $id);
+
+        return $this->noContent();
+    }
+
+    private function assertLowerRank(User $user): void
+    {
+        if ($user->id === $this->me()->id || Recovery::wasAdministrator($user)) {
+            throw new ProblemException(409, 'server_only', 'Für dieses Konto geht das nur auf dem Server: php artisan '.(FactorResets::byMail() ? 'eduksx:zweiter-faktor' : 'time:zweiten-faktor-zuruecksetzen'));
+        }
+    }
+
+    /** Ohne Mail an die Person und Funktionsadresse gibt es keine zweite Person; erhöhte Rechte brauchen dann den Server (PP6). */
+    private function assertPersonalReset(User $user): void
+    {
+        if (Recovery::isPrivileged($user)) {
+            throw new ProblemException(409, 'server_only', 'Dieses Konto hat oder hatte vor Kurzem erhöhte Rechte. Zurücksetzen geht hier nur mit Mailserver und Funktionsadresse, sonst auf dem Server: php artisan time:zweiten-faktor-zuruecksetzen');
+        }
     }
 
     /** Mit Zeilensperre, damit gleichzeitige Eingriffe die Vier-Augen-Sperre nicht umgehen. */

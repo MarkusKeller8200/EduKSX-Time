@@ -3,6 +3,7 @@
 namespace App\Auth;
 
 use App\Models\User;
+use App\Support\MailDelivery;
 use EduKSX\Core\Auth\LocalLogin;
 use EduKSX\Core\Auth\RecoveryCodes;
 use EduKSX\Core\Auth\StepUp;
@@ -45,7 +46,7 @@ final class SecondFactor
     /** `$mayEnroll` nur nach einem Link der Administration: Ein Passwort allein richtet keinen zweiten Faktor ein (ZF5). */
     public static function begin(Request $request, User $user, bool $mayEnroll = false): void
     {
-        $request->session()->put(self::PENDING, ['id' => $user->id, 'at' => now()->getTimestamp(), 'may_enroll' => $mayEnroll, 'recovery' => Recovery::latestId($user)]);
+        $request->session()->put(self::PENDING, ['id' => $user->id, 'at' => now()->getTimestamp(), 'may_enroll' => $mayEnroll, 'recovery' => Recovery::version($user)]);
     }
 
     public static function pendingUser(Request $request): ?User
@@ -58,7 +59,7 @@ final class SecondFactor
         $user = User::query()->find($pending['id']);
 
         // ein Eingriff der Administration, auch Sperren und Entsperren, beendet eine begonnene Anmeldung
-        return $user?->isActive() && ($pending['recovery'] ?? null) === Recovery::latestId($user) ? $user : null;
+        return $user?->isActive() && ($pending['recovery'] ?? null) === Recovery::version($user) ? $user : null;
     }
 
     /** Konto, das im ersten Schritt der Anmeldung einen zweiten Faktor einrichten darf; nie, wenn schon einer besteht. */
@@ -149,7 +150,8 @@ final class SecondFactor
             return null;
         }
         $request->session()->forget(self::SETUP);
-        $user->forceFill(['two_factor_secret' => $secret, 'two_factor_last_step' => $step, 'two_factor_confirmed_at' => now()])->save();
+        $user->forceFill(['two_factor_secret' => $secret, 'two_factor_last_step' => $step, 'two_factor_confirmed_at' => now(), 'factor_link_required_at' => null])->save();
+        MailDelivery::notify($user, 'factor_added');
         LocalLogin::log('mfa.enabled', $user->organization_id, new Actor('user', $user->id));
 
         return self::renewRecoveryCodes($user);
