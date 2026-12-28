@@ -27,7 +27,7 @@ final class AuthenticateStamping
         OrganizationContext::set($device['user']->organization_id);
         $response = $next($request);
         if ($device['renew']) {
-            $response->headers->setCookie(DeviceSessions::cookie((string) $request->cookies->get(DeviceSessions::cookieName())));
+            $response->headers->setCookie(DeviceSessions::cookie((string) $request->cookies->get(DeviceSessions::cookieName()), $device['session']->expires_at));
         }
 
         return $response;

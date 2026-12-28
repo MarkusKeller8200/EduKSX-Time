@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Auth\Recovery;
 use App\Auth\SecondFactor;
 use App\Auth\Sessions;
 use App\Http\Controllers\Controller;
@@ -77,6 +78,8 @@ class PasskeyController extends Controller
             $this->requireFresh($request);
         } elseif ($user->needsTwoFactor()) {
             throw ProblemException::common(403, 'forbidden', 'Dafür braucht es einen Link der Administration.');
+        } elseif (! Recovery::mayEnrollWithPassword($user)) {
+            throw ProblemException::common(403, 'forbidden', 'Die Administration hat vor Kurzem Ihr Passwort zurückgesetzt oder Ihre E-Mail geändert. Einen Passkey können Sie drei Tage danach einrichten.');
         } else {
             $request->validate(['current_password' => ['required', 'string', 'current_password']], ['current_password' => 'Das Passwort stimmt nicht.']);
         }

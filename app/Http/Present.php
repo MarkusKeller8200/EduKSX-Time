@@ -83,6 +83,7 @@ final class Present
             'account_key' => substr(hash_hmac('sha256', 'time-queue|'.$user->id, (string) config('app.key')), 0, 32),
             'via_device' => $viaDevice,
             'is_device_connected' => $isConnected,
+            'is_push_available' => (bool) config('time.push.enabled'),
             'server_time' => self::instant($now),
             'state' => $state->value,
             'last_booking' => $last !== null ? self::booking($last) : null,

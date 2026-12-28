@@ -83,7 +83,9 @@ nach 30 Tagen löscht sie der tägliche Löschlauf.
 
 ### Regelmässige Aufgaben
 
-Der Container führt sie selbst aus. `time:mittagshinweise` läuft werktags über Mittag jede Minute und sendet die Hinweise an
+Der Container führt sie selbst aus. In Produktion sind Hinweise bei geschlossener App ausgeschaltet, bis die Schule die Bekanntgabe ins Ausland und
+die Freiwilligkeit geklärt hat (KONZEPT-PLATTFORM 4.2); `TIME_PUSH=true` schaltet sie ein, auf einem Testserver sofort.
+`time:mittagshinweise` läuft werktags über Mittag jede Minute und sendet die Hinweise an
 Personen, die sie eingeschaltet haben. Dafür braucht der Server HTTPS nach aussen zu `fcm.googleapis.com`,
 `*.push.apple.com` und `*.push.services.mozilla.com`, und die Stempel-App muss über HTTPS laufen. Fehlt der Schlüssel
 `web-push.json`, entsteht beim Start ein neuer; danach schaltet jede Person die Hinweise einmal neu ein.

@@ -82,17 +82,21 @@ class UserController extends Controller
     public function setActive(Request $request, string $id): JsonResponse
     {
         $data = $request->validate(['is_active' => ['required', 'boolean']]);
-        $user = $this->account($request, $id);
-        if ($user->id === $this->me()->id) {
-            throw new ProblemException(409, 'own_account', 'Das eigene Konto lässt sich nicht sperren.');
-        }
-        $user->update(['disabled_at' => $data['is_active'] ? null : now()]);
-        if (! $data['is_active']) {
-            Sessions::endEverywhere($user, $this->me());
-        }
-        $this->log($data['is_active'] ? 'account.enabled' : 'account.disabled', $user);
 
-        return $this->json(Present::user($user), 200, $user);
+        return DB::transaction(function () use ($request, $id, $data): JsonResponse {
+            $user = $this->account($request, $id);
+            if ($user->id === $this->me()->id) {
+                throw new ProblemException(409, 'own_account', 'Das eigene Konto lässt sich nicht sperren.');
+            }
+            $user->update(['disabled_at' => $data['is_active'] ? null : now()]);
+            if (! $data['is_active']) {
+                Sessions::endEverywhere($user, $this->me());
+                Recovery::invalidateLinks($user, $this->me());
+            }
+            $this->log($data['is_active'] ? 'account.enabled' : 'account.disabled', $user);
+
+            return $this->json(Present::user($user), 200, $user);
+        });
     }
 
     /** Neuer Einrichtungslink, z. B. nach einem vergessenen Passwort. */

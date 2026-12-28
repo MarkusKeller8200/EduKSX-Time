@@ -36,6 +36,8 @@ type Props = {
     passkeys: Passkey[];
     hasTotp: boolean;
     needsTwoFactor: boolean;
+    /** Kurz nach einem Eingriff der Administration, siehe Recovery::mayEnrollWithPassword */
+    isEnrollmentPaused: boolean;
     isPasskeyNotice: boolean;
     recoveryCodesLeft: number;
 };
@@ -45,6 +47,7 @@ export default function PasskeySection({
     passkeys,
     hasTotp,
     needsTwoFactor,
+    isEnrollmentPaused,
     isPasskeyNotice,
     recoveryCodesLeft,
 }: Props) {
@@ -62,6 +65,13 @@ export default function PasskeySection({
                     Ihre Aufgabe verlangt einen zweiten Faktor. Bitte verlangen
                     Sie bei der Administration einen Link zum Einrichten. Bis
                     dahin sehen Sie nur Ihre eigenen Zeiten.
+                </Alert>
+            ) : isEnrollmentPaused ? (
+                <Alert variant="info">
+                    Die Administration hat vor Kurzem Ihr Passwort zurückgesetzt
+                    oder Ihre E-Mail geändert. Einen Passkey oder zweiten Faktor
+                    können Sie drei Tage danach einrichten. War das nicht Ihr
+                    Wunsch? Bitte melden Sie sich bei der Schulleitung.
                 </Alert>
             ) : (
                 <>
@@ -106,7 +116,7 @@ export default function PasskeySection({
             {hasTotp ? (
                 <p>✓ Code aus der Authenticator-App eingerichtet</p>
             ) : null}
-            {!hasFactor && !needsTwoFactor ? (
+            {!hasFactor && !needsTwoFactor && !isEnrollmentPaused ? (
                 <a
                     href="/anmelden/einrichten"
                     className="w-fit underline underline-offset-4"

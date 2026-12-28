@@ -22,12 +22,14 @@ Geprüft hat jeweils der `privacy-reviewer` in eigenem Kontext, nicht die Stelle
 | P3 | 2026-12-24 | Plan Passkeys (#15) | unbedenklich mit Auflagen, eine blockierend | 18–25 |
 | P4 | 2026-12-24 | Umsetzung Passkeys (#15), Saldo und Ferien per CSV, NFC-Tag (#16); Nachprüfung 1–22, 24 und 25 | unbedenklich mit Auflagen, nichts Blockierendes | 26–30 |
 | P5 | 2026-12-24 | Nachprüfung 6, 7, 13 und 18 bis 30 | nicht freigegeben, eine blockierend; danach behoben | 31–35 |
+| P6 | 2026-12-28 | Nachprüfung 20 und 31 bis 35; Umsetzung Höchstdauer der Gerätesitzung (#32) | #32 unbedenklich; 20 und 33 nicht erledigt, danach behoben | 36–38 |
 
 Urteile: «unbedenklich», «unbedenklich mit Auflagen» oder «nicht freigeben». Ein Urteil über einen Plan gilt nicht für
 die Umsetzung.
 
-**Nachprüfungen P4 und P5:** 1 bis 19, 21, 22 und 24 bis 30 sind am Code als behoben bestätigt; 27 galt nur für SQLite, siehe 31.
-20 hatte Restlücken, daraus sind 32 bis 34 entstanden. 20 und 31 bis 35 sind behoben und warten auf die nächste Nachprüfung.
+**Nachprüfungen P4 bis P6:** 1 bis 19, 21, 22 und 24 bis 30 sind am Code als behoben bestätigt; 27 galt nur für SQLite, siehe 31.
+20 hatte Restlücken, daraus sind 32 bis 34 entstanden. P6 bestätigt 31, 32, 34 und 35 am Code;
+20 und 33 liessen sich über einen Rollenwechsel umgehen, siehe 36.
 
 **Nicht geprüft:** Hosting und Verträge, Rechtsgrundlage und Fristen im Personalrecht, Vorabkontrolle (Issue #3), Bekanntgabe ins
 Ausland durch die Push-Dienste, Verhalten auf echten Handys.
@@ -66,10 +68,13 @@ Ausland durch die Push-Dienste, Verhalten auf echten Handys.
 | 28 | P4 | vor dem Echtbetrieb | Sperre merkt sich nur den letzten Eingriff | Tabelle `account_recoveries` mit allen Eingriffen, auch E-Mail, Test in `PasskeyTest` | 🟢 Erledigt |
 | 29 | P4 | vor dem Echtbetrieb | Administration herabstufen und dann zurücksetzen | Entzug sperrt beides 24 Stunden, Test in `PasskeyTest` | 🟢 Erledigt |
 | 30 | P4 | Hinweis | Angaben zum Zurücksetzen ohne Frist | `time:loeschfristen` löscht sie nach Ablauf der Links | 🟢 Erledigt |
-| 31 | P5 | blockierend | Links scheitern auf PostgreSQL (`max` auf UUID) | sortierte Abfrage, Tests auf PostgreSQL 18 | Im Test |
-| 32 | P5 | vor dem Echtbetrieb | Selbst angelegtes Zweitkonto der Administration umgeht die Sperre | 24 Stunden Wartefrist nach Erteilen der Rolle, Test in `PasskeyTest`; Bestätigung durch eine zweite Person: #30 | Im Test |
+| 31 | P5 | blockierend | Links scheitern auf PostgreSQL (`max` auf UUID) | sortierte Abfrage, Tests auf PostgreSQL 18 | 🟢 Erledigt |
+| 32 | P5 | vor dem Echtbetrieb | Selbst angelegtes Zweitkonto der Administration umgeht die Sperre | 24 Stunden Wartefrist nach Erteilen der Rolle, Test in `PasskeyTest`; Bestätigung durch eine zweite Person: #30 | 🟢 Erledigt |
 | 33 | P5 | vor dem Echtbetrieb | Passwort-Link reicht für den Passkey eines bestehenden Kontos ohne Faktor | nur vor der ersten Anmeldung, Test in `PasskeyTest`; Restrisiko in der Folgenabschätzung R3 | Im Test |
-| 34 | P5 | vor dem Echtbetrieb | Gleichzeitige Eingriffe umgehen die Sperre | Transaktion mit Zeilensperre in `UserController` | Im Test |
-| 35 | P5 | Hinweis | Eingriffe bleiben in der Historie, Server-Befehle ohne Sperre und Protokoll | keine Historie für `account_recoveries`; Eingriffe auf dem Server sperren für alle und werden protokolliert | Im Test |
+| 34 | P5 | vor dem Echtbetrieb | Gleichzeitige Eingriffe umgehen die Sperre | Transaktion mit Zeilensperre in `UserController` | 🟢 Erledigt |
+| 35 | P5 | Hinweis | Eingriffe bleiben in der Historie, Server-Befehle ohne Sperre und Protokoll | keine Historie für `account_recoveries`; Eingriffe auf dem Server sperren für alle und werden protokolliert | 🟢 Erledigt |
+| 36 | P6 | vor dem Echtbetrieb | Passwort-Link und kurzer Rollenwechsel reichen für einen Passkey (Lücke in 20 und 33) | `Recovery::mayEnrollWithPassword`, 72 Stunden, Test in `PasskeyTest` | Im Test |
+| 37 | P6 | vor dem Echtbetrieb | Push in Produktion nicht gesperrt, obwohl Ausland und Freiwilligkeit ungeklärt sind | `TIME_PUSH`, in Produktion aus, Test in `LunchPushTest` | Im Test |
+| 38 | P6 | Hinweis | Alter Link gilt nach Sperren und Entsperren wieder | `Recovery::invalidateLinks`, Test in `PasskeyTest` | Im Test |
 
 Schwere: blockierend (vor dem Merge), vor dem Echtbetrieb, Hinweis. Nummern werden nicht neu vergeben.

@@ -6,7 +6,13 @@ import AuthLayout from '@/layouts/auth-layout';
 const INSTALLATION_KEY = 'eduksx-time:installation';
 
 /** Dieses Gerät fürs Stempeln verbinden (TI4): Es darf danach stempeln und den heutigen Tag zeigen, sonst nichts. */
-export default function ConnectDevice({ days }: { days: number }) {
+export default function ConnectDevice({
+    days,
+    months,
+}: {
+    days: number;
+    months: number;
+}) {
     const form = useForm({ installation_id: '', label: suggestLabel() });
     const submit = (event: FormEvent): void => {
         event.preventDefault();
@@ -29,8 +35,9 @@ export default function ConnectDevice({ days }: { days: number }) {
                     und Team brauchen weiterhin die Anmeldung.
                 </li>
                 <li>
-                    Die Verbindung läuft nach {days} Tagen ohne Stempeln ab.
-                    Trennen können Sie sie jederzeit unter «Konto».
+                    Die Verbindung läuft nach {days} Tagen ohne Stempeln ab,
+                    spätestens nach {months} Monaten. Dann melden Sie sich neu
+                    an. Trennen können Sie sie jederzeit unter «Konto».
                 </li>
                 <li>
                     Bitte nur eigene Geräte verbinden, keine gemeinsam

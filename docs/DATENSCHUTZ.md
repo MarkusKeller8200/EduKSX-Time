@@ -49,8 +49,8 @@ Das [Verzeichnis der Bearbeitungen](DATENSCHUTZ-VERZEICHNIS.md) und die
 | Passkeys | bis zum Entfernen, zum Zurücksetzen oder zur Löschung des Kontos | Im Test |
 | Eingriffe der Administration in einen Zugang | bis die Links abgelaufen sind (72 Stunden) | Im Test |
 | CSV-Datei mit Saldo und Ferien | wird nur gelesen, nie gespeichert | Im Test |
-| Gerätesitzungen | enden nach 90 Tagen ohne Benutzung, 30 Tage später gelöscht | Im Test |
-| Push-Adresse und Mittagszeit | bis zum Ausschalten, zum Trennen des Geräts oder zum Ablauf der Gerätesitzung | Im Test |
+| Gerätesitzungen | enden nach 90 Tagen ohne Benutzung, spätestens nach 12 Monaten; 30 Tage später gelöscht | Im Test |
+| Push-Adresse und Mittagszeit | bis zum Ausschalten, zum Trennen des Geräts oder zum Austritt; nach Ablauf der Gerätesitzung beim nächsten täglichen Löschlauf | Im Test |
 | Ankunft bzw. Verlassen auf dem Gerät | nur das letzte Ereignis; gelöscht beim Ausschalten, nach dem Abmelden beim nächsten Öffnen mit Verbindung | Im Test |
 | Ereignisse (Outbox) | 30 Tage | Im Test |
 | Sicherungen vor dem Start (nur SQLite) | 30 Tage | Im Test |
@@ -105,3 +105,4 @@ Information: Seite «Datenschutz» in der Anwendung. Offen: Besprechung mit den 
 | ----- | ----- | --------- | ------ |
 | 2026-12-24 | Mittagshinweise bei geschlossener App | Ja, per Push mit neutralem Text | Markus Keller, Kachel; #26 |
 | 2026-12-24 | Standort | Nur auf dem Gerät auswerten, bei offener App; native App später (#29) | Markus Keller, Antwort im Chat; #27 |
+| 2026-12-28 | Gerätesitzung | Höchstens 12 Monate, danach neu anmelden; 90 Tage ohne Benutzung gelten weiter | Projektverantwortliche:r, Kachel; #32 |

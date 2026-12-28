@@ -24,6 +24,8 @@ export type Reminders = {
     change: (change: Partial<Omit<ReminderSettings, 'pushAccount'>>) => void;
     permission: Permission;
     push: PushState | 'busy';
+    /** Lässt die Schule Hinweise bei geschlossener App zu? */
+    hasPush: boolean;
     changePush: (isOn: boolean) => void;
     /** Fällig und noch nicht geschlossen */
     due: Reminder | null;
@@ -44,8 +46,12 @@ export function useReminders(stamping: Stamping): Reminders {
     const refreshed = useRef<string | null>(null);
     const due = view ? dueReminder(view, settings, now) : null;
     const key = due?.key;
+    const hasPush = status?.is_push_available === true;
     const wantsPush =
-        settings.isOn && account !== null && settings.pushAccount === account;
+        hasPush &&
+        settings.isOn &&
+        account !== null &&
+        settings.pushAccount === account;
 
     useEffect(() => {
         window.addEventListener('pointerdown', unlockSound);
@@ -118,6 +124,7 @@ export function useReminders(stamping: Stamping): Reminders {
         },
         permission,
         push,
+        hasPush,
         changePush: (isOn) => {
             if (!isOn || !account) {
                 store({ ...settings, pushAccount: null });

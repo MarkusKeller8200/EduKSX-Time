@@ -23,13 +23,16 @@ class PushController extends Controller
         $device = $this->device($request);
 
         return $this->json([
-            'public_key' => VapidKeys::read()['publicKey'] ?? null,
+            'public_key' => config('time.push.enabled') ? VapidKeys::read()['publicKey'] ?? null : null,
             'is_active' => $device !== null && PushSubscription::query()->where('device_session_id', $device->id)->exists(),
         ]);
     }
 
     public function update(Request $request): JsonResponse
     {
+        if (! config('time.push.enabled')) {
+            throw new ProblemException(409, 'push_disabled', 'Hinweise bei geschlossener App sind auf dieser Installation ausgeschaltet.');
+        }
         $data = $request->validate([
             'endpoint' => ['required', 'string', 'max:2000', function (string $attribute, mixed $value, \Closure $fail): void {
                 if (! is_string($value) || ! PushSender::isAllowed($value)) {

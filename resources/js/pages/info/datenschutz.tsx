@@ -4,13 +4,19 @@ type Imprint = Record<
     'operator' | 'address' | 'contact' | 'privacy_contact',
     string | null
 >;
-type Props = { imprint: Imprint; retentionMonths: number; deviceDays: number };
+type Props = {
+    imprint: Imprint;
+    retentionMonths: number;
+    deviceDays: number;
+    deviceMonths: number;
+};
 
 /** Datenschutzerklärung der Instanz (W6). Ändert mit jeder Funktion, die Personendaten anders bearbeitet. */
 export default function Privacy({
     imprint,
     retentionMonths,
     deviceDays,
+    deviceMonths,
 }: Props) {
     return (
         <InfoLayout
@@ -131,11 +137,13 @@ export default function Privacy({
                     </li>
                     <li>
                         Verbundene Geräte: Ohne Benutzung endet die Verbindung
-                        nach {deviceDays} Tagen.
+                        nach {deviceDays} Tagen, sonst spätestens nach{' '}
+                        {deviceMonths} Monaten. Dann melden Sie sich neu an.
                     </li>
                     <li>
                         Mittagshinweise bei geschlossener App: bis Sie sie
-                        ausschalten oder das Gerät trennen.
+                        ausschalten, das Gerät trennen oder die Verbindung
+                        endet.
                     </li>
                 </ul>
             </InfoSection>
@@ -163,8 +171,9 @@ export default function Privacy({
                     wann. Schalten Sie die Hinweise aus, ist auch das gelöscht.
                     Nach dem Abmelden geschieht das beim nächsten Öffnen mit
                     Verbindung. Startet die App Ihre Zeit selbst, entsteht eine
-                    gewöhnliche Buchung ohne Hinweis auf den Standort. Nur wer
-                    als Schulverwaltung einen Arbeitsort erfasst, kann dafür den
+                    gewöhnliche Buchung ohne Hinweis auf den Standort. Ihre Zeit
+                    entspricht dann ungefähr Ihrer Ankunft. Nur wer als
+                    Schulverwaltung einen Arbeitsort erfasst, kann dafür den
                     eigenen Standort als Ort der Schule speichern.
                 </p>
             </InfoSection>

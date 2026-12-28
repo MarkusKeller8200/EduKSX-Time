@@ -46,6 +46,27 @@ final class Recovery
     }
 
     /**
+     * Darf die Person ihren ersten zweiten Faktor freiwillig mit dem Passwort einrichten? Nicht, solange ein fremder
+     * Passwort-Link oder eine fremde Änderung der E-Mail nachwirkt: Sonst übernähme eine einzelne Person der Administration
+     * ein Konto, auch mit einem kurzen Wechsel der Rolle (Auflagen 20, 33). Das Anlegen des Kontos zählt nicht.
+     */
+    public static function mayEnrollWithPassword(User $user): bool
+    {
+        return ! AccountRecovery::query()->where('user_id', $user->id)->where('recovery_kind', RecoveryKind::Password)
+            ->where('recovered_at', '>', self::expiredBefore())->where('recovered_at', '>', CarbonImmutable::instance($user->created_at)->addMinute())->exists();
+    }
+
+    /** Offene Links für dieses Konto entwerten, z. B. beim Sperren; nach dem Entsperren gelten sie nicht wieder. */
+    public static function invalidateLinks(User $user, User $by): void
+    {
+        $latest = AccountRecovery::query()->where('user_id', $user->id)->whereIn('recovery_kind', [RecoveryKind::Password, RecoveryKind::SecondFactor])
+            ->where('recovered_at', '>', self::expiredBefore())->latest('recovered_at')->first();
+        if ($latest !== null) {
+            self::record($user, $latest->recovery_kind, $by);
+        }
+    }
+
+    /**
      * Eingriff merken; ältere Links für dieses Konto gelten danach nicht mehr (SetupLink). Ohne Eintrag in der Historie:
      * Die Angaben sollen mit der Sperre verschwinden, das Sicherheitsprotokoll hält den Vorgang fest.
      */

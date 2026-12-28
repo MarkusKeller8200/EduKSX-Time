@@ -31,11 +31,14 @@ return [
     'device' => [
         'cookie' => 'eduksx_time_device',
         'lifetime_days' => (int) env('TIME_DEVICE_LIFETIME_DAYS', 90),
+        'max_months' => 12,                     // AN19: danach neu anmelden, auch bei täglicher Benutzung
         'max_per_user' => 5,
     ],
 
     // Mittagshinweise bei geschlossener App (TIM-F-18): Schlüssel der Instanz und zugelassene Dienste (Google, Mozilla, Apple)
     'push' => [
+        // In Produktion aus, bis Bekanntgabe ins Ausland und Freiwilligkeit geklärt sind (KONZEPT-PLATTFORM 4.2)
+        'enabled' => (bool) env('TIME_PUSH', ! in_array(env('APP_ENV', 'production'), ['production', 'prod'], true)),
         'key_file' => storage_path('app/private/web-push.json'),
         'hosts' => ['fcm.googleapis.com', '*.push.services.mozilla.com', '*.push.apple.com'],
     ],

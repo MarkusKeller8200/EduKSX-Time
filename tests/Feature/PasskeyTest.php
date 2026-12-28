@@ -345,6 +345,49 @@ final class PasskeyTest extends TimeTestCase
         $this->postJson("/api/v1/org/users/{$user->id}/setup-link", [], $etag($user))->assertOk();
     }
 
+    /** Auflagen 20 und 33: Ein kurzer Wechsel der Rolle macht aus dem Passwort-Link keinen Passkey. */
+    public function test_rollenwechsel_umgeht_die_sperre_nicht(): void
+    {
+        $etag = fn (User $of): array => ['If-Match' => sprintf('"%s.%d"', $of->id, $of->fresh()?->lock_version)];
+        $admin = $this->person(Role::Admin);
+        $user = $this->person(Role::Editor);
+        $user->update(['two_factor_secret' => null, 'two_factor_confirmed_at' => null, 'two_factor_recovery_codes' => null]);
+        $this->travel(2)->days();
+        $this->signIn($admin);
+        $role = fn (string $role): TestResponse => $this->putJson("/api/v1/org/users/{$user->id}", ['name' => $user->name, 'email' => $user->email, 'role' => $role], $etag($user));
+        foreach ([true, false] as $isLinkFirst) {
+            $this->signIn($admin);
+            $steps = [fn () => $this->postJson("/api/v1/org/users/{$user->id}/setup-link", [], $etag($user))->assertOk(), fn () => $role('reader')->assertOk()];
+            foreach ($isLinkFirst ? $steps : array_reverse($steps) as $step) {
+                $step();
+            }
+            $this->signIn($user->fresh(), false);
+            $this->postJson('/anmelden/einrichten/passkey/optionen', ['current_password' => self::PASSWORD])->assertForbidden();
+            $this->withHeaders(['Accept' => 'text/html'])->get('/anmelden/einrichten')->assertRedirect('/konto');
+            $this->withHeaders(['Accept' => 'application/json'])->travel(71)->hours();
+            $this->signIn($user->fresh(), false);
+            $this->postJson('/anmelden/einrichten/passkey/optionen', ['current_password' => self::PASSWORD])->assertForbidden();
+            $this->travel(2)->hours();
+            $this->postJson('/anmelden/einrichten/passkey/optionen', ['current_password' => self::PASSWORD])->assertOk();
+            $this->signIn($admin);
+            $role('editor')->assertOk();
+        }
+    }
+
+    /** Sperren entwertet offene Links endgültig, auch wenn das Konto danach wieder offen ist. */
+    public function test_link_gilt_nach_dem_entsperren_nicht_mehr(): void
+    {
+        $etag = fn (User $of): array => ['If-Match' => sprintf('"%s.%d"', $of->id, $of->fresh()?->lock_version)];
+        $user = $this->person();
+        $this->signIn($this->person(Role::Admin));
+        $link = (string) $this->postJson("/api/v1/org/users/{$user->id}/setup-link", [], $etag($user))->assertOk()->json('setup_link');
+        $this->travel(1)->minutes();
+        foreach ([false, true] as $isActive) {
+            $this->putJson("/api/v1/org/users/{$user->id}/active", ['is_active' => $isActive], $etag($user))->assertOk();
+        }
+        $this->withHeaders(['Accept' => 'text/html'])->get($link)->assertForbidden();
+    }
+
     /** Auflagen 33 und 35: Der Passwort-Link öffnet bei einem benutzten Konto keinen Passkey; der Server sperrt für alle. */
     public function test_link_allein_genuegt_nicht_fuer_ein_bestehendes_konto(): void
     {

@@ -13,7 +13,7 @@ Mitarbeitende erfassen ihre Arbeitszeit einfach mit dem Handy. Die App lässt si
 Soll, Ist und Saldo. In späteren Schritten folgen Abwesenheiten, Korrekturen, Monatsübersicht mit Ferien und der Monatsabschluss
 mit Visum. EduKSX-Time kann Zeiten auch aus einem externen System übernehmen.
 
-**Nichtziele:** keine Lohnabrechnung, keine Einsatz- und Pensenplanung (→ `staffing` im Repo EduKSX-Planner), kein Stundenplan
+**Nichtziele:** keine Lohnabrechnung, keine Einsatz- und Pensenplanung (→ `staffing` im Repo EduKSX-Staffing), kein Stundenplan
 (→ `timetable`), keine Überwachung von Standort, Gerät oder Leistung.
 
 ## 2. Ablauf
@@ -48,7 +48,7 @@ aus ──Kommen──► ein ──Pause──► pause ──Pause beenden─�
 | TI1 | Womit beginnen? | installierbare Mobil-App zum Ein- und Ausstempeln, der Rest folgt später | BESCHLOSSEN 17.11.2026 | Erledigt 🟢 |
 | TI2 | Gesetzliche Pause | nach 5 Stunden Arbeit 30 Minuten, zählt nicht als Arbeitszeit; alle gestempelten Pausen des Tages, auch spätere und die laufende, reduzieren sie, ab 30 Minuten entfällt sie | BESCHLOSSEN 17.11.2026; Abgleich mit dem Personalrecht ZU PRÜFEN | Im Test |
 | TI3 | Für wen? | stufenweise: zuerst Verwaltung, Betreuung und Assistenzen, später Lehrpersonen mit Jahresarbeitszeit nach Berufsauftrag | BESCHLOSSEN 24.12.2026 (Kachel) | Erledigt 🟢 |
-| TI4 | Sitzung auf dem Handy | lange, widerrufbare Gerätesitzung nur fürs Stempeln und den heutigen Tag; alles andere nach AN5 (8 Stunden, höchstens 12). Ausnahme zu AN5, in EduKSX-Architektur nachzuführen | BESCHLOSSEN 24.12.2026 (Kachel) | Im Test |
+| TI4 | Sitzung auf dem Handy | lange, widerrufbare Gerätesitzung nur fürs Stempeln und den heutigen Tag; alles andere nach AN5 (8 Stunden, höchstens 12). Sie endet nach 90 Tagen ohne Benutzung, spätestens nach 12 Monaten. Ausnahme zu AN5 nach AN19 | BESCHLOSSEN 24.12.2026, Höchstdauer 28.12.2026 (Kacheln) | Im Test |
 | TI5 | Stempeln per NFC-Tag | Einfacher Tag: Die Adresse auf dem Tag öffnet die Stempel-App mit «Kommen» oder «Gehen» zum Bestätigen. Er beweist keine Anwesenheit und enthält keine Kennung | BESCHLOSSEN 24.12.2026 (Kachel) | Im Test |
 | TI6 | Buchungshistorie aus der bisherigen Zeiterfassung | nur Saldovortrag und Ferienguthaben zum Stichtag, als CSV für alle Personen mit Vorschau; keine alten Buchungen | BESCHLOSSEN 24.12.2026 (Kachel) | Im Test |
 | TI7 | Wer ist «vorgesetzt»? | Zuordnung je Person mit Beginn und Ende, gepflegt von der Schulverwaltung | BESCHLOSSEN 24.12.2026 (Kachel) | Im Test |
@@ -61,7 +61,7 @@ Die Architektur wurde nach dem Prototyp weiterentwickelt. Diese Punkte sind im K
 | --- | --- | --- | --- |
 | Zielgruppe Lehrpersonen offen | stufenweise nach TI3 | Kachel 24.12.2026 | Erledigt 🟢 |
 | Langlebige Sitzung für die ganze App (TIM-NF-06) | nur fürs Stempeln nach TI4 | Kachel 24.12.2026 | Erledigt 🟢 |
-| Pensum aus «EduKSX-Staffing» | unverändert Modul `staffing`, es liegt neu im Repo EduKSX-Planner | Kachel 24.12.2026 | Erledigt 🟢 |
+| Pensum aus «EduKSX-Staffing» | Modul `staffing` im Repo EduKSX-Staffing (Modulregister, ersetzt den Stand vom 24.12.2026) | EduKSX-Architektur#421, 28.12.2026 | Erledigt 🟢 |
 | Feiertage und Ferien aus Core | Ferien und unterrichtsfreie Tage aus `planner`, Schuljahr aus `connect` | #112, #115 | Erledigt 🟢 |
 | Anmeldung nur über EduKSX-Ident, keine lokalen Konten | Lokales Login ist Standard in jedem Modul, Erwachsene mit Passkey (AN1, AN13); vor dem Echtbetrieb OIDC mit dem Mandanten der Schule (AN12); Ident ist ein weiterer Anbieter | [KONZEPT-ANMELDUNG](https://github.com/MarkusKeller8200/EduKSX-Architektur/blob/main/docs/KONZEPT-ANMELDUNG.md) | Erledigt 🟢 |
 | Personen, Organisation und Schuljahre aus EduKSX-Core | `core` ist nur eine Bibliothek ohne Daten. Personen, Klassen und Schuljahr führt `connect`, Konten und Rollen `ident`. Bis `connect` produktiv ist, darf ein eigenständiges Modul Stammdaten befristet selbst führen, mit `platform_id` | [MODULE-UEBERSICHT](https://github.com/MarkusKeller8200/EduKSX-Architektur/blob/main/docs/MODULE-UEBERSICHT.md), #135 | Erledigt 🟢 |
@@ -83,7 +83,7 @@ Die Architektur wurde nach dem Prototyp weiterentwickelt. Diese Punkte sind im K
 | TIM-F-07 | Offline stempeln; Buchungen werden mit Verbindung übertragen, Kennzeichen je Buchung; keine Doppelbuchungen. | MUSS | Offline | Im Test |
 | TIM-F-08 | Verlauf: Woche und letzte 14 Tage mit Zeiten, Ist und Saldo. | MUSS | Verlauf | Im Test |
 | TIM-F-09 | Installierbar (Manifest, Icons, Hinweis iPhone), hell/dunkel, «Bewegung reduzieren» beachtet. | MUSS | PWA | Im Test |
-| TIM-F-10 | Arbeitsmodell je Person (Pensum, Arbeitstage, abweichendes Tagessoll), übernommen aus dem freigegebenen Pensum aus dem Modul `staffing` (Repo EduKSX-Planner). | MUSS | Person, Pensum | In Arbeit |
+| TIM-F-10 | Arbeitsmodell je Person (Pensum, Arbeitstage, abweichendes Tagessoll), übernommen aus dem freigegebenen Pensum aus dem Modul `staffing` (Repo EduKSX-Staffing). | MUSS | Person, Pensum | In Arbeit |
 | TIM-F-11 | Abwesenheiten (Ferien, Krankheit, Unfall, Weiterbildung, Militär, Urlaub) beantragen und bewilligen; Soll gilt als erfüllt. | SOLL | «Folgt» | Im Test |
 | TIM-F-12 | Buchungen korrigieren bzw. ergänzen per Antrag mit Begründung, Bestätigung durch vorgesetzte Person. | SOLL | «Folgt» | Im Test |
 | TIM-F-13 | Monatsübersicht mit Zeitsaldo (Vortrag) und Ferienguthaben. | SOLL | «Folgt» | Im Test |
@@ -101,7 +101,7 @@ Die Architektur wurde nach dem Prototyp weiterentwickelt. Diese Punkte sind im K
 | TIM-NF-01 | Buchungs-ID wird auf dem Gerät erzeugt; Übertragung idempotent (gleiche ID = gleiche Buchung). | MUSS | Im Test |
 | TIM-NF-02 | Buchungen werden nie überschrieben (Storno/Korrektur mit Verweis) – vollständige Nachvollziehbarkeit. | MUSS | Im Test |
 | TIM-NF-03 | Zeitprüfung: Gerätezeit gegen Serverzeit, Abweichung > 5 Min. wird markiert; keine Buchungen in der Zukunft. | MUSS | Im Test |
-| TIM-NF-04 | Kein Standort auf dem Server; die Position wertet nur das Gerät aus und speichert keine Koordinaten (Abweichung BESCHLOSSEN 2026-12-24, Nachführung in [EduKSX-Architektur#424](https://github.com/MarkusKeller8200/EduKSX-Architektur/issues/424)). Keine Gerätekennung ausser einer App-Installations-ID; keine Leistungsüberwachung. | MUSS | Im Test |
+| TIM-NF-04 | Kein Standort auf dem Server; die Position wertet nur das Gerät aus und speichert keine Koordinaten (KONZEPT-PLATTFORM 4.2). Startet die App die Zeit selbst, entspricht die Buchung ungefähr der Ankunft; das steht vor dem Einschalten. Keine Gerätekennung ausser einer App-Installations-ID; keine Leistungsüberwachung. | MUSS | Im Test |
 | TIM-NF-05 | Stempeln < 300 ms Antwort, App startet offline < 1 s. | SOLL | Im Test |
 | TIM-NF-06 | Anmeldung nach KONZEPT-ANMELDUNG. Fürs Stempeln eine lange, je Gerät widerrufbare Sitzung mit kleinstem Recht (stempeln, heutiger Tag); Verlauf, Anträge und Verwaltung verlangen eine normale Anmeldung (TI4). | MUSS | Im Test |
 
@@ -128,7 +128,7 @@ offen war, ist die Umsetzung so gewählt, dass sie sich später ohne Verlust än
 | --- | --- | --- | --- | --- |
 | Pausenregel (TI2) | Stufen je Regel (`break_steps`), Vorgabe 5 h → 30 Min. | Abgleich mit dem Personalrecht (#17) | ZU PRÜFEN | Im Test |
 | Anmeldung (TIM-NF-06, AN13) | Passkey mit PIN, Finger oder Gesicht (§3a), daneben E-Mail und Passwort mit zweitem Faktor (Passkey oder TOTP); 8 Wiederherstellungscodes; Vier-Augen-Sperre von 24 Stunden beim Zurücksetzen (ZF6) (#15) | Pflicht und Frist, Ausnahmen, Notfallkonten und Meldungen per Mail (PP7, PP10, ZF4, ZF7), siehe unten; OIDC der Schule | OFFEN | Im Test |
-| Gerätesitzung (TI4) | 90 Tage ab letzter Benutzung, höchstens 5 Geräte, widerrufbar, nur stempeln und heutiger Tag | Ausnahme zu AN5 in EduKSX-Architektur nachführen; Test #10 | BESCHLOSSEN | Im Test |
+| Gerätesitzung (TI4) | 90 Tage ab letzter Benutzung, höchstens 12 Monate ab dem Verbinden (#32), höchstens 5 Geräte, widerrufbar, nur stempeln und heutiger Tag | Höchstdauer in AN19 nachführen ([EduKSX-Architektur#474](https://github.com/MarkusKeller8200/EduKSX-Architektur/issues/474)); Test #35 | BESCHLOSSEN | Im Test |
 | Historie (TI6) | Saldovortrag und Ferienguthaben zum Stichtag, von Hand oder als CSV mit Vorschau (#16) | Abstimmung mit dem bisherigen System (TIM-P-09) | BESCHLOSSEN | Im Test |
 | Vorgesetzte Person (TI7) | Zuordnung je Person mit Beginn und Ende, gepflegt von der Schulverwaltung | – | BESCHLOSSEN | Im Test |
 | Korrektur (TIM-F-12) | Antrag für einen ganzen Tag mit allen Buchungen, Original bleibt als Storno | – | EMPFOHLEN | Im Test |
@@ -166,7 +166,7 @@ Das Modul versendet keine Mails und hat noch keine Notfallkonten (#30). Bis dahi
 
 | Partner | Richtung | Inhalt |
 | --- | --- | --- |
-| `staffing` (Repo EduKSX-Planner) | ← | Pensum und Arbeitsmodell aus dem Ereignis `staffing.release.employed` bzw. der freigegebenen Planung |
+| `staffing` (Repo EduKSX-Staffing) | ← | Pensum und Arbeitsmodell aus dem Ereignis `staffing.release.employed` bzw. der freigegebenen Planung |
 | `connect` | ← | Personen, Schuljahr |
 | `planner` | ← | Ferien, Feiertage, unterrichtsfreie Tage |
 | `sign` | ↔ | Monatsvisum als Signaturanfrage (freiwillig) |
@@ -242,6 +242,7 @@ die Chats des Projekts «EduKSX-Prototyp» bis 15.12.2026.
 
 ## 10. Verlauf
 
+- 2026-12-28: Gerätesitzung höchstens 12 Monate, `staffing` im Repo EduKSX-Staffing, Standort und Push nach KONZEPT-PLATTFORM 4.2 (#32).
 - 2026-12-24: TIM-F-18 um Push ergänzt (#26), TIM-F-19 Arbeitsorte neu (#27), TIM-NF-04 nach dem Entscheid von Markus Keller
   angepasst: Standort nur auf dem Gerät. Eine native App mit Erkennung im Hintergrund folgt später (#29).
 - 2026-12-24: TIM-F-18 Mittagshinweise ergänzt (#25).

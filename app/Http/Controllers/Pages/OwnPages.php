@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Pages;
 
+use App\Auth\Recovery;
 use App\Http\Controllers\Controller;
 use App\Http\Present;
 use App\Models\Absence;
@@ -90,6 +91,7 @@ class OwnPages extends Controller
             'account' => Present::user($user),
             'needsTwoFactor' => $user->needsTwoFactor(),
             'hasTotp' => $user->hasTotp(),
+            'isEnrollmentPaused' => ! $user->hasTwoFactor() && ! Recovery::mayEnrollWithPassword($user),
             'passkeys' => Passkeys::forOwner($user->id),
             'isPasskeyNotice' => $user->passkey_notice_at !== null,
             'recoveryCodesLeft' => count($user->two_factor_recovery_codes ?? []),

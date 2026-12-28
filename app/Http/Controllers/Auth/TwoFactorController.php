@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Auth\Recovery;
 use App\Auth\SecondFactor;
 use App\Auth\SetupLink;
 use App\Http\Controllers\Controller;
@@ -120,7 +121,7 @@ class TwoFactorController extends Controller
             return SecondFactor::enrollingUser($request);
         }
 
-        return $user->hasTwoFactor() || $user->needsTwoFactor() ? null : $user;
+        return $user->hasTwoFactor() || $user->needsTwoFactor() || ! Recovery::mayEnrollWithPassword($user) ? null : $user;
     }
 
     /** @param  \Closure(): bool  $check */

@@ -93,6 +93,19 @@ final class LunchPushTest extends TimeTestCase
         $this->assertSame(0, PushSubscription::query()->count());
     }
 
+    public function test_ausgeschaltet_nimmt_und_behaelt_keine_adresse(): void
+    {
+        $this->connected();
+        $this->getJson('/api/v1/me/status')->assertJsonPath('is_push_available', true);
+        $this->putJson('/api/v1/me/push-subscription', $this->input())->assertNoContent();
+        config(['time.push.enabled' => false]);
+        $this->getJson('/api/v1/me/status')->assertJsonPath('is_push_available', false);
+        $this->getJson('/api/v1/me/push-subscription')->assertOk()->assertJsonPath('public_key', null);
+        $this->putJson('/api/v1/me/push-subscription', $this->input())->assertConflict()->assertJsonPath('code', 'push_disabled');
+        $this->artisan('time:mittagshinweise')->assertSuccessful();
+        $this->assertSame(0, PushSubscription::query()->count());
+    }
+
     public function test_nur_zugelassene_push_dienste(): void
     {
         $this->connected();
@@ -116,6 +129,18 @@ final class LunchPushTest extends TimeTestCase
         $this->signIn($user);
         $this->deleteJson('/api/v1/me/devices/'.DeviceSession::query()->value('id'))->assertNoContent();
         $this->assertSame(0, PushSubscription::query()->count());
+    }
+
+    public function test_loeschlauf_entfernt_die_adresse_abgelaufener_geraete(): void
+    {
+        $this->connected();
+        $this->putJson('/api/v1/me/push-subscription', $this->input())->assertNoContent();
+        $this->artisan('time:loeschfristen', ['--ausfuehren' => true])->assertSuccessful();
+        $this->assertSame(1, PushSubscription::query()->count());
+        DeviceSession::query()->update(['expires_at' => now()->subMinute()]);
+        $this->artisan('time:loeschfristen', ['--ausfuehren' => true])->assertSuccessful();
+        $this->assertSame(0, PushSubscription::query()->count());
+        $this->assertSame(1, DeviceSession::query()->count());
     }
 
     public function test_ausschalten_und_aufgegebene_adresse(): void

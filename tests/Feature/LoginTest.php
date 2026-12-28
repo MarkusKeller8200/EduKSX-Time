@@ -6,6 +6,7 @@ use App\Auth\SetupLink;
 use App\Enums\Role;
 use App\Models\DeviceSession;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use EduKSX\Core\Auth\Totp;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
@@ -125,6 +126,28 @@ final class LoginTest extends TimeTestCase
         }
 
         DeviceSession::query()->withoutGlobalScopes()->firstOrFail()->update(['revoked_at' => now()]);
+        $this->getJson('/api/v1/me/status')->assertUnauthorized();
+    }
+
+    public function test_geraetesitzung_endet_spaetestens_nach_zwoelf_monaten(): void
+    {
+        $this->at('2027-01-12 08:00');
+        $this->login($this->person());
+        $token = (string) $this->post('/geraete/verbinden', ['installation_id' => (string) Str::uuid7(), 'label' => 'Mein Handy'])->getCookie('eduksx_time_device', false)?->getValue();
+        $this->post('/abmelden');
+        $this->withUnencryptedCookie('eduksx_time_device', $token)->withCredentials()->withHeaders(['Accept' => 'application/json']);
+        foreach (['2027-03-30', '2027-06-15', '2027-09-01', '2027-11-15'] as $date) {
+            $this->app['auth']->forgetGuards();
+            $this->at("{$date} 08:00");
+            $response = $this->getJson('/api/v1/me/status')->assertOk()->assertJsonPath('via_device', true);
+        }
+        // regelmässige Benutzung verlängert nur bis zur Höchstdauer (AN19), im Cookie und auf dem Server
+        $limit = CarbonImmutable::parse('2028-01-12 08:00', 'Europe/Zurich')->getTimestamp();
+        $this->assertSame($limit, DeviceSession::query()->withoutGlobalScopes()->firstOrFail()->expires_at->getTimestamp());
+        $this->assertSame($limit, $response->getCookie('eduksx_time_device', false)?->getExpiresTime());
+        $this->at('2028-01-12 07:59');
+        $this->getJson('/api/v1/me/status')->assertOk();
+        $this->at('2028-01-12 08:00');
         $this->getJson('/api/v1/me/status')->assertUnauthorized();
     }
 

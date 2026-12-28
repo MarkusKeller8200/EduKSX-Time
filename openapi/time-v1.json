@@ -7751,6 +7751,10 @@
             "type": "boolean",
             "description": "Dieses Gerät ist für das Stempeln mit diesem Konto verbunden"
           },
+          "is_push_available": {
+            "type": "boolean",
+            "description": "Hinweise bei geschlossener App sind auf dieser Installation zugelassen"
+          },
           "server_time": {
             "type": "string",
             "format": "date-time"
@@ -7819,6 +7823,7 @@
           "account_key",
           "via_device",
           "is_device_connected",
+          "is_push_available",
           "server_time",
           "state",
           "last_booking",
