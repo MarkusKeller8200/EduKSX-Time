@@ -30,28 +30,32 @@ Route::get('/anmelden/passwort/{user}', [PasswordController::class, 'show'])->wh
 Route::post('/anmelden/passwort/{user}', [PasswordController::class, 'store'])->whereUuid('user')->middleware('throttle:login')->name('password.store');
 Route::get('/anmelden/zweiter-faktor/{user}', [TwoFactorController::class, 'link'])->whereUuid('user')->middleware('throttle:login')->name('two-factor.link');
 // zweiter Faktor einrichten: im ersten Schritt der Anmeldung oder angemeldet unter «Konto»
-Route::get('/anmelden/einrichten', [TwoFactorController::class, 'setup'])->name('two-factor.setup');
-Route::post('/anmelden/einrichten', [TwoFactorController::class, 'confirm'])->middleware('throttle:login')->name('two-factor.confirm');
-Route::controller(PasskeyController::class)->prefix('/anmelden/einrichten/passkey')->middleware('throttle:login')->group(function (): void {
-    Route::post('/optionen', 'registrationOptions')->block(5, 5);
-    Route::post('/', 'register')->block(5, 5);
+Route::middleware('personal')->group(function (): void {
+    Route::get('/anmelden/einrichten', [TwoFactorController::class, 'setup'])->name('two-factor.setup');
+    Route::post('/anmelden/einrichten', [TwoFactorController::class, 'confirm'])->middleware('throttle:login')->name('two-factor.confirm');
+    Route::controller(PasskeyController::class)->prefix('/anmelden/einrichten/passkey')->middleware('throttle:login')->group(function (): void {
+        Route::post('/optionen', 'registrationOptions')->block(5, 5);
+        Route::post('/', 'register')->block(5, 5);
+    });
 });
 
 Route::middleware('auth')->group(function (): void {
     Route::post('/abmelden', [LoginController::class, 'destroy'])->name('logout');
     Route::get('/anmelden/wiederherstellung', [TwoFactorController::class, 'codes'])->name('two-factor.codes');
-    Route::put('/konto/passwort', [PasswordController::class, 'update'])->middleware('throttle:login')->name('password.update');
-    Route::controller(PasskeyController::class)->prefix('/konto')->middleware('throttle:login')->group(function (): void {
-        Route::post('/bestaetigung/optionen', 'stepUpOptions')->block(5, 5);
-        Route::post('/bestaetigung', 'stepUp')->block(5, 5);
-        Route::post('/passkeys/geprueft', 'acknowledge');
-        Route::put('/passkeys/{id}', 'rename')->whereUuid('id');
-        Route::delete('/passkeys/{id}', 'destroy')->whereUuid('id');
-        Route::post('/wiederherstellungscodes', 'recoveryCodes');
+    Route::middleware('personal')->group(function (): void {
+        Route::put('/konto/passwort', [PasswordController::class, 'update'])->middleware('throttle:login')->name('password.update');
+        Route::controller(PasskeyController::class)->prefix('/konto')->middleware('throttle:login')->group(function (): void {
+            Route::post('/bestaetigung/optionen', 'stepUpOptions')->block(5, 5);
+            Route::post('/bestaetigung', 'stepUp')->block(5, 5);
+            Route::post('/passkeys/geprueft', 'acknowledge');
+            Route::put('/passkeys/{id}', 'rename')->whereUuid('id');
+            Route::delete('/passkeys/{id}', 'destroy')->whereUuid('id');
+            Route::post('/wiederherstellungscodes', 'recoveryCodes');
+        });
+        Route::post('/anmelden/einrichten/schluessel', [TwoFactorController::class, 'start'])->middleware('throttle:login')->name('two-factor.start');
+        Route::get('/geraete/verbinden', [DeviceController::class, 'create'])->name('devices.create');
+        Route::post('/geraete/verbinden', [DeviceController::class, 'store'])->name('devices.store');
     });
-    Route::post('/anmelden/einrichten/schluessel', [TwoFactorController::class, 'start'])->middleware('throttle:login')->name('two-factor.start');
-    Route::get('/geraete/verbinden', [DeviceController::class, 'create'])->name('devices.create');
-    Route::post('/geraete/verbinden', [DeviceController::class, 'store'])->name('devices.store');
 
     Route::controller(OwnPages::class)->middleware('can:own_time.read')->group(function (): void {
         Route::get('/verlauf', 'history')->name('history');

@@ -8,8 +8,8 @@ use Illuminate\Support\Facades\URL;
 
 /**
  * Links der Administration, signiert, befristet und an das bisherige Passwort sowie den letzten Eingriff in den Zugang
- * gebunden: Jedes Zurücksetzen macht ältere Links ungültig. Sie werden persönlich übergeben; das Modul versendet keine
- * Mails.
+ * gebunden: Jedes Zurücksetzen macht ältere Links ungültig. Sie werden persönlich übergeben, nicht
+ * per Mail.
  *
  * - Einrichtungslink: neues Konto oder vergessenes Passwort; nach dem Setzen ungültig.
  * - Link für den zweiten Faktor: wirkt nur zusammen mit dem Passwort der Person (KONZEPT-ANMELDUNG §3c ZF5) und nur,
@@ -35,7 +35,7 @@ final class SetupLink
     public static function account(Request $request, string $id, string $route = 'password.setup'): User
     {
         $user = $request->hasValidSignature() ? User::query()->find($id) : null;
-        abort_unless($user !== null && $user->isActive() && hash_equals(self::version($route, $user), (string) $request->query('v')), 403, 'Der Link ist abgelaufen oder wurde schon benutzt.');
+        abort_unless($user !== null && $user->isActive() && ! $user->isEmergency() && hash_equals(self::version($route, $user), (string) $request->query('v')), 403, 'Der Link ist abgelaufen oder wurde schon benutzt.');
 
         return $user;
     }

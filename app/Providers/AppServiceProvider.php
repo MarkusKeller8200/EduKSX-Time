@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Auth\Accounts;
 use App\Data\TimeTables;
 use App\Models\User;
 use App\Support\CurrentUser;
@@ -14,6 +15,7 @@ use EduKSX\Core\Data\DataClasses;
 use EduKSX\Core\Data\Descriptions;
 use EduKSX\Core\Data\Purposes;
 use EduKSX\Core\Database\TableKinds;
+use EduKSX\Core\Federation\Federation;
 use EduKSX\Core\Settings\Settings;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -42,6 +44,7 @@ class AppServiceProvider extends ServiceProvider
         Descriptions::define(TimeTables::descriptions());
         Purposes::define(TimeTables::purposes());
 
+        Federation::accountsUsing(new Accounts);
         DataChanges::resolveActorUsing(CurrentUser::actor(...));
         Abilities::registerGates(fn (mixed $user): array => $user instanceof User ? $user->roleNames() : []);
 

@@ -108,7 +108,7 @@ class HandleInertiaRequests extends Middleware
 
         return [
             'organization' => (string) Organization::query()->whereKey($user->organization_id)->value('name'),
-            'roleLabel' => $user->role->label(),
+            'roleLabel' => $user->roleLabel(),
             'openDecisions' => $isLead ? $this->openDecisions($user) : 0,
         ];
     }

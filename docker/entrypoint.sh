@@ -10,7 +10,7 @@ mkdir -p storage/app/database storage/app/private storage/app/backups storage/fr
     storage/framework/sessions storage/framework/views storage/logs
 
 # Geheimnisse aus Dateien (Docker Secrets): NAME_FILE=/pfad setzt NAME
-for name in $(env | sed -n 's/^\(APP_KEY\|DB_PASSWORD\|EDUKSX_METRICS_TOKEN\)_FILE=.*/\1/p'); do
+for name in $(env | sed -n 's/^\(APP_KEY\|DB_PASSWORD\|MAIL_PASSWORD\|EDUKSX_METRICS_TOKEN\)_FILE=..*/\1/p'); do
     file="$(printenv "${name}_FILE")"
     [ -r "$file" ] || { melden "${name}_FILE ist nicht lesbar." >&2; exit 1; }
     export "$name=$(tr -d '\r\n' < "$file")"

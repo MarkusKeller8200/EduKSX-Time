@@ -49,6 +49,12 @@ Siehe [PROJEKTSTAND.md](PROJEKTSTAND.md) › «Offen bzw. geplant». Alle offene
 Neueste oben. Je Sitzung: Datum und Zeit, Thema, umgesetzte Issues, Entscheide (mit Datum), Offenes. Ältere Sitzungen
 gelegentlich gekürzt nach `PROJEKTSTAND-ARCHIV.md` verschieben.
 
+### Sitzung 2026-12-28 – Notfallkonten
+
+- Umgesetzt aus #30: `eduksx/core` 0.13.0, zwei Notfallkonten (`app/Auth/Accounts.php`), Mailversand über den Planer.
+- Offen aus #30: Auflagen 39 bis 41, Meldungen und zweite Person beim Zurücksetzen (`Accounts\AccountManagement` des Core), Passkey-Pflicht.
+- Nicht getestet: echter Mailserver.
+
 ### Sitzung 2026-12-28 – Gerätesitzung und Nachprüfung Datenschutz
 
 - Umgesetzt: #32 (Höchstdauer 12 Monate, Push in Produktion aus, Konzept nachgeführt); aus #35 die Nachprüfung P6 mit den

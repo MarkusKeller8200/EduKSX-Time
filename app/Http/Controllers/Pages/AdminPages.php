@@ -23,6 +23,7 @@ use App\Support\InstanceSettings;
 use App\Time\LocalTime;
 use Carbon\CarbonImmutable;
 use EduKSX\Core\Data\Actor;
+use EduKSX\Core\Federation\EmergencyAccess;
 use EduKSX\Core\Module;
 use EduKSX\Core\Security\SecurityLog;
 use Illuminate\Http\Request;
@@ -158,8 +159,28 @@ class AdminPages extends Controller
             // lief er noch nie, zählt die Zeit seit der Einrichtung
             'isRetentionOverdue' => CarbonImmutable::parse($lastRun ?? (string) Organization::query()->min('created_at'))->lt(now()->subDays(2)),
             'openEvents' => DB::table('outbox_events')->whereNull('delivered_at')->count(),
+            'emergencyAccounts' => $this->emergencyAccounts(),
             'settings' => InstanceSettings::forForm(),
         ]);
+    }
+
+    /**
+     * Stand der Notfallkonten und Fehler beim Versand (NK5), samt fehlendem Mailserver.
+     *
+     * @return list<array{status: 'ok'|'warning'|'error', text: string}>
+     */
+    private function emergencyAccounts(): array
+    {
+        $rows = array_map(fn (array $row): array => ['status' => $row[0], 'text' => $row[1]], EmergencyAccess::health());
+        if (in_array(config('mail.default'), ['log', 'array', null], true)) {
+            $rows[] = ['status' => 'warning', 'text' => 'Kein Mailserver eingerichtet: Meldungen zu Notfallkonten kommen nicht an.'];
+        }
+
+        if (DB::table('jobs')->where('created_at', '<', now()->subMinutes(10)->getTimestamp())->exists()) {
+            $rows[] = ['status' => 'warning', 'text' => 'Meldungen warten seit mehr als zehn Minuten auf den Versand. Bitte den Planer prüfen.'];
+        }
+
+        return $rows;
     }
 
     /** @return list<array{id: string, name: string, status: string, status_label: string, closing: array<string, mixed>|null}> */

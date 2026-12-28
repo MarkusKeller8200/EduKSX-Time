@@ -5,6 +5,7 @@
 | - reader = Mitarbeitende: nur die eigenen Zeiten
 | - editor = Schulverwaltung: Regeln, Arbeitsmodelle, Ferien und Monatssummen, aber keine einzelnen Buchungen (TIM-P-03)
 | - admin  = Konten und Betrieb
+| - emergency = Notfallkonto 1 und 2, nur technische Rechte
 | - supervisor = vorgesetzte Person, folgt aus der Zuordnung (TI7) und gilt nur für das eigene Team
 | Matrix: docs/ROLLEN-RECHTE.md (php artisan eduksx:rollen-rechte).
 */
@@ -27,6 +28,8 @@ return [
         'reader' => ['own_time.read', 'own_time.write', 'time_rules.read'],
         'editor' => ['reader', 'time_rules.write', 'people.read_schedules', 'people.write_schedules', 'month_closings.read_totals'],
         'admin' => ['editor', 'accounts.manage', 'system.read', 'system.write'],
+        // Notfallkonten (KONZEPT-ROLLEN MX10): Betriebsstand, keine Zeiten, keine Konten, keine Vergabe
+        'emergency' => ['system.read'],
         'supervisor' => ['team_time.read_team', 'team_time.decide'],
     ],
 ];

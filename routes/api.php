@@ -52,7 +52,7 @@ Route::middleware(['auth', 'throttle:api'])->group(function (): void {
             Route::delete('annual-work-entries/{id}', 'destroyAnnualEntry');
             Route::delete('devices/{id}', 'revokeDevice');
         });
-        Route::post('step-up', 'stepUp');
+        Route::post('step-up', 'stepUp')->middleware('personal');
     });
 
     Route::prefix('org/team')->middleware('can:team_time.decide')->controller(TeamController::class)->group(function (): void {

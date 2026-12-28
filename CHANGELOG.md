@@ -6,8 +6,16 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 
 ## [Unveröffentlicht]
 
+### Neu
+
+- Zwei Notfallkonten für den Ausfall der Anmeldung, angelegt und geändert nur auf dem Server mit `eduksx:notfallkonto`. Sie sehen nur den
+  Betriebsstand. Jede Änderung, jede Anmeldung und ein falscher zweiter Faktor gehen an zwei Funktionsadressen; «System» zeigt den Stand (#30).
+  Einrichten nach [DEPLOY.md](docs/DEPLOY.md): `EDUKSX_EMERGENCY_CONTACTS` und Mailserver (`MAIL_MAILER=smtp`).
+
 ### Geändert
 
+- `eduksx/core` auf 0.13.0 (bisher 0.12.0-beta.12), dazu die leeren Tabellen für die spätere Anmeldung über einen Anbieter. Der Planer
+  arbeitet die Warteschlange jede Minute ab (#30).
 - Ein verbundenes Gerät meldet sich spätestens nach 12 Monaten neu an, auch bei täglicher Benutzung (#32).
 - Der tägliche Löschlauf entfernt die Push-Adresse, sobald die Verbindung des Geräts abgelaufen ist (#32).
 - Mittagshinweise bei geschlossener App sind in Produktion ausgeschaltet, bis die Schule sie freigibt (`TIME_PUSH=true`). **Übernahme

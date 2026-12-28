@@ -17,6 +17,14 @@ services:
             TIME_ORGANIZATION_NAME: ${TIME_ORGANIZATION_NAME:?TIME_ORGANIZATION_NAME fehlt}
             TIME_RETENTION_MONTHS: ${TIME_RETENTION_MONTHS:-60}
             TIME_PUSH: ${TIME_PUSH:-false}
+            # Mailserver der Schule; leer = das Modul verschickt nichts. Passwort als Datei: MAIL_PASSWORD_FILE
+            MAIL_MAILER: ${MAIL_MAILER:-log}
+            MAIL_HOST: ${MAIL_HOST:-}
+            MAIL_PORT: ${MAIL_PORT:-587}
+            MAIL_USERNAME: ${MAIL_USERNAME:-}
+            MAIL_PASSWORD_FILE: ${MAIL_PASSWORD_FILE:-}
+            MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-}
+            EDUKSX_EMERGENCY_CONTACTS: ${EDUKSX_EMERGENCY_CONTACTS:-}
             DB_CONNECTION: pgsql
             DB_HOST: postgres
             DB_DATABASE: time

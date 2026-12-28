@@ -29,7 +29,7 @@
 | 0.2.0 – Passkeys und Anbindung | #3 Vorabkontrolle, #17 Personalrecht | Offen |
 | 0.2.0 – Passkeys und Anbindung | #20 Row-Level-Security (braucht DB-E5) | In Arbeit |
 | 0.2.0 – Passkeys und Anbindung | #18, #19 Anbindung (braucht die anderen Module) | Offen |
-| 0.2.0 – Passkeys und Anbindung | #30 Passkey-Pflicht und Notfallkonten | Offen |
+| 0.2.0 – Passkeys und Anbindung | #30 Notfallkonten umgesetzt; Meldungen beim Zurücksetzen, zweite Person und Passkey-Pflicht offen | In Arbeit |
 | 0.2.0 – Passkeys und Anbindung | #32 Höchstdauer der Gerätesitzung, Konzept nachgeführt | Im Test |
 | 0.2.0 – Passkeys und Anbindung | #29 native App mit Erkennung des Arbeitsorts im Hintergrund | Offen |
 | 0.2.0 – Passkeys und Anbindung | #6 Fremdkomponenten, Pull Requests #7 und #8 | Offen |

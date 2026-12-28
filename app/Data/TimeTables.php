@@ -66,6 +66,7 @@ final class TimeTables
                 'passkey_notice_at' => [self::I, 'Passkeys zu prüfen seit', 'Hinweis an die Person bei der nächsten Anmeldung'],
                 'last_login_on' => [self::P, 'Letzte Anmeldung', 'nur das Datum'],
                 'disabled_at' => [self::I, 'Gesperrt am'],
+                'emergency_number' => [self::I, 'Notfallkonto', '1 oder 2; leer bei Konten von Personen'],
             ]],
             'account_recoveries' => ['kind' => TableKind::Personal, 'table' => ['Eingriff in den Zugang', 'Zurücksetzen durch die Administration', 'erschwert, dass eine Person allein ein Konto übernimmt; gelöscht nach Ablauf der Links'], 'columns' => $person + [
                 'recovery_kind' => [self::I, 'Art', 'was zurückgesetzt wurde', RecoveryKind::class],

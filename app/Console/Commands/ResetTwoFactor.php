@@ -18,7 +18,7 @@ class ResetTwoFactor extends Command
 
     public function handle(): int
     {
-        $user = User::query()->where('email', Str::lower(trim((string) $this->argument('email'))))->first();
+        $user = User::query()->where('email', Str::lower(trim((string) $this->argument('email'))))->whereNull('emergency_number')->first();
         if ($user === null) {
             $this->components->error('Kein Konto mit dieser Adresse.');
 

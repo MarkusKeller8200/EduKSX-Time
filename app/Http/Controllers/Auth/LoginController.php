@@ -54,7 +54,7 @@ class LoginController extends Controller
         $user = User::query()->where('email', $email)->first();
         // auch ohne Konto ein Vergleich, damit die Antwortzeit nichts über Konten verrät
         $isCorrect = Hash::check((string) $data['password'], $user->password ?? self::dummyHash());
-        if ($user === null || ! $isCorrect || ! $user->isActive()) {
+        if ($user === null || ! $isCorrect || ! $user->isActive() || ($user->isEmergency() && ! $user->hasTwoFactor())) {
             LoginThrottle::hit($email, $request->ip());
             LocalLogin::log('login.failed', $user?->organization_id, $user !== null ? new Actor('user', $user->id) : null, ['step' => 'password']);
 

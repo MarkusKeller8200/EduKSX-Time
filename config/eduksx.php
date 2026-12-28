@@ -74,7 +74,7 @@ return [
         'allowed_window_minutes' => 60,
     ],
 
-    // Das Modul versendet keine Mails
+    // Nur Meldungen des Core zu Notfallkonten; ein Versandprotokoll braucht es dafür nicht
     'mail_log' => ['enabled' => false, 'table' => 'mail_log', 'retention_days' => 90, 'namespaces' => [], 'kinds' => []],
 
     'schedule' => true,

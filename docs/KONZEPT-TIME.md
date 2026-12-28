@@ -127,7 +127,7 @@ offen war, ist die Umsetzung so gewählt, dass sie sich später ohne Verlust än
 | Punkt | Umgesetzt | Bleibt offen | Verbindlichkeit | Status |
 | --- | --- | --- | --- | --- |
 | Pausenregel (TI2) | Stufen je Regel (`break_steps`), Vorgabe 5 h → 30 Min. | Abgleich mit dem Personalrecht (#17) | ZU PRÜFEN | Im Test |
-| Anmeldung (TIM-NF-06, AN13) | Passkey mit PIN, Finger oder Gesicht (§3a), daneben E-Mail und Passwort mit zweitem Faktor (Passkey oder TOTP); 8 Wiederherstellungscodes; Vier-Augen-Sperre von 7 Tagen beim Zurücksetzen (ZF6) (#15) | Pflicht und Frist, Ausnahmen, Notfallkonten und Meldungen per Mail (PP7, PP10, ZF4, ZF7), siehe unten; OIDC der Schule | OFFEN | Im Test |
+| Anmeldung (TIM-NF-06, AN13) | Passkey mit PIN, Finger oder Gesicht (§3a), daneben E-Mail und Passwort mit zweitem Faktor (Passkey oder TOTP); 8 Wiederherstellungscodes; Vier-Augen-Sperre von 7 Tagen beim Zurücksetzen (ZF6) (#15) | Pflicht und Frist, Ausnahmen und Meldungen beim Zurücksetzen (PP7, PP10, ZF4, ZF7), siehe unten; OIDC der Schule | OFFEN | Im Test |
 | Gerätesitzung (TI4) | 90 Tage ab letzter Benutzung, höchstens 12 Monate ab dem Verbinden (#32), höchstens 5 Geräte, widerrufbar, nur stempeln und heutiger Tag | Höchstdauer in AN19 nachführen ([EduKSX-Architektur#474](https://github.com/MarkusKeller8200/EduKSX-Architektur/issues/474)); Test #35 | BESCHLOSSEN | Im Test |
 | Historie (TI6) | Saldovortrag und Ferienguthaben zum Stichtag, von Hand oder als CSV mit Vorschau (#16) | Abstimmung mit dem bisherigen System (TIM-P-09) | BESCHLOSSEN | Im Test |
 | Vorgesetzte Person (TI7) | Zuordnung je Person mit Beginn und Ende, gepflegt von der Schulverwaltung | – | BESCHLOSSEN | Im Test |
@@ -142,13 +142,14 @@ offen war, ist die Umsetzung so gewählt, dass sie sich später ohne Verlust än
 
 ### Abweichungen von KONZEPT-ANMELDUNG
 
-Das Modul versendet keine Mails und hat noch keine Notfallkonten (#30). Bis dahin gilt, nachzuführen über EduKSX-Architektur:
+Das Modul versendet nur Meldungen zu den Notfallkonten (#30). Bis zur vollständigen Umsetzung gilt, nachzuführen über EduKSX-Architektur:
 
 | Regel | Im Modul | Status |
 | --- | --- | --- |
 | PP2, PP10 Passkey-Pflicht | Passkey ist empfohlen und steht zuerst; Passwort mit zweitem Faktor bleibt ein Weg der Anmeldung, TOTP bleibt bestehen | Offen |
 | PP3 Wiederherstellungscode | meldet zusammen mit dem Passwort an, statt nur zum Einrichten zu führen | Offen |
-| PP7 befristete Ausnahmen, NK1 bis NK6 Notfallkonten | nicht vorhanden | Offen |
+| PP7 befristete Ausnahmen | nicht vorhanden | Offen |
+| NK1 bis NK6 Notfallkonten | mit `eduksx:notfallkonto` aus `eduksx/core`, nur Betriebsstand (MX10); zweiter Faktor nur als TOTP, noch kein Sicherheitsschlüssel (NK3). Wer die Zugangsdaten versiegelt aufbewahrt (NK2), legt die Schule fest | Im Test |
 | ZF4, ZF7 Meldungen beim Zurücksetzen | keine Mail; Eintrag im Sicherheitsprotokoll, Hinweis unter «Konto» bei neuen Passkeys | Offen |
 | ZF5 Link an die bisherige Adresse | Die Administration übergibt den Link persönlich; er wirkt nur mit dem Passwort | Offen |
 | PP6 zweite Person bei privilegierten Konten | Zurücksetzen der Administration nur auf dem Server; sonst Vier-Augen-Sperre von 7 Tagen | Offen |
@@ -223,7 +224,7 @@ Gemeinsame Prüfpunkte aller Module:
 | Pausenregel gegen das anwendbare Personalrecht prüfen. Zum Vergleich ArG Art. 15: mehr als 5,5 h 15 Min., mehr als 7 h 30 Min., mehr als 9 h 60 Min. | ZU PRÜFEN | Offen |
 | Sollzeit (42-Stunden-Woche, 8:24 je Tag), Arbeitstage und Schulferien je Personalkategorie | ZU PRÜFEN | Offen |
 | Aufbewahrung der Buchungen (ArGV 1 Art. 73: 5 Jahre; gilt das für öffentliches Personal?) | ZU PRÜFEN | Offen |
-| Passkey-Pflicht (PP10) mit Frist, Ausnahmen (PP7) und Notfallkonten (NK1): Das Modul versendet keine Mails | OFFEN | Offen |
+| Passkey-Pflicht (PP10) mit Frist und Ausnahmen (PP7) | OFFEN | Offen |
 
 ## 9. Quellen
 

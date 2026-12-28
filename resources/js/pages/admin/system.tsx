@@ -1,5 +1,5 @@
 import { usePage } from '@inertiajs/react';
-import { Alert, Button, Field, Textarea } from '@eduksx/ui';
+import { Alert, Badge, Button, Field, Textarea } from '@eduksx/ui';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { ActionError, useAction } from '@/components/action-provider';
@@ -18,6 +18,7 @@ type Props = {
     lastRetentionRun: string | null;
     isRetentionOverdue: boolean;
     openEvents: number;
+    emergencyAccounts: { status: 'ok' | 'warning' | 'error'; text: string }[];
     settings: { key: string; label: string; value: string | null }[];
 };
 
@@ -70,6 +71,32 @@ export default function System(props: Props) {
                             </div>
                         ))}
                     </dl>
+                </Panel>
+            </Section>
+            <Section
+                title="Notfallkonten"
+                description="Zwei Konten ohne Person für den Ausfall der Anmeldung. Eingerichtet und geändert werden sie nur auf dem Server."
+            >
+                <Panel>
+                    <ul className="divide-y divide-border">
+                        {props.emergencyAccounts.map(({ status, text }) => (
+                            <li
+                                key={text}
+                                className="flex flex-wrap items-center gap-2 px-4 py-2.5"
+                            >
+                                <Badge
+                                    variant={
+                                        status === 'ok' ? 'success' : 'warning'
+                                    }
+                                >
+                                    {status === 'ok' ? 'In Ordnung' : 'Prüfen'}
+                                </Badge>
+                                <span className="min-w-0 break-words">
+                                    {text}
+                                </span>
+                            </li>
+                        ))}
+                    </ul>
                 </Panel>
             </Section>
             <Section
