@@ -160,7 +160,7 @@ export default function Users({
                                                 variant="ghost"
                                                 ariaLabel={`2FA zurücksetzen: ${user.name}`}
                                                 title={`Zweiten Faktor von ${user.name} zurücksetzen?`}
-                                                description="Bitte zuerst persönlich prüfen, wer fragt. Entfernt Codes und Passkeys und meldet überall ab. Danach erhalten Sie einen Link zum Einrichten. Das Passwort kann in den nächsten 24 Stunden nur eine andere Person zurücksetzen."
+                                                description="Bitte zuerst persönlich prüfen, wer fragt. Entfernt Codes und Passkeys und meldet überall ab. Danach erhalten Sie einen Link zum Einrichten. Das Passwort kann in den nächsten 7 Tagen nur eine andere Person zurücksetzen."
                                                 confirmLabel="Zurücksetzen"
                                                 run={(action) =>
                                                     factorLink(
@@ -177,7 +177,7 @@ export default function Users({
                                                 variant="ghost"
                                                 ariaLabel={`Link für den zweiten Faktor von ${user.name}`}
                                                 title={`Link für den zweiten Faktor von ${user.name} erstellen?`}
-                                                description="Damit und mit dem eigenen Passwort richtet die Person einen Passkey oder Code ein. Das Passwort kann in den nächsten 24 Stunden nur eine andere Person zurücksetzen."
+                                                description="Damit und mit dem eigenen Passwort richtet die Person einen Passkey oder Code ein. Das Passwort kann in den nächsten 7 Tagen nur eine andere Person zurücksetzen."
                                                 confirmLabel="Link erstellen"
                                                 tone="default"
                                                 run={(action) =>

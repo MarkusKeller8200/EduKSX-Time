@@ -73,6 +73,8 @@ export type Status = {
     account_key: string;
     via_device: boolean;
     is_device_connected: boolean;
+    /** Fehlt im Stand einer älteren Version auf dem Gerät. */
+    is_push_available?: boolean;
     server_time: string;
     state: ClockState;
     last_booking: Booking | null;

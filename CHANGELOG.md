@@ -6,6 +6,23 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 
 ## [Unveröffentlicht]
 
+### Geändert
+
+- Ein verbundenes Gerät meldet sich spätestens nach 12 Monaten neu an, auch bei täglicher Benutzung (#32).
+- Der tägliche Löschlauf entfernt die Push-Adresse, sobald die Verbindung des Geräts abgelaufen ist (#32).
+- Mittagshinweise bei geschlossener App sind in Produktion ausgeschaltet, bis die Schule sie freigibt (`TIME_PUSH=true`). **Übernahme
+  nötig** auf einem Testserver mit `APP_ENV=production`: `TIME_PUSH=true` setzen (#32).
+- Die Einstellungen der Stempel-App sagen vor dem Einschalten, dass eine automatisch gestartete Zeit ungefähr der Ankunft entspricht
+  und was der Push-Dienst erfährt (#32).
+- KONZEPT-TIME nennt EduKSX-Staffing als Ort des Moduls `staffing` und folgt KONZEPT-PLATTFORM 4.2 (#32).
+
+### Behoben
+
+- Eine einzelne Person der Administration konnte ein Konto ohne zweiten Faktor mit Passwort-Link und kurzem Wechsel der Rolle samt
+  Passkey übernehmen. Nach einem solchen Eingriff lässt sich 7 Tage kein zweiter Faktor allein mit dem Passwort einrichten, und dieselbe
+  Person setzt 7 Tage statt 24 Stunden nicht beides zurück (KONZEPT-ANMELDUNG PP6, ZF10) (#35).
+- Ein offener Link der Administration gilt nach dem Sperren und Entsperren des Kontos nicht wieder (#35).
+
 ## [0.1.0] – 2026-12-28
 
 ### Neu

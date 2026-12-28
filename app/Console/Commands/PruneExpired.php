@@ -12,6 +12,7 @@ use App\Models\Booking;
 use App\Models\BookingCorrection;
 use App\Models\DeviceSession;
 use App\Models\MonthClosing;
+use App\Models\PushSubscription;
 use App\Models\SupervisorAssignment;
 use App\Models\User;
 use App\Models\VacationEntitlement;
@@ -54,6 +55,7 @@ class PruneExpired extends Command
             'Arbeitsmodelle' => WorkSchedule::query()->where('valid_until', '<', $cutoff),
             'Zuordnungen' => SupervisorAssignment::query()->where('valid_until', '<', $cutoff),
             'Eingriffe in Zugänge' => AccountRecovery::query()->where('recovered_at', '<', Recovery::expiredBefore()),
+            'Push-Adressen abgelaufener Geräte' => PushSubscription::query()->whereIn('device_session_id', DeviceSession::query()->where('expires_at', '<=', now())->select('id')),
             'Geräte' => DeviceSession::query()->where(fn ($query) => $query->where('expires_at', '<', now()->subDays((int) config('time.retention.device_session_days')))->orWhere('revoked_at', '<', now()->subDays((int) config('time.retention.device_session_days')))),
         ];
         DB::transaction(function () use ($queries, $isRun, $cutoff): void {

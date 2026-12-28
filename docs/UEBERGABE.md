@@ -49,6 +49,15 @@ Siehe [PROJEKTSTAND.md](PROJEKTSTAND.md) › «Offen bzw. geplant». Alle offene
 Neueste oben. Je Sitzung: Datum und Zeit, Thema, umgesetzte Issues, Entscheide (mit Datum), Offenes. Ältere Sitzungen
 gelegentlich gekürzt nach `PROJEKTSTAND-ARCHIV.md` verschieben.
 
+### Sitzung 2026-12-28 – Gerätesitzung und Nachprüfung Datenschutz
+
+- Umgesetzt: #32 (Höchstdauer 12 Monate, Push in Produktion aus, Konzept nachgeführt); aus #35 die Nachprüfung P6 mit den
+  Auflagen 36 bis 38.
+- Entscheide 2026-12-28 (Kacheln): Gerätesitzung höchstens 12 Monate; zu #30 Passkey-Pflicht nach PP1 und PP10, zwei Notfallkonten
+  mit `eduksx/core` 0.13.0, Meldungen über den Mailserver der Schule.
+- Die Passkey-Pflicht für lokale Konten fehlt im Core noch ([EduKSX-Core#424](https://github.com/MarkusKeller8200/EduKSX-Core/issues/424)).
+- Offen: #30; Abweichungen in [EduKSX-Architektur#474](https://github.com/MarkusKeller8200/EduKSX-Architektur/issues/474).
+
 ### Sitzung 2026-12-28 – Version 0.1.0
 
 - Entscheid 2026-12-28 (Auftrag im Chat): 0.1.0 veröffentlichen, Issues im Test abhaken und schliessen, offene nach 0.2.0.

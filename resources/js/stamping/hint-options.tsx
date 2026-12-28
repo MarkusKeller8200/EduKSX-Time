@@ -32,7 +32,7 @@ export function PlaceOptions({ places }: { places: Places }) {
         <Options title="Hinweise am Arbeitsort">
             <Checkbox
                 label="Ankunft und Verlassen des Arbeitsorts erkennen"
-                hint="Ihr Standort bleibt auf diesem Gerät. Die Schule sieht ihn nicht. Es geht nur, solange EduKSX-Time offen ist."
+                hint="Ihr Standort bleibt auf diesem Gerät. Die Schule sieht ihn nicht. Es geht nur, solange EduKSX-Time offen ist. Startet die App Ihre Zeit selbst, entspricht die Buchung ungefähr Ihrer Ankunft."
                 checked={isOn}
                 onChange={(e) => toggle(e.target.checked)}
             />
@@ -162,10 +162,10 @@ export function ReminderOptions({ reminders }: { reminders: Reminders }) {
                         checked={settings.hasSound}
                         onChange={(e) => change({ hasSound: e.target.checked })}
                     />
-                    {isPushSupported() ? (
+                    {reminders.hasPush && isPushSupported() ? (
                         <Checkbox
                             label="Auch bei geschlossener App"
-                            hint="Der Hinweis kommt über Apple, Google oder Mozilla, ohne Ihren Namen und ohne Ihre Zeiten. Er kommt nur, wenn Sie eingestempelt sind."
+                            hint="Der Hinweis kommt über Apple, Google oder Mozilla, ohne Ihren Namen und ohne Ihre Zeiten. Diese Firmen erfahren die Adresse Ihres Geräts und den Zeitpunkt. Er kommt nur, wenn Sie eingestempelt sind, und lässt darum auf Arbeit schliessen."
                             checked={push === 'active' || push === 'busy'}
                             disabled={push === 'busy'}
                             onChange={(e) => changePush(e.target.checked)}

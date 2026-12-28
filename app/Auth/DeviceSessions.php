@@ -7,6 +7,7 @@ use App\Models\PushSubscription;
 use App\Models\User;
 use App\Time\LocalTime;
 use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use EduKSX\Core\Auth\LocalLogin;
 use EduKSX\Core\Data\Actor;
 use Illuminate\Http\Request;
@@ -40,11 +41,11 @@ final class DeviceSessions
             'label' => $label,
             'token_hash' => hash('sha256', $token),
             'last_used_on' => LocalTime::today(),
-            'expires_at' => self::expiry(),
+            'expires_at' => self::expiry(CarbonImmutable::now()),
         ]);
         LocalLogin::log('device.connected', $user->organization_id, new Actor('user', $user->id), ['device_session_id' => $session->id]);
 
-        return self::cookie($token);
+        return self::cookie($token, $session->expires_at);
     }
 
     /**
@@ -59,7 +60,8 @@ final class DeviceSessions
             return null;
         }
         $session = DeviceSession::query()->withoutGlobalScope('organization')->where('token_hash', hash('sha256', $token))
-            ->whereNull('revoked_at')->where('expires_at', '>', CarbonImmutable::now())->first();
+            ->whereNull('revoked_at')->where('expires_at', '>', CarbonImmutable::now())
+            ->where('created_at', '>', CarbonImmutable::now()->subMonthsNoOverflow(self::maxMonths()))->first();
         $user = $session !== null ? User::query()->find($session->user_id) : null;
         if ($session === null || $user === null || ! $user->isActive()) {
             return null;
@@ -67,7 +69,7 @@ final class DeviceSessions
         $renew = $session->last_used_on !== LocalTime::today();
         if ($renew) {
             // nur das Datum der Nutzung, höchstens einmal am Tag
-            $session->forceFill(['last_used_on' => LocalTime::today(), 'expires_at' => self::expiry()])->saveQuietly();
+            $session->forceFill(['last_used_on' => LocalTime::today(), 'expires_at' => self::expiry($session->created_at)])->saveQuietly();
         }
 
         return ['session' => $session, 'user' => $user, 'renew' => $renew];
@@ -89,9 +91,9 @@ final class DeviceSessions
             ->each(fn (DeviceSession $session) => self::revoke($session, $by));
     }
 
-    public static function cookie(string $token): Cookie
+    public static function cookie(string $token, CarbonImmutable $expiresAt): Cookie
     {
-        return Cookie::create(self::cookieName(), $token, self::expiry(), '/', null, (bool) config('session.secure'), true, false, Cookie::SAMESITE_STRICT);
+        return Cookie::create(self::cookieName(), $token, $expiresAt, '/', null, (bool) config('session.secure'), true, false, Cookie::SAMESITE_STRICT);
     }
 
     public static function forgetCookie(): Cookie
@@ -104,8 +106,17 @@ final class DeviceSessions
         return (string) config('time.device.cookie');
     }
 
-    private static function expiry(): CarbonImmutable
+    /** 90 Tage ab der letzten Benutzung, höchstens 12 Monate ab dem Verbinden (AN19). */
+    private static function expiry(CarbonInterface $connectedAt): CarbonImmutable
     {
-        return CarbonImmutable::now()->addDays((int) config('time.device.lifetime_days'));
+        $idle = CarbonImmutable::now()->addDays((int) config('time.device.lifetime_days'));
+        $limit = CarbonImmutable::instance($connectedAt)->addMonthsNoOverflow(self::maxMonths());
+
+        return $idle->min($limit);
+    }
+
+    private static function maxMonths(): int
+    {
+        return (int) config('time.device.max_months');
     }
 }

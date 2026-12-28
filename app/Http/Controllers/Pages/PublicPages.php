@@ -24,6 +24,7 @@ class PublicPages extends Controller
             'imprint' => InstanceSettings::imprint(),
             'retentionMonths' => (int) config('time.retention.working_time_months'),
             'deviceDays' => (int) config('time.device.lifetime_days'),
+            'deviceMonths' => (int) config('time.device.max_months'),
         ]);
     }
 

@@ -47,10 +47,10 @@ Das [Verzeichnis der Bearbeitungen](DATENSCHUTZ-VERZEICHNIS.md) und die
 | Buchungen, Abwesenheiten, Korrekturen, Monate | 60 Monate (`TIME_RETENTION_MONTHS`), danach bleibt nur der Saldo | Im Test |
 | Konten Ausgetretener, beendete Arbeitsmodelle und Zuordnungen | sobald keine Zeiten mehr aufbewahrt werden | Im Test |
 | Passkeys | bis zum Entfernen, zum Zurücksetzen oder zur Löschung des Kontos | Im Test |
-| Eingriffe der Administration in einen Zugang | bis die Links abgelaufen sind (72 Stunden) | Im Test |
+| Eingriffe der Administration in einen Zugang | 7 Tage, so lange gilt die Vier-Augen-Sperre | Im Test |
 | CSV-Datei mit Saldo und Ferien | wird nur gelesen, nie gespeichert | Im Test |
-| Gerätesitzungen | enden nach 90 Tagen ohne Benutzung, 30 Tage später gelöscht | Im Test |
-| Push-Adresse und Mittagszeit | bis zum Ausschalten, zum Trennen des Geräts oder zum Ablauf der Gerätesitzung | Im Test |
+| Gerätesitzungen | enden nach 90 Tagen ohne Benutzung, spätestens nach 12 Monaten; 30 Tage später gelöscht | Im Test |
+| Push-Adresse und Mittagszeit | bis zum Ausschalten, zum Trennen des Geräts oder zum Austritt; nach Ablauf der Gerätesitzung beim nächsten täglichen Löschlauf | Im Test |
 | Ankunft bzw. Verlassen auf dem Gerät | nur das letzte Ereignis; gelöscht beim Ausschalten, nach dem Abmelden beim nächsten Öffnen mit Verbindung | Im Test |
 | Ereignisse (Outbox) | 30 Tage | Im Test |
 | Sicherungen vor dem Start (nur SQLite) | 30 Tage | Im Test |
@@ -65,7 +65,7 @@ Rechte stehen in [ROLLEN-RECHTE.md](ROLLEN-RECHTE.md) und werden bei jedem Aufru
 | Punkt | Umsetzung | Status |
 | --- | --- | --- |
 | Anmeldung | Passkey, oder Passwort mit zweitem Faktor für alle Rollen ausser Mitarbeitende | Im Test |
-| Zugang zurücksetzen | Der Link für den zweiten Faktor wirkt nur mit dem Passwort; dieselbe Person setzt innert 24 Stunden nicht beides zurück, neue Administrator:innen warten 24 Stunden. Konten ohne zweiten Faktor schützt das nicht (Folgenabschätzung R3) | Im Test |
+| Zugang zurücksetzen | Der Link für den zweiten Faktor wirkt nur mit dem Passwort; dieselbe Person setzt innert 7 Tagen nicht beides zurück, neue Administrator:innen warten 24 Stunden. Konten ohne zweiten Faktor schützt das nicht (Folgenabschätzung R3) | Im Test |
 | Heikle Schritte | erneute Bestätigung (Konten, Zuordnungen, Impressum) | Im Test |
 | Einsicht in Monate des Teams, Exporte | im Sicherheitsprotokoll | Im Test |
 | Passkey-Pflicht, OIDC der Schule, zwei Notfallkonten (G-05) | – | Offen |
@@ -105,3 +105,4 @@ Information: Seite «Datenschutz» in der Anwendung. Offen: Besprechung mit den 
 | ----- | ----- | --------- | ------ |
 | 2026-12-24 | Mittagshinweise bei geschlossener App | Ja, per Push mit neutralem Text | Markus Keller, Kachel; #26 |
 | 2026-12-24 | Standort | Nur auf dem Gerät auswerten, bei offener App; native App später (#29) | Markus Keller, Antwort im Chat; #27 |
+| 2026-12-28 | Gerätesitzung | Höchstens 12 Monate, danach neu anmelden; 90 Tage ohne Benutzung gelten weiter | Projektverantwortliche:r, Kachel; #32 |

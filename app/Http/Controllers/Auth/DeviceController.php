@@ -14,7 +14,7 @@ class DeviceController extends Controller
 {
     public function create(): Response
     {
-        return Inertia::render('geraete/verbinden', ['days' => (int) config('time.device.lifetime_days')]);
+        return Inertia::render('geraete/verbinden', ['days' => (int) config('time.device.lifetime_days'), 'months' => (int) config('time.device.max_months')]);
     }
 
     public function store(Request $request): RedirectResponse

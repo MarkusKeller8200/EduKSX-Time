@@ -16,6 +16,7 @@ services:
             APP_STUFE: ${APP_STUFE:-dev}
             TIME_ORGANIZATION_NAME: ${TIME_ORGANIZATION_NAME:?TIME_ORGANIZATION_NAME fehlt}
             TIME_RETENTION_MONTHS: ${TIME_RETENTION_MONTHS:-60}
+            TIME_PUSH: ${TIME_PUSH:-false}
             DB_CONNECTION: pgsql
             DB_HOST: postgres
             DB_DATABASE: time

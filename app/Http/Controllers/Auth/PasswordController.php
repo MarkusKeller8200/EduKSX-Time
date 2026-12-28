@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Auth\Recovery;
 use App\Auth\SecondFactor;
 use App\Auth\Sessions;
 use App\Auth\SetupLink;
@@ -33,6 +34,7 @@ class PasswordController extends Controller
         $account = SetupLink::account($request, $user);
         $isNew = $account->last_login_on === null;
         $this->change($account, $request->validate(['password' => ['required', 'string', 'confirmed', PasswordRules::rule($account->needsTwoFactor())]])['password']);
+        Recovery::passwordSet($account);
 
         Auth::guard('web')->logout();
         $request->session()->invalidate();

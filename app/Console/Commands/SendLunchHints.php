@@ -20,6 +20,12 @@ class SendLunchHints extends Command
 
     public function handle(BookingService $bookings, PushSender $sender): int
     {
+        if (! config('time.push.enabled')) {
+            PushSubscription::query()->withoutGlobalScope('organization')->delete();   // ausgeschaltet: keine Adresse aufbewahren
+            $this->components->info('Hinweise sind ausgeschaltet.');
+
+            return self::SUCCESS;
+        }
         $now = CarbonImmutable::now();
         $today = LocalTime::today();
         $sent = 0;
