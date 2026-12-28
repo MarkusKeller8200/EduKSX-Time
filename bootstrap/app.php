@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\AllowGeolocation;
 use App\Http\Middleware\AuthenticateStamping;
+use App\Http\Middleware\EnsurePersonalAccount;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\RequireAppRequest;
 use App\Http\Middleware\SetOrganization;
@@ -59,10 +60,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->appendToPriorityList(SetOrganization::class, RequireAppRequest::class);
         $middleware->appendToPriorityList(RequireAppRequest::class, HandleInertiaRequests::class);
         $middleware->appendToPriorityList(HandleInertiaRequests::class, AuthenticateStamping::class);
-        $middleware->alias(['stamping' => AuthenticateStamping::class]);
+        $middleware->alias(['stamping' => AuthenticateStamping::class, 'personal' => EnsurePersonalAccount::class]);
 
         $middleware->redirectGuestsTo('/anmelden');
-        $middleware->redirectUsersTo('/stempeln');
+        $middleware->redirectUsersTo(fn (Request $request): string => $request->user()?->isEmergency() === true ? '/admin/system' : '/stempeln');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->dontFlash(['code', 'current_password', 'password', 'password_confirmation']);

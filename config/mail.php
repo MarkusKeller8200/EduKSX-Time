@@ -112,7 +112,7 @@ return [
     */
 
     'from' => [
-        'address' => env('MAIL_FROM_ADDRESS', 'zeit@schule.example'),
+        'address' => env('MAIL_FROM_ADDRESS') ?: 'zeit@schule.example',
         'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
     ],
 

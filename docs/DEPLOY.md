@@ -70,6 +70,32 @@ Administration geht das nur auf dem Server: `docker compose exec app php artisan
 
 **Aktualisieren:** neuen Stand holen, sichern, `docker compose up -d --build`. Die Migrationen laufen beim Start.
 
+### Mailserver und Notfallkonten
+
+Zwei Notfallkonten öffnen den Betriebsstand, wenn sich sonst niemand anmelden kann. Neue Konten der Administration entstehen auch dann nur mit
+`time:admin-anlegen` auf dem Server. Meldungen gehen über den Mailserver der Schule. In `docker/.env`:
+
+```bash
+MAIL_MAILER=smtp
+MAIL_HOST=mail.schule.example
+MAIL_PORT=587
+MAIL_USERNAME=zeit@schule.example
+MAIL_FROM_ADDRESS=zeit@schule.example
+MAIL_PASSWORD_FILE=/run/secrets/mail_password
+EDUKSX_EMERGENCY_CONTACTS=leitung@schule.example,betrieb@schule.example
+```
+
+Das Passwort liegt als Datei `docker/secrets/mail_password` und wird in `docker/compose.yaml` wie `db_password` eingetragen. Beide Kontakte sind
+Funktionsadressen, keine persönlichen. Danach je Konto, mit der Nummer des schriftlichen Auftrags:
+
+```bash
+docker compose exec app php artisan eduksx:notfallkonto anlegen 1 --auftrag=<nummer>
+docker compose exec app php artisan eduksx:notfallkonto anlegen 2 --auftrag=<nummer>
+```
+
+Zugangsdaten erscheinen nur einmal. Passwort und Schlüssel getrennt und versiegelt hinterlegen; wer sie öffnen darf, legt die Schule fest. Weitere
+Schritte: `status`, `zuruecksetzen`, `sperren`, `entfernen`. Den Stand zeigt auch die Seite «System».
+
 ### Sicherung
 
 | Was | Wie |
@@ -89,6 +115,9 @@ die Freiwilligkeit geklärt hat (KONZEPT-PLATTFORM 4.2); `TIME_PUSH=true` schalt
 Personen, die sie eingeschaltet haben. Dafür braucht der Server HTTPS nach aussen zu `fcm.googleapis.com`,
 `*.push.apple.com` und `*.push.services.mozilla.com`, und die Stempel-App muss über HTTPS laufen. Fehlt der Schlüssel
 `web-push.json`, entsteht beim Start ein neuer; danach schaltet jede Person die Hinweise einmal neu ein.
+
+Die Warteschlange für Mails läuft jede Minute im selben Planer mit. Mit `TIME_SCHEDULER=false` muss der Betrieb `schedule:run` selbst jede Minute
+starten, sonst gehen keine Meldungen hinaus.
 
 `time:loeschfristen` löscht täglich, was die Frist überschritten hat; der letzte Lauf steht
 unter «System».

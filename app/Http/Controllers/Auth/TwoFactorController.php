@@ -8,6 +8,7 @@ use App\Auth\SetupLink;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use EduKSX\Core\Auth\Totp;
+use EduKSX\Core\Federation\EmergencyAccess;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -46,7 +47,14 @@ class TwoFactorController extends Controller
         if ($user === null || ! $user->hasTwoFactor()) {
             return redirect()->route('login');
         }
-        $this->attempt($user, fn (): bool => SecondFactor::check($user, (string) $data['code']));
+        $this->attempt($user, function () use ($user, $data): bool {
+            $isCorrect = SecondFactor::check($user, (string) $data['code']);
+            if (! $isCorrect) {
+                EmergencyAccess::codeFailed($user);   // Passwort eines Notfallkontos bekannt: Meldung an die Funktionsadressen
+            }
+
+            return $isCorrect;
+        });
         SecondFactor::signIn($request, $user, true);
 
         return redirect()->to(SecondFactor::destination($user));

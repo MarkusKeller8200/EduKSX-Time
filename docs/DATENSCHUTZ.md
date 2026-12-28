@@ -52,6 +52,7 @@ Das [Verzeichnis der Bearbeitungen](DATENSCHUTZ-VERZEICHNIS.md) und die
 | Gerätesitzungen | enden nach 90 Tagen ohne Benutzung, spätestens nach 12 Monaten; 30 Tage später gelöscht | Im Test |
 | Push-Adresse und Mittagszeit | bis zum Ausschalten, zum Trennen des Geräts oder zum Austritt; nach Ablauf der Gerätesitzung beim nächsten täglichen Löschlauf | Im Test |
 | Ankunft bzw. Verlassen auf dem Gerät | nur das letzte Ereignis; gelöscht beim Ausschalten, nach dem Abmelden beim nächsten Öffnen mit Verbindung | Im Test |
+| Meldungen zu Notfallkonten in der Warteschlange | bis zum Versand; gescheiterte 30 Tage | Im Test |
 | Ereignisse (Outbox) | 30 Tage | Im Test |
 | Sicherungen vor dem Start (nur SQLite) | 30 Tage | Im Test |
 | Sicherungen des Servers | durch den Betrieb festzulegen | Offen |
@@ -68,7 +69,8 @@ Rechte stehen in [ROLLEN-RECHTE.md](ROLLEN-RECHTE.md) und werden bei jedem Aufru
 | Zugang zurücksetzen | Der Link für den zweiten Faktor wirkt nur mit dem Passwort; dieselbe Person setzt innert 7 Tagen nicht beides zurück, neue Administrator:innen warten 24 Stunden. Konten ohne zweiten Faktor schützt das nicht (Folgenabschätzung R3) | Im Test |
 | Heikle Schritte | erneute Bestätigung (Konten, Zuordnungen, Impressum) | Im Test |
 | Einsicht in Monate des Teams, Exporte | im Sicherheitsprotokoll | Im Test |
-| Passkey-Pflicht, OIDC der Schule, zwei Notfallkonten (G-05) | – | Offen |
+| Notfallkonten | zwei Konten ohne Person, nur auf dem Server geändert; sehen nur den Betriebsstand, keine Zeiten und Personen. Anmeldungen gehen an zwei Funktionsadressen | Im Test |
+| Passkey-Pflicht, OIDC der Schule (G-05) | – | Offen |
 
 ## 4. Drittanbieter und KI-Dienste
 
@@ -81,6 +83,7 @@ durch die Person dazu:
 | --- | --- | --- | --- |
 | Push-Dienst des Browsers (Apple, Google, Mozilla; Server auch im Ausland) | Person schaltet «Auch bei geschlossener App» ein | Adresse des Geräts, Zeitpunkt, Herkunft vom Server der Schule. Der Inhalt ist verschlüsselt und nennt nur Beginn oder Ende der Mittagspause, ohne Namen und Zeiten. Der Hinweis kommt nur bei eingestempelten Personen; sein Eintreffen lässt also auf Arbeit schliessen | Im Test |
 | Anbieter des Geräts (z. B. Apple, Google, Microsoft) | Person richtet einen Passkey ein, den das Gerät abgleicht | Passkey und Anmeldename (E-Mail). Der Austausch läuft zwischen Gerät und Anbieter, nicht über die Schule. Ein Sicherheitsschlüssel vermeidet ihn | Im Test |
+| Mailserver der Schule | Änderung oder Anmeldung eines Notfallkontos, wenn eingerichtet | zwei Funktionsadressen, Ereignis, Zeitpunkt, Adresse der Installation und «Notfallkonto 1» bzw. «2»; keine Namen | Im Test |
 | swisstopo (Bund, `wmts.geo.admin.ch`) | Schulverwaltung klickt auf «Karte laden» | IP-Adresse und Kartenausschnitt | Im Test |
 
 Die Bekanntgabe ins Ausland über die Push-Dienste ist durch die Schule zu prüfen (ZU PRÜFEN). KI-Dienste nutzt die Anwendung

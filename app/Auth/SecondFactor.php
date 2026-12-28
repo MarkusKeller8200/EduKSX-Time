@@ -8,6 +8,7 @@ use EduKSX\Core\Auth\RecoveryCodes;
 use EduKSX\Core\Auth\StepUp;
 use EduKSX\Core\Auth\Totp;
 use EduKSX\Core\Data\Actor;
+use EduKSX\Core\Federation\AuthMode;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
@@ -77,6 +78,13 @@ final class SecondFactor
         $request->session()->forget(self::PENDING);
         Auth::guard('web')->login($user);
         $request->session()->regenerate();
+        AuthMode::localLoginSucceeded($user);   // meldet die Anmeldung eines Notfallkontos (NK4, NK5), vor allem anderen
+        if ($user->isEmergency()) {
+            // Ein gestörtes Protokoll hält den Notfall nicht auf (NK4); den Eintrag und die Meldung führt der Core
+            $request->session()->put(self::CONFIRMED, now()->getTimestamp());
+
+            return;
+        }
         if ($withPasskey) {
             $request->session()->put(self::CONFIRMED, now()->getTimestamp());
         } elseif ($confirmed) {
@@ -91,6 +99,10 @@ final class SecondFactor
     /** Adresse nach der Anmeldung; seit der letzten Prüfung neue Passkeys zeigt zuerst die Seite «Konto». */
     public static function destination(User $user): string
     {
+        if ($user->isEmergency()) {
+            return route('admin.system');
+        }
+
         return $user->passkey_notice_at !== null ? url('/konto') : redirect()->intended('/stempeln')->getTargetUrl();
     }
 

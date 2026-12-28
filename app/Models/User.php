@@ -36,6 +36,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
  * @property CarbonImmutable|null $passkey_notice_at
  * @property string|null $last_login_on
  * @property CarbonImmutable|null $disabled_at
+ * @property int|null $emergency_number
  * @property int $lock_version
  */
 class User extends Authenticatable
@@ -45,6 +46,9 @@ class User extends Authenticatable
 
     /** Zusätzliche Rolle aus einer gültigen Zuordnung als vorgesetzte Person. */
     public const SUPERVISOR = 'supervisor';
+
+    /** Feste Rolle der zwei Notfallkonten, ohne Rechte an Zeiten, Personen und Konten. */
+    public const EMERGENCY = 'emergency';
 
     protected $guarded = [];
 
@@ -62,13 +66,18 @@ class User extends Authenticatable
             'two_factor_confirmed_at' => 'immutable_datetime',
             'passkey_notice_at' => 'immutable_datetime',
             'disabled_at' => 'immutable_datetime',
+            'emergency_number' => 'integer',
         ];
     }
 
-    /** @param Builder<static> $query */
+    /**
+     * Konten der Personen dieser Schule, ohne die Notfallkonten: Sie erscheinen in keiner Liste und lassen sich dort nicht ändern.
+     *
+     * @param  Builder<static>  $query
+     */
     public function scopeInOrganization(Builder $query): void
     {
-        $query->where($query->qualifyColumn('organization_id'), CurrentOrganization::id());
+        $query->where($query->qualifyColumn('organization_id'), CurrentOrganization::id())->whereNull($query->qualifyColumn('emergency_number'));
     }
 
     /** @return HasMany<WorkSchedule, $this> */
@@ -86,6 +95,17 @@ class User extends Authenticatable
     public function isActive(): bool
     {
         return $this->disabled_at === null;
+    }
+
+    /** Eines der zwei Notfallkonten (KONZEPT-ANMELDUNG NK1); gehört keiner Person. */
+    public function isEmergency(): bool
+    {
+        return $this->emergency_number !== null;
+    }
+
+    public function roleLabel(): string
+    {
+        return $this->isEmergency() ? 'Notfallkonto' : $this->role->label();
     }
 
     /** Zweiter Faktor eingerichtet: Authenticator-App oder Passkey. */
@@ -128,7 +148,7 @@ class User extends Authenticatable
     /** Rollen mit Rechten über die eigenen Zeiten hinaus verlangen einen zweiten Faktor. */
     public function needsTwoFactor(): bool
     {
-        return $this->role !== Role::Reader || $this->isSupervisor();
+        return $this->isEmergency() || $this->role !== Role::Reader || $this->isSupervisor();
     }
 
     /**
@@ -140,6 +160,9 @@ class User extends Authenticatable
     {
         if (! $this->isActive()) {
             return [];
+        }
+        if ($this->isEmergency()) {
+            return SecondFactor::confirmed() ? [self::EMERGENCY] : [];
         }
         $roles = [Role::Reader->value];
         if (SecondFactor::confirmed()) {

@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Support\CurrentUser;
 use Closure;
 use EduKSX\Core\OrganizationContext;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -19,7 +20,12 @@ final class AuthenticateStamping
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if ($request->user() instanceof User) {
+        $user = $request->user();
+        if ($user instanceof User) {
+            if ($user->isEmergency()) {
+                throw new AuthorizationException('Für ein Notfallkonto geht das nicht.');
+            }
+
             return $next($request);
         }
         $device = DeviceSessions::resolve($request) ?? throw new AuthenticationException;
