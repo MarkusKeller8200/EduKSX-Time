@@ -6,6 +6,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 
 ## [Unveröffentlicht]
 
+## [0.1.0] – 2026-12-28
+
 ### Neu
 
 - Stempel-App: kommen, Pause, gehen mit Buchungsart, laufender Zeit, Tagesachse mit Soll-Marke, Zurücknehmen in den ersten zwei
