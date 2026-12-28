@@ -70,7 +70,7 @@ export default function PasskeySection({
                 <Alert variant="info">
                     Die Administration hat vor Kurzem Ihr Passwort zurückgesetzt
                     oder Ihre E-Mail geändert. Einen Passkey oder zweiten Faktor
-                    können Sie drei Tage danach einrichten. War das nicht Ihr
+                    können Sie 7 Tage danach einrichten. War das nicht Ihr
                     Wunsch? Bitte melden Sie sich bei der Schulleitung.
                 </Alert>
             ) : (

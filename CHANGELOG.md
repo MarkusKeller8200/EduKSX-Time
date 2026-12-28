@@ -19,7 +19,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 ### Behoben
 
 - Eine einzelne Person der Administration konnte ein Konto ohne zweiten Faktor mit Passwort-Link und kurzem Wechsel der Rolle samt
-  Passkey übernehmen. Nach einem solchen Eingriff lässt sich 72 Stunden kein zweiter Faktor allein mit dem Passwort einrichten (#35).
+  Passkey übernehmen. Nach einem solchen Eingriff lässt sich 7 Tage kein zweiter Faktor allein mit dem Passwort einrichten, und dieselbe
+  Person setzt 7 Tage statt 24 Stunden nicht beides zurück (KONZEPT-ANMELDUNG PP6, ZF10) (#35).
 - Ein offener Link der Administration gilt nach dem Sperren und Entsperren des Kontos nicht wieder (#35).
 
 ## [0.1.0] – 2026-12-28

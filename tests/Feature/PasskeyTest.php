@@ -223,6 +223,7 @@ final class PasskeyTest extends TimeTestCase
         $this->post('/geraete/verbinden', ['installation_id' => (string) Str::uuid7(), 'label' => 'Handy']);
         $etag = fn (): array => ['If-Match' => sprintf('"%s.%d"', $user->id, $user->fresh()?->lock_version)];
 
+        $this->travel(2)->minutes();   // das Anlegen des Kontos zählt nicht als Eingriff
         $admin = $this->person(Role::Admin);
         $this->signIn($admin);
         $link = $this->deleteJson("/api/v1/org/users/{$user->id}/two-factor", [], $etag())->assertOk()->assertJsonPath('has_two_factor', false)->json('two_factor_link');
@@ -295,7 +296,7 @@ final class PasskeyTest extends TimeTestCase
         // 27: Link von gestern gilt nach dem Zurücksetzen nicht mehr
         $this->signIn($first);
         $link = $this->postJson("/api/v1/org/users/{$user->id}/setup-link", [], $etag($user))->assertOk()->json('setup_link');
-        $this->travel(25)->hours();
+        $this->travel(8)->days();
         $this->signIn($first);
         $this->deleteJson("/api/v1/org/users/{$user->id}/two-factor", [], $etag($user))->assertOk();
         $this->withHeaders(['Accept' => 'text/html'])->get((string) $link)->assertForbidden();
@@ -309,6 +310,7 @@ final class PasskeyTest extends TimeTestCase
 
         // 28: eine geänderte E-Mail zählt wie ein neues Passwort
         $other = $this->person(Role::Editor);
+        $this->travel(2)->minutes();   // das Anlegen des Kontos zählt nicht als Eingriff
         $this->putJson("/api/v1/org/users/{$other->id}", ['name' => $other->name, 'email' => 'neu@schule.example', 'role' => 'editor'], $etag($other))->assertOk();
         $this->deleteJson("/api/v1/org/users/{$other->id}/two-factor", [], $etag($other))->assertStatus(409);
 
@@ -319,7 +321,7 @@ final class PasskeyTest extends TimeTestCase
 
         // 30: nach Ablauf der Links gelöscht
         $this->assertGreaterThan(0, AccountRecovery::query()->count());
-        $this->travel(4)->days();
+        $this->travel(8)->days();
         $this->artisan('time:loeschfristen', ['--ausfuehren' => true])->assertSuccessful();
         $this->assertSame(0, AccountRecovery::query()->withoutGlobalScopes()->count());
     }
@@ -364,14 +366,34 @@ final class PasskeyTest extends TimeTestCase
             $this->signIn($user->fresh(), false);
             $this->postJson('/anmelden/einrichten/passkey/optionen', ['current_password' => self::PASSWORD])->assertForbidden();
             $this->withHeaders(['Accept' => 'text/html'])->get('/anmelden/einrichten')->assertRedirect('/konto');
-            $this->withHeaders(['Accept' => 'application/json'])->travel(71)->hours();
+            $this->withHeaders(['Accept' => 'application/json'])->travel(6)->days();
             $this->signIn($user->fresh(), false);
             $this->postJson('/anmelden/einrichten/passkey/optionen', ['current_password' => self::PASSWORD])->assertForbidden();
-            $this->travel(2)->hours();
+            $this->travel(25)->hours();
+            $this->signIn($user->fresh(), false);
             $this->postJson('/anmelden/einrichten/passkey/optionen', ['current_password' => self::PASSWORD])->assertOk();
             $this->signIn($admin);
             $role('editor')->assertOk();
         }
+    }
+
+    /** Auflage 36: Auch der Link für den zweiten Faktor hilft derselben Person 7 Tage nicht, gezählt ab dem gesetzten Passwort. */
+    public function test_frist_zaehlt_ab_dem_gesetzten_passwort(): void
+    {
+        $etag = fn (User $of): array => ['If-Match' => sprintf('"%s.%d"', $of->id, $of->fresh()?->lock_version)];
+        $user = User::factory()->create(['last_login_on' => '2026-12-01']);
+        [$first, $second] = [$this->person(Role::Admin), $this->person(Role::Admin)];
+        $this->travel(2)->days();
+        $this->signIn($first);
+        $link = (string) $this->postJson("/api/v1/org/users/{$user->id}/setup-link", [], $etag($user))->assertOk()->json('setup_link');
+        $this->travel(71)->hours();
+        $this->logout();
+        $this->withHeaders(['Accept' => 'text/html'])->post($link, ['password' => 'Neues-Muster-Passwort-2027', 'password_confirmation' => 'Neues-Muster-Passwort-2027'])->assertRedirect('/anmelden');
+        $this->withHeaders(['Accept' => 'application/json'])->travel(6)->days();
+        $this->signIn($first);
+        $this->postJson("/api/v1/org/users/{$user->id}/two-factor-link", [], $etag($user))->assertStatus(409)->assertJsonPath('code', 'second_person_required');
+        $this->signIn($second);
+        $this->postJson("/api/v1/org/users/{$user->id}/two-factor-link", [], $etag($user))->assertOk();
     }
 
     /** Sperren entwertet offene Links endgültig, auch wenn das Konto danach wieder offen ist. */
@@ -400,6 +422,7 @@ final class PasskeyTest extends TimeTestCase
         $this->post(SetupLink::for($new), $data)->assertRedirect('/anmelden/einrichten');
 
         $editor = $this->person(Role::Editor);
+        $this->travel(2)->minutes();   // das Anlegen des Kontos zählt nicht als Eingriff
         $this->artisan('time:zweiten-faktor-zuruecksetzen', ['email' => $editor->email, '--force' => true])->assertSuccessful();
         $this->withHeaders(['Accept' => 'application/json'])->signIn($this->person(Role::Admin));
         $this->postJson("/api/v1/org/users/{$editor->id}/setup-link", [], ['If-Match' => sprintf('"%s.%d"', $editor->id, $editor->fresh()?->lock_version)])->assertStatus(409);

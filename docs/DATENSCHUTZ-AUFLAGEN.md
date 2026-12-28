@@ -23,6 +23,7 @@ Geprüft hat jeweils der `privacy-reviewer` in eigenem Kontext, nicht die Stelle
 | P4 | 2026-12-24 | Umsetzung Passkeys (#15), Saldo und Ferien per CSV, NFC-Tag (#16); Nachprüfung 1–22, 24 und 25 | unbedenklich mit Auflagen, nichts Blockierendes | 26–30 |
 | P5 | 2026-12-24 | Nachprüfung 6, 7, 13 und 18 bis 30 | nicht freigegeben, eine blockierend; danach behoben | 31–35 |
 | P6 | 2026-12-28 | Nachprüfung 20 und 31 bis 35; Umsetzung Höchstdauer der Gerätesitzung (#32) | #32 unbedenklich; 20 und 33 nicht erledigt, danach behoben | 36–38 |
+| P7 | 2026-12-28 | Nachprüfung 36 bis 38 | 37 und 38 erledigt; 36 nach 25 bis 73 Stunden umgehbar, danach Frist auf 7 Tage verlängert | – |
 
 Urteile: «unbedenklich», «unbedenklich mit Auflagen» oder «nicht freigeben». Ein Urteil über einen Plan gilt nicht für
 die Umsetzung.
@@ -57,7 +58,7 @@ Ausland durch die Push-Dienste, Verhalten auf echten Handys.
 | 17 | P2 | Hinweis | Push-Schlüssel könnte ins Image gelangen | `.dockerignore` | 🟢 Erledigt |
 | 18 | P3 | blockierend | Zweiter Faktor mit leerem oder unbestätigtem Schlüssel umgehbar | `SecondFactor::check` verlangt `User::hasTotp`, Test in `PasskeyTest` | 🟢 Erledigt |
 | 19 | P3 | vor dem Echtbetrieb | Ersteinrichtung bei Pflicht allein mit dem Passwort | nur mit Link der Administration und Passwort, `SetupLink`, Test in `LoginTest` | 🟢 Erledigt |
-| 20 | P3 | vor dem Echtbetrieb | Eine einzelne Person der Administration kann ein Konto übernehmen | `app/Auth/Recovery.php`, Sperre von 24 Stunden, Test in `PasskeyTest` | Im Test |
+| 20 | P3 | vor dem Echtbetrieb | Eine einzelne Person der Administration kann ein Konto übernehmen | `app/Auth/Recovery.php`, Sperre von 7 Tagen (P7), Test in `PasskeyTest` | Im Test |
 | 21 | P3 | vor dem Echtbetrieb | Fremder Passkey überlebt den Passwortwechsel | Hinweis zur Prüfung unter «Konto» nach Passwortwechsel und neuem Passkey | 🟢 Erledigt |
 | 22 | P3 | vor dem Echtbetrieb | Zurücksetzen lässt Gerätesitzungen offen | `Sessions::endEverywhere` in derselben Transaktion | 🟢 Erledigt |
 | 23 | P3 | vor dem Echtbetrieb | Abweichungen vom Konzept benennen und über EduKSX-Architektur führen | KONZEPT-TIME Kapitel 6 «Abweichungen»; Meldung an EduKSX-Architektur offen | In Arbeit |
@@ -66,15 +67,15 @@ Ausland durch die Push-Dienste, Verhalten auf echten Handys.
 | 26 | P4 | vor dem Echtbetrieb | Vorbereiteter Schlüssel der Authenticator-App bleibt liegen | Schlüssel nur in der Sitzung und erst nach dem Passwort, Test in `PasskeyTest` | 🟢 Erledigt |
 | 27 | P4 | vor dem Echtbetrieb | Alter Link umgeht die Sperre | Jeder Eingriff macht ältere Links ungültig, Test in `PasskeyTest` | 🟢 Erledigt |
 | 28 | P4 | vor dem Echtbetrieb | Sperre merkt sich nur den letzten Eingriff | Tabelle `account_recoveries` mit allen Eingriffen, auch E-Mail, Test in `PasskeyTest` | 🟢 Erledigt |
-| 29 | P4 | vor dem Echtbetrieb | Administration herabstufen und dann zurücksetzen | Entzug sperrt beides 24 Stunden, Test in `PasskeyTest` | 🟢 Erledigt |
+| 29 | P4 | vor dem Echtbetrieb | Administration herabstufen und dann zurücksetzen | Entzug sperrt beides 7 Tage, Test in `PasskeyTest` | 🟢 Erledigt |
 | 30 | P4 | Hinweis | Angaben zum Zurücksetzen ohne Frist | `time:loeschfristen` löscht sie nach Ablauf der Links | 🟢 Erledigt |
 | 31 | P5 | blockierend | Links scheitern auf PostgreSQL (`max` auf UUID) | sortierte Abfrage, Tests auf PostgreSQL 18 | 🟢 Erledigt |
 | 32 | P5 | vor dem Echtbetrieb | Selbst angelegtes Zweitkonto der Administration umgeht die Sperre | 24 Stunden Wartefrist nach Erteilen der Rolle, Test in `PasskeyTest`; Bestätigung durch eine zweite Person: #30 | 🟢 Erledigt |
 | 33 | P5 | vor dem Echtbetrieb | Passwort-Link reicht für den Passkey eines bestehenden Kontos ohne Faktor | nur vor der ersten Anmeldung, Test in `PasskeyTest`; Restrisiko in der Folgenabschätzung R3 | Im Test |
 | 34 | P5 | vor dem Echtbetrieb | Gleichzeitige Eingriffe umgehen die Sperre | Transaktion mit Zeilensperre in `UserController` | 🟢 Erledigt |
 | 35 | P5 | Hinweis | Eingriffe bleiben in der Historie, Server-Befehle ohne Sperre und Protokoll | keine Historie für `account_recoveries`; Eingriffe auf dem Server sperren für alle und werden protokolliert | 🟢 Erledigt |
-| 36 | P6 | vor dem Echtbetrieb | Passwort-Link und kurzer Rollenwechsel reichen für einen Passkey (Lücke in 20 und 33) | `Recovery::mayEnrollWithPassword`, 72 Stunden, Test in `PasskeyTest` | Im Test |
-| 37 | P6 | vor dem Echtbetrieb | Push in Produktion nicht gesperrt, obwohl Ausland und Freiwilligkeit ungeklärt sind | `TIME_PUSH`, in Produktion aus, Test in `LunchPushTest` | Im Test |
-| 38 | P6 | Hinweis | Alter Link gilt nach Sperren und Entsperren wieder | `Recovery::invalidateLinks`, Test in `PasskeyTest` | Im Test |
+| 36 | P6 | vor dem Echtbetrieb | Passwort-Link und kurzer Rollenwechsel reichen für einen Passkey (Lücke in 20 und 33) | `Recovery::mayEnrollWithPassword` und Sperre, je 7 Tage ab dem gesetzten Passwort (P7), Test in `PasskeyTest` | Im Test |
+| 37 | P6 | vor dem Echtbetrieb | Push in Produktion nicht gesperrt, obwohl Ausland und Freiwilligkeit ungeklärt sind | `TIME_PUSH`, in Produktion aus, Test in `LunchPushTest` | 🟢 Erledigt |
+| 38 | P6 | Hinweis | Alter Link gilt nach Sperren und Entsperren wieder | `Recovery::invalidateLinks`, Test in `PasskeyTest` | 🟢 Erledigt |
 
 Schwere: blockierend (vor dem Merge), vor dem Echtbetrieb, Hinweis. Nummern werden nicht neu vergeben.

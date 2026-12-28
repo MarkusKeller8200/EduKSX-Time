@@ -44,19 +44,20 @@ final class SecondFactor
     /** `$mayEnroll` nur nach einem Link der Administration: Ein Passwort allein richtet keinen zweiten Faktor ein (ZF5). */
     public static function begin(Request $request, User $user, bool $mayEnroll = false): void
     {
-        $request->session()->put(self::PENDING, ['id' => $user->id, 'at' => now()->getTimestamp(), 'may_enroll' => $mayEnroll]);
+        $request->session()->put(self::PENDING, ['id' => $user->id, 'at' => now()->getTimestamp(), 'may_enroll' => $mayEnroll, 'recovery' => Recovery::latestId($user)]);
     }
 
     public static function pendingUser(Request $request): ?User
     {
-        /** @var array{id: string, at: int, may_enroll: bool}|null $pending */
+        /** @var array{id: string, at: int, may_enroll: bool, recovery?: string}|null $pending */
         $pending = $request->session()->get(self::PENDING);
         if ($pending === null || now()->getTimestamp() - $pending['at'] > ($pending['may_enroll'] ? self::ENROLL_SECONDS : self::PENDING_SECONDS)) {
             return null;
         }
         $user = User::query()->find($pending['id']);
 
-        return $user?->isActive() ? $user : null;
+        // ein Eingriff der Administration, auch Sperren und Entsperren, beendet eine begonnene Anmeldung
+        return $user?->isActive() && ($pending['recovery'] ?? null) === Recovery::latestId($user) ? $user : null;
     }
 
     /** Konto, das im ersten Schritt der Anmeldung einen zweiten Faktor einrichten darf; nie, wenn schon einer besteht. */

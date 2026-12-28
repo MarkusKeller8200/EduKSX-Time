@@ -38,7 +38,7 @@ return [
     // Mittagshinweise bei geschlossener App (TIM-F-18): Schlüssel der Instanz und zugelassene Dienste (Google, Mozilla, Apple)
     'push' => [
         // In Produktion aus, bis Bekanntgabe ins Ausland und Freiwilligkeit geklärt sind (KONZEPT-PLATTFORM 4.2)
-        'enabled' => (bool) env('TIME_PUSH', ! in_array(env('APP_ENV', 'production'), ['production', 'prod'], true)),
+        'enabled' => filter_var(env('TIME_PUSH', ! in_array(env('APP_ENV', 'production'), ['production', 'prod'], true)), FILTER_VALIDATE_BOOL),
         'key_file' => storage_path('app/private/web-push.json'),
         'hosts' => ['fcm.googleapis.com', '*.push.services.mozilla.com', '*.push.apple.com'],
     ],

@@ -79,7 +79,7 @@ class PasskeyController extends Controller
         } elseif ($user->needsTwoFactor()) {
             throw ProblemException::common(403, 'forbidden', 'Dafür braucht es einen Link der Administration.');
         } elseif (! Recovery::mayEnrollWithPassword($user)) {
-            throw ProblemException::common(403, 'forbidden', 'Die Administration hat vor Kurzem Ihr Passwort zurückgesetzt oder Ihre E-Mail geändert. Einen Passkey können Sie drei Tage danach einrichten.');
+            throw ProblemException::common(403, 'forbidden', 'Die Administration hat vor Kurzem Ihr Passwort zurückgesetzt oder Ihre E-Mail geändert. Einen Passkey können Sie 7 Tage danach einrichten.');
         } else {
             $request->validate(['current_password' => ['required', 'string', 'current_password']], ['current_password' => 'Das Passwort stimmt nicht.']);
         }
