@@ -289,7 +289,7 @@ final class PasskeyTest extends TimeTestCase
     /** Auflagen 27 bis 30: alte Links, fremde Zwischenschritte und Herabstufen umgehen die Sperre nicht. */
     public function test_sperre_laesst_sich_nicht_umgehen(): void
     {
-        $user = $this->person(Role::Editor);
+        $user = $this->person();   // erhöhte Rechte: ohne Mailserver nur auf dem Server
         $etag = fn (User $of): array => ['If-Match' => sprintf('"%s.%d"', $of->id, $of->fresh()?->lock_version)];
         [$first, $second] = [$this->person(Role::Admin), $this->person(Role::Admin)];
 

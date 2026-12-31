@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Auth\FactorResets;
 use App\Auth\Recovery;
 use App\Auth\SecondFactor;
 use App\Auth\Sessions;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\MailDelivery;
 use Closure;
 use EduKSX\Core\Auth\PasskeyFailed;
 use EduKSX\Core\Auth\Passkeys;
@@ -76,7 +78,7 @@ class PasskeyController extends Controller
             $user = $this->enrolling($request);
         } elseif ($user->hasTwoFactor()) {
             $this->requireFresh($request);
-        } elseif ($user->needsTwoFactor()) {
+        } elseif ($user->needsTwoFactor() || FactorResets::mustUseLink($user)) {
             throw ProblemException::common(403, 'forbidden', 'Dafür braucht es einen Link der Administration.');
         } elseif (! Recovery::mayEnrollWithPassword($user)) {
             throw ProblemException::common(403, 'forbidden', 'Die Administration hat vor Kurzem Ihr Passwort zurückgesetzt oder Ihre E-Mail geändert. Einen Passkey können Sie 7 Tage danach einrichten.');
@@ -95,9 +97,17 @@ class PasskeyController extends Controller
         $response = $this->credential($request);
         $label = (string) $request->validate(['label' => ['required', 'string', 'max:'.Passkeys::LABEL_MAX]])['label'];
         $codes = DB::transaction(function () use ($request, $user, $response, $label, $isSignedIn): ?array {
-            $isFirst = ! $user->hasTwoFactor();
+            // mit Zeilensperre nochmals: Seit der Aufgabe kann die Administration gesperrt oder zurückgesetzt haben
+            $current = User::query()->lockForUpdate()->find($user->id);
+            $isFirst = $current !== null && ! $current->hasTwoFactor();
+            if ($current === null || ! $current->isActive() || ($isSignedIn
+                ? $isFirst && (FactorResets::mustUseLink($current) || $current->needsTwoFactor() || ! Recovery::mayEnrollWithPassword($current))
+                : SecondFactor::enrollingUser($request) === null)) {
+                $this->expired();
+            }
             $this->guarded(fn (): array => Passkeys::register($request, $user->id, $response, $label));
-            $user->forceFill(['passkey_notice_at' => $isSignedIn ? now() : null])->save();
+            $user->forceFill(['passkey_notice_at' => $isSignedIn ? now() : null, 'factor_link_required_at' => null])->save();
+            MailDelivery::notify($user, 'factor_added');
 
             return $isFirst ? SecondFactor::renewRecoveryCodes($user) : null;
         });

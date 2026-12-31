@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Pages;
 
+use App\Auth\FactorResets;
 use App\Console\Commands\PruneExpired;
 use App\Http\Controllers\Controller;
 use App\Http\Present;
@@ -135,11 +136,13 @@ class AdminPages extends Controller
         }, "eduksx-time-{$month}.csv", ['Content-Type' => 'text/csv; charset=UTF-8', 'Cache-Control' => 'no-store, private']);
     }
 
-    public function users(): Response
+    public function users(Request $request, FactorResets $resets): Response
     {
         return Inertia::render('admin/benutzer', [
             'users' => User::query()->withPasskeyState()->inOrganization()->orderBy('name')->get()->map(Present::user(...))->all(),
             'linkHours' => (int) config('time.accounts.setup_link_hours'),
+            'isResetByMail' => FactorResets::byMail(),
+            'pendingResets' => $resets->pending($request, $this->me()),
         ]);
     }
 
@@ -174,6 +177,10 @@ class AdminPages extends Controller
         $rows = array_map(fn (array $row): array => ['status' => $row[0], 'text' => $row[1]], EmergencyAccess::health());
         if (in_array(config('mail.default'), ['log', 'array', null], true)) {
             $rows[] = ['status' => 'warning', 'text' => 'Kein Mailserver eingerichtet: Meldungen zu Notfallkonten kommen nicht an.'];
+        }
+
+        if (! FactorResets::byMail()) {
+            $rows[] = ['status' => 'warning', 'text' => 'Zurücksetzen des zweiten Faktors ohne Mail und zweite Person: Dafür braucht es den Mailserver und eine Funktionsadresse (EDUKSX_ACCOUNT_CONTACT). Bis dahin geht es bei Konten mit erhöhten Rechten nur auf dem Server.'];
         }
 
         if (DB::table('jobs')->where('created_at', '<', now()->subMinutes(10)->getTimestamp())->exists()) {

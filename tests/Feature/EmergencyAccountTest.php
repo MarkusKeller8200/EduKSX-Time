@@ -153,7 +153,8 @@ final class EmergencyAccountTest extends TimeTestCase
         config(['mail.default' => 'log']);
         $this->signIn($this->person(Role::Admin));
         $this->get('/admin/system')->assertOk()->assertInertia(fn ($page) => $page->component('admin/system')
-            ->where('emergencyAccounts.0.status', 'ok')->where('emergencyAccounts.1.status', 'warning')->missing('emergencyAccounts.2'));
+            ->where('emergencyAccounts.0.status', 'ok')->where('emergencyAccounts.1.status', 'warning')
+            ->where('emergencyAccounts.2.text', fn (string $text): bool => str_contains($text, 'EDUKSX_ACCOUNT_CONTACT'))->missing('emergencyAccounts.3'));
 
         DB::table('jobs')->insert(['queue' => 'default', 'payload' => '{}', 'attempts' => 0, 'available_at' => 0, 'created_at' => now()->subMinutes(11)->getTimestamp()]);
         $this->get('/admin/system')->assertInertia(fn ($page) => $page->where('emergencyAccounts.2.status', 'warning'));

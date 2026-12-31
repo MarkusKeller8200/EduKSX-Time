@@ -49,6 +49,15 @@ Siehe [PROJEKTSTAND.md](PROJEKTSTAND.md) › «Offen bzw. geplant». Alle offene
 Neueste oben. Je Sitzung: Datum und Zeit, Thema, umgesetzte Issues, Entscheide (mit Datum), Offenes. Ältere Sitzungen
 gelegentlich gekürzt nach `PROJEKTSTAND-ARCHIV.md` verschieben.
 
+### Sitzung 2026-12-28 – Zweiten Faktor zurücksetzen
+
+- Umgesetzt aus #30: Zurücksetzen mit Mail, persönlichem Code und zweiter Person (`app/Auth/FactorResets.php`, `ManagedUsers.php`), Meldungen
+  an die Person (`app/Mail/AccountNotice.php`), Auflagen 39 und 41. Auflage 40 bleibt bis zur Passkey-Pflicht offen.
+- Beides braucht Mailserver und `EDUKSX_ACCOUNT_CONTACT`. Ohne sie bleibt der persönliche Link, erhöhte Rechte nur auf dem Server.
+- Massgebend ist `users.factor_link_required_at`, nicht `AccountManagement::mustUseLink`: Auch der Befehl des Moduls setzt zurück.
+- Entscheid 2026-12-28 (Kachel): Passkey-Pflicht im Core vorziehen ([EduKSX-Core#424](https://github.com/MarkusKeller8200/EduKSX-Core/issues/424)); 0.2.0 wartet darauf.
+- Offen aus #30: zweite Person beim Erteilen der Administration, Passkey-Pflicht. Nicht getestet: echter Mailserver.
+
 ### Sitzung 2026-12-28 – Notfallkonten
 
 - Umgesetzt aus #30: `eduksx/core` 0.13.0, zwei Notfallkonten (`app/Auth/Accounts.php`), Mailversand über den Planer.

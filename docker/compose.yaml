@@ -25,6 +25,8 @@ services:
             MAIL_PASSWORD_FILE: ${MAIL_PASSWORD_FILE:-}
             MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-}
             EDUKSX_EMERGENCY_CONTACTS: ${EDUKSX_EMERGENCY_CONTACTS:-}
+            # Meldung bei jedem Zurücksetzen eines zweiten Faktors
+            EDUKSX_ACCOUNT_CONTACT: ${EDUKSX_ACCOUNT_CONTACT:-}
             DB_CONNECTION: pgsql
             DB_HOST: postgres
             DB_DATABASE: time

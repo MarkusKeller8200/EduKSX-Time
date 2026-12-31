@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Auth\FactorResets;
 use App\Auth\Recovery;
 use App\Auth\SecondFactor;
 use App\Auth\SetupLink;
@@ -12,6 +13,7 @@ use EduKSX\Core\Federation\EmergencyAccess;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -98,9 +100,15 @@ class TwoFactorController extends Controller
             return redirect()->route('login');
         }
         $codes = null;
-        $this->attempt($user, function () use ($request, $user, $data, &$codes): bool {
+        $enable = function () use ($request, $data, &$user, &$codes): bool {
+            // mit Zeilensperre nochmals: Seither kann die Administration gesperrt oder zurückgesetzt haben
+            User::query()->whereKey($user->id)->lockForUpdate()->value('id');
+            $request->user()?->refresh();
+            $user = self::candidate($request) ?? throw ValidationException::withMessages(['code' => 'Das Einrichten ist abgelaufen. Bitte neu beginnen.']);
+
             return ($codes = SecondFactor::enable($request, $user, (string) $data['code'])) !== null;
-        });
+        };
+        $this->attempt($user, fn (): bool => DB::transaction($enable));
         if ($request->user() instanceof User) {
             SecondFactor::confirm($request, $user);
         } else {
@@ -129,7 +137,7 @@ class TwoFactorController extends Controller
             return SecondFactor::enrollingUser($request);
         }
 
-        return $user->hasTwoFactor() || $user->needsTwoFactor() || ! Recovery::mayEnrollWithPassword($user) ? null : $user;
+        return ! $user->isActive() || $user->hasTwoFactor() || FactorResets::mustUseLink($user) || $user->needsTwoFactor() || ! Recovery::mayEnrollWithPassword($user) ? null : $user;
     }
 
     /** @param  \Closure(): bool  $check */

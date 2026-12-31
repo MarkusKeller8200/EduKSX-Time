@@ -37,6 +37,9 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
  * @property string|null $last_login_on
  * @property CarbonImmutable|null $disabled_at
  * @property int|null $emergency_number
+ * @property CarbonImmutable|null $factor_link_required_at
+ * @property CarbonImmutable|null $access_changed_at
+ * @property CarbonImmutable|null $email_changed_at
  * @property int $lock_version
  */
 class User extends Authenticatable
@@ -67,6 +70,9 @@ class User extends Authenticatable
             'passkey_notice_at' => 'immutable_datetime',
             'disabled_at' => 'immutable_datetime',
             'emergency_number' => 'integer',
+            'factor_link_required_at' => 'immutable_datetime',
+            'access_changed_at' => 'immutable_datetime',
+            'email_changed_at' => 'immutable_datetime',
         ];
     }
 
@@ -143,6 +149,15 @@ class User extends Authenticatable
             ->where('valid_from', '<=', LocalTime::today())
             ->where(fn ($q) => $q->whereNull('valid_until')->orWhere('valid_until', '>=', LocalTime::today()))
             ->exists());
+    }
+
+    /** Führte seit diesem Zeitpunkt mindestens eine Person? */
+    public function wasSupervisorSince(CarbonImmutable $since): bool
+    {
+        return SupervisorAssignment::query()->withoutGlobalScope('organization')->where('organization_id', $this->organization_id)->where('supervisor_id', $this->id)
+            ->where('valid_from', '<=', LocalTime::today())
+            ->where(fn ($q) => $q->whereNull('valid_until')->orWhere('valid_until', '>=', $since->setTimezone(LocalTime::zone())->toDateString()))
+            ->exists();
     }
 
     /** Rollen mit Rechten über die eigenen Zeiten hinaus verlangen einen zweiten Faktor. */

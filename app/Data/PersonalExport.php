@@ -17,6 +17,7 @@ use App\Models\SupervisorAssignment;
 use App\Models\User;
 use App\Models\VacationEntitlement;
 use App\Models\WorkSchedule;
+use EduKSX\Core\Accounts\FactorReset;
 use EduKSX\Core\Auth\Passkeys;
 
 /** Alle Angaben zu einer Person in einem Format für die Auskunft (DB-Standard B8). */
@@ -49,6 +50,7 @@ final class PersonalExport
             'push_subscriptions' => PushSubscription::query()->where('user_id', $id)->get()->map(Present::pushSubscription(...))->all(),
             'passkeys' => Passkeys::forOwner($id),
             'account_recoveries' => AccountRecovery::query()->where('user_id', $id)->orderBy('recovered_at')->get()->map(fn (AccountRecovery $recovery): array => ['recovery_kind' => $recovery->recovery_kind->value, 'recovered_at' => Present::instant($recovery->recovered_at)])->all(),
+            'account_factor_resets' => FactorReset::query()->where('account_id', $id)->orderBy('created_at')->get()->map(fn (FactorReset $reset): array => ['status' => $reset->status, 'created_at' => $reset->created_at !== null ? Present::instant($reset->created_at->toImmutable()) : null, 'reset_at' => $reset->reset_at !== null ? Present::instant($reset->reset_at->toImmutable()) : null])->all(),
             'device_sessions' => DeviceSession::query()->where('user_id', $id)->get()->map(Present::device(...))->all(),
         ];
     }

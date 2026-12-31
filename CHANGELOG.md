@@ -11,9 +11,16 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 - Zwei Notfallkonten für den Ausfall der Anmeldung, angelegt und geändert nur auf dem Server mit `eduksx:notfallkonto`. Sie sehen nur den
   Betriebsstand. Jede Änderung, jede Anmeldung und ein falscher zweiter Faktor gehen an zwei Funktionsadressen; «System» zeigt den Stand (#30).
   Einrichten nach [DEPLOY.md](docs/DEPLOY.md): `EDUKSX_EMERGENCY_CONTACTS` und Mailserver (`MAIL_MAILER=smtp`).
+- Zweiten Faktor zurücksetzen mit Mail: Die Person erhält einen Link, die Administration übergibt einen Code persönlich. Bei erhöhten Rechten
+  bestätigt eine zweite Person der Administration unter «Konten». Jedes Zurücksetzen geht auch an eine Funktionsadresse (#30).
+  Einrichten nach [DEPLOY.md](docs/DEPLOY.md): `EDUKSX_ACCOUNT_CONTACT` und Mailserver.
+- Mit Mailserver erhält die Person eine Meldung bei neuem zweitem Faktor, geändertem Passwort, neuem Passwort-Link und geänderter E-Mail (#30).
 
 ### Geändert
 
+- Ohne Mailserver oder Funktionsadresse setzen Konten mit erhöhten Rechten ihren zweiten Faktor nur noch über den Server zurück (#30).
+- Nach dem Zurücksetzen öffnet das Passwort allein nichts mehr, bis der neue Faktor eingerichtet ist. Offene Links der Administration
+  gelten nach der Aktualisierung nicht mehr; bitte bei Bedarf neu erstellen (#30).
 - `eduksx/core` auf 0.13.0 (bisher 0.12.0-beta.12), dazu die leeren Tabellen für die spätere Anmeldung über einen Anbieter. Der Planer
   arbeitet die Warteschlange jede Minute ab (#30).
 - Ein verbundenes Gerät meldet sich spätestens nach 12 Monaten neu an, auch bei täglicher Benutzung (#32).
