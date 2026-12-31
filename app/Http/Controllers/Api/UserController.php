@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Auth\AdminRequests;
 use App\Auth\FactorResets;
 use App\Auth\Recovery;
 use App\Auth\Sessions;
@@ -35,12 +36,14 @@ class UserController extends Controller
     {
         return DB::transaction(function () use ($request): JsonResponse {
             $data = $this->validateUser($request);
-            $user = User::query()->create([...$data, 'organization_id' => $this->me()->organization_id, 'password' => Str::random(64)]);
+            $isAdmin = $data['role'] === Role::Admin->value;
+            // die Administration erteilt erst die zweite Person
+            $user = User::query()->create([...$data, 'role' => $isAdmin ? Role::Reader : $data['role'], 'organization_id' => $this->me()->organization_id, 'password' => Str::random(64)]);
             Recovery::record($user, RecoveryKind::Password, $this->me());
-            if ($user->role === Role::Admin) {
-                Recovery::record($user, RecoveryKind::AdminGranted, $this->me());
-            }
             $this->log('account.created', $user);
+            if ($isAdmin) {
+                AdminRequests::request($user, $this->me());
+            }
 
             return $this->json([...Present::user($user), 'setup_link' => SetupLink::for($user)], 201, $user);
         });
@@ -54,8 +57,13 @@ class UserController extends Controller
             if ($user->id === $this->me()->id && $data['role'] !== $user->role->value) {
                 throw new ProblemException(409, 'own_account', 'Die eigene Rolle lässt sich nicht ändern.');
             }
+            $isAdminRequested = $data['role'] === Role::Admin->value && $user->role !== Role::Admin;
+            if ($isAdminRequested) {
+                $data['role'] = $user->role->value;   // erteilt erst die zweite Person
+            }
             $isEmailChanged = $data['email'] !== $user->email;
             if ($isEmailChanged) {
+                $this->assertNotOpenAdministrator($user);
                 Recovery::assertAllowed($user, $this->me(), RecoveryKind::Password);
             }
             $roleChanged = $data['role'] !== $user->role->value;
@@ -70,13 +78,14 @@ class UserController extends Controller
             if ($isAdminRevoked) {
                 Recovery::record($user, RecoveryKind::AdminRevoked, $this->me());
                 FactorResets::withdrawBy($user);
-            }
-            if ($roleChanged && $user->role === Role::Admin) {
-                Recovery::record($user, RecoveryKind::AdminGranted, $this->me());
+                AdminRequests::withdrawBy($user);
             }
             if ($roleChanged) {
                 Sessions::end($user);
                 $this->log('account.role_changed', $user, ['role' => $data['role']]);
+            }
+            if ($isAdminRequested) {
+                AdminRequests::request($user, $this->me());
             }
 
             return $this->json(Present::user($user), 200, $user);
@@ -97,6 +106,7 @@ class UserController extends Controller
             if (! $data['is_active']) {
                 Sessions::endEverywhere($user, $this->me());
                 FactorResets::withdrawBy($user);
+                AdminRequests::withdrawBy($user);
             }
             $this->log($data['is_active'] ? 'account.enabled' : 'account.disabled', $user);
 
@@ -109,6 +119,7 @@ class UserController extends Controller
     {
         return DB::transaction(function () use ($request, $id): JsonResponse {
             $user = $this->account($request, $id);
+            $this->assertNotOpenAdministrator($user);
             Recovery::assertAllowed($user, $this->me(), RecoveryKind::Password);
             Recovery::record($user, RecoveryKind::Password, $this->me());
             $this->log('account.setup_link', $user);
@@ -128,6 +139,9 @@ class UserController extends Controller
             $user = $this->account($request, $id);
             if ($user->hasTwoFactor()) {
                 throw new ProblemException(409, 'already_set_up', 'Dieses Konto hat schon einen zweiten Faktor. Bitte zuerst zurücksetzen.');
+            }
+            if ($user->role === Role::Admin) {
+                throw new ProblemException(409, 'server_only', 'Für ein Konto der Administration geht das nur auf dem Server: php artisan time:zweiten-faktor-zuruecksetzen');
             }
             if (FactorResets::mustUseLink($user)) {
                 // sonst ersetzte dieser Link den Code und die zweite Person
@@ -191,6 +205,29 @@ class UserController extends Controller
         $resets->reject($request, $id);
 
         return $this->noContent();
+    }
+
+    /** Rolle «Administration» als zweite Person erteilen (Auflage 32). */
+    public function confirmAdmin(string $id): JsonResponse
+    {
+        $user = AdminRequests::confirm($id, $this->me());
+
+        return $this->json(Present::user($user), 200, $user);
+    }
+
+    public function rejectAdmin(string $id): JsonResponse
+    {
+        AdminRequests::reject($id, $this->me());
+
+        return $this->noContent();
+    }
+
+    /** Ohne zweiten Faktor gehörte ein Konto der Administration dem, der das Passwort setzt; das umginge die zweite Person. */
+    private function assertNotOpenAdministrator(User $user): void
+    {
+        if ($user->role === Role::Admin && ! $user->hasTwoFactor()) {
+            throw new ProblemException(409, 'server_only', 'Dieses Konto der Administration hat noch keinen zweiten Faktor. Einen neuen Link gibt es nur auf dem Server: php artisan time:admin-anlegen');
+        }
     }
 
     private function assertLowerRank(User $user): void

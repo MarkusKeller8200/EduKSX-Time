@@ -49,6 +49,7 @@ Das [Verzeichnis der Bearbeitungen](DATENSCHUTZ-VERZEICHNIS.md) und die
 | Passkeys | bis zum Entfernen, zum Zurücksetzen oder zur Löschung des Kontos | Im Test |
 | Eingriffe der Administration in einen Zugang | 7 Tage, so lange gilt die Vier-Augen-Sperre | Im Test |
 | Vorgänge zum Zurücksetzen des zweiten Faktors | 30 Tage nach dem Abschluss; Link und Code nur als Prüfwert und nur bis dahin | Im Test |
+| Anträge auf die Rolle «Administration» | bis zum Entscheid, höchstens 7 Tage und bis zum nächsten täglichen Löschlauf | Im Test |
 | CSV-Datei mit Saldo und Ferien | wird nur gelesen, nie gespeichert | Im Test |
 | Gerätesitzungen | enden nach 90 Tagen ohne Benutzung, spätestens nach 12 Monaten; 30 Tage später gelöscht | Im Test |
 | Push-Adresse und Mittagszeit | bis zum Ausschalten, zum Trennen des Geräts oder zum Austritt; nach Ablauf der Gerätesitzung beim nächsten täglichen Löschlauf | Im Test |
@@ -68,6 +69,7 @@ Rechte stehen in [ROLLEN-RECHTE.md](ROLLEN-RECHTE.md) und werden bei jedem Aufru
 | --- | --- | --- |
 | Anmeldung | Passkey, oder Passwort mit zweitem Faktor für alle Rollen ausser Mitarbeitende | Im Test |
 | Zugang zurücksetzen | Link per Mail an die Person und Code persönlich, bei erhöhten Rechten mit zweiter Person; ohne Mailserver ein persönlicher Link, der nur mit dem Passwort wirkt. Bis zum neuen Faktor öffnet das Passwort allein nichts. Dieselbe Person setzt innert 7 Tagen nicht beides zurück, neue Administrator:innen warten 24 Stunden. Konten, die nie einen zweiten Faktor hatten, schützt das nicht (Folgenabschätzung R3) | Im Test |
+| Administration erteilen | Eine Person beantragt, eine andere bestätigt; die begünstigte Person hat den zweiten Faktor schon eingerichtet. Ohne zweite Person nur auf dem Server | Im Test |
 | Heikle Schritte | erneute Bestätigung (Konten, Zuordnungen, Impressum) | Im Test |
 | Einsicht in Monate des Teams, Exporte | im Sicherheitsprotokoll | Im Test |
 | Notfallkonten | zwei Konten ohne Person, nur auf dem Server geändert; sehen nur den Betriebsstand, keine Zeiten und Personen. Anmeldungen gehen an zwei Funktionsadressen | Im Test |

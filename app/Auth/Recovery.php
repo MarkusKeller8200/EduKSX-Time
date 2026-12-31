@@ -32,7 +32,7 @@ final class Recovery
     /** Bricht ab, wenn es für diesen Eingriff eine zweite Person braucht. Das Konto muss dabei gesperrt sein (lockForUpdate). */
     public static function assertAllowed(User $user, User $by, RecoveryKind $kind): void
     {
-        if (AccountRecovery::query()->where('user_id', $by->id)->where('recovery_kind', RecoveryKind::AdminGranted)->where('recovered_at', '>', now()->subHours(self::NEW_ADMIN_HOURS))->exists()) {
+        if (self::isNewAdministrator($by, self::NEW_ADMIN_HOURS)) {
             throw new ProblemException(409, 'second_person_required', 'Sie haben die Rolle «Administration» erst seit Kurzem. Zugänge zurücksetzen können Sie 24 Stunden danach; bitte solange eine andere Person der Administration fragen.');
         }
         if ($kind === RecoveryKind::Password && ! AccountManagement::mayChangeCredentials($by, $user->id)) {
@@ -52,6 +52,18 @@ final class Recovery
         $who = $earlier->created_by_id === null ? 'auf dem Server' : 'durch Sie';
 
         throw new ProblemException(409, 'second_person_required', "Bei diesem Konto wurde in den letzten 7 Tagen {$who} schon {$what}. Bitte eine andere Person der Administration fragen oder nach 7 Tagen nochmals versuchen.");
+    }
+
+    /** Rolle «Administration» in dieser Zeit erhalten? Auf dem Server erteilt zählt nicht. */
+    public static function isNewAdministrator(User $user, int $hours): bool
+    {
+        return AccountRecovery::query()->where('user_id', $user->id)->where('recovery_kind', RecoveryKind::AdminGranted)->where('recovered_at', '>', now()->subHours($hours))->exists();
+    }
+
+    /** Hat diese Person in den letzten 7 Tagen Passwort oder E-Mail dieses Kontos geändert? Das Anlegen zählt nicht. */
+    public static function hasTouchedLogin(User $user, User $by): bool
+    {
+        return self::recent($user)->where('recovery_kind', RecoveryKind::Password)->where('created_by_id', $by->id)->exists();
     }
 
     /**

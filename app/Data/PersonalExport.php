@@ -5,6 +5,7 @@ namespace App\Data;
 use App\Http\Present;
 use App\Models\Absence;
 use App\Models\AccountRecovery;
+use App\Models\AdminRequest;
 use App\Models\AnnualPlan;
 use App\Models\AnnualWorkEntry;
 use App\Models\BalanceAdjustment;
@@ -50,6 +51,7 @@ final class PersonalExport
             'push_subscriptions' => PushSubscription::query()->where('user_id', $id)->get()->map(Present::pushSubscription(...))->all(),
             'passkeys' => Passkeys::forOwner($id),
             'account_recoveries' => AccountRecovery::query()->where('user_id', $id)->orderBy('recovered_at')->get()->map(fn (AccountRecovery $recovery): array => ['recovery_kind' => $recovery->recovery_kind->value, 'recovered_at' => Present::instant($recovery->recovered_at)])->all(),
+            'admin_requests' => AdminRequest::query()->where(fn ($query) => $query->where('user_id', $id)->orWhere('requested_by_id', $id))->orderBy('expires_at')->get()->map(fn (AdminRequest $request): array => ['is_requested_by_me' => $request->requested_by_id === $id, 'expires_at' => Present::instant($request->expires_at)])->all(),
             'account_factor_resets' => FactorReset::query()->where('account_id', $id)->orderBy('created_at')->get()->map(fn (FactorReset $reset): array => ['status' => $reset->status, 'created_at' => $reset->created_at !== null ? Present::instant($reset->created_at->toImmutable()) : null, 'reset_at' => $reset->reset_at !== null ? Present::instant($reset->reset_at->toImmutable()) : null])->all(),
             'device_sessions' => DeviceSession::query()->where('user_id', $id)->get()->map(Present::device(...))->all(),
         ];

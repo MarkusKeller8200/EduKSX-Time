@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Auth\Recovery;
 use App\Models\Absence;
 use App\Models\AccountRecovery;
+use App\Models\AdminRequest;
 use App\Models\AnnualPlan;
 use App\Models\AnnualWorkEntry;
 use App\Models\BalanceAdjustment;
@@ -56,6 +57,7 @@ class PruneExpired extends Command
             'Arbeitsmodelle' => WorkSchedule::query()->where('valid_until', '<', $cutoff),
             'Zuordnungen' => SupervisorAssignment::query()->where('valid_until', '<', $cutoff),
             'Eingriffe in Zugänge' => AccountRecovery::query()->where('recovered_at', '<', Recovery::expiredBefore()),
+            'Anträge auf Administration' => AdminRequest::query()->where('expires_at', '<=', now()),
             'Push-Adressen abgelaufener Geräte' => PushSubscription::query()->whereIn('device_session_id', DeviceSession::query()->where('expires_at', '<=', now())->select('id')),
             'Geräte' => DeviceSession::query()->where(fn ($query) => $query->where('expires_at', '<', now()->subDays((int) config('time.retention.device_session_days')))->orWhere('revoked_at', '<', now()->subDays((int) config('time.retention.device_session_days')))),
         ];

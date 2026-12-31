@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Auth\AdminRequests;
 use App\Auth\Recovery;
 use App\Auth\SetupLink;
 use App\Enums\RecoveryKind;
@@ -11,6 +12,7 @@ use App\Support\Organization;
 use EduKSX\Core\Auth\LocalLogin;
 use EduKSX\Core\Data\Actor;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 
@@ -18,7 +20,7 @@ class CreateAdmin extends Command
 {
     protected $signature = 'time:admin-anlegen {email : E-Mail für die Anmeldung} {name : Name der Person}';
 
-    protected $description = 'Erstes Konto der Administration anlegen; gibt den Link zum Setzen des Passworts aus';
+    protected $description = 'Konto der Administration anlegen (gibt den Link zum Setzen des Passworts aus) oder einem bestehenden Konto die Rolle erteilen';
 
     public function handle(): int
     {
@@ -31,9 +33,7 @@ class CreateAdmin extends Command
         }
         $user = User::query()->where('email', $data['email'])->first();
         if ($user !== null && $user->role !== Role::Admin) {
-            $this->components->error('Dieses Konto gibt es schon mit einer anderen Rolle. Bitte in der Administration ändern.');
-
-            return self::FAILURE;
+            return $this->promote($user);
         }
         if ($user === null) {
             $user = User::query()->create([...$data, 'organization_id' => Organization::instanceId(), 'role' => Role::Admin, 'password' => Str::random(64)]);
@@ -43,6 +43,26 @@ class CreateAdmin extends Command
         LocalLogin::log('account.setup_link', $user->organization_id, Actor::console(), ['user_id' => $user->id]);
         $this->components->info('Passwort setzen (gültig '.config('time.accounts.setup_link_hours').' Stunden, nur einmal verwendbar):');
         $this->line(SetupLink::for($user));
+
+        return self::SUCCESS;
+    }
+
+    /** Ohne zweite Person in der Anwendung, z. B. wenn nur eine Person die Rolle hat (AdminRequests). */
+    private function promote(User $user): int
+    {
+        if ($user->isEmergency() || ! $user->isActive() || ! $user->hasTwoFactor()) {
+            $this->components->error('Die Rolle erhält nur ein aktives Konto einer Person mit eingerichtetem zweitem Faktor.');
+
+            return self::FAILURE;
+        }
+        if (! $this->components->confirm("Konto «{$user->name}» ({$user->email}, {$user->roleLabel()}) wirklich die Rolle «Administration» geben? Bitte zuerst persönlich prüfen, dass die Person selbst Zugang hat.")) {
+            return self::FAILURE;
+        }
+        DB::transaction(function () use ($user): void {
+            AdminRequests::grant(User::query()->lockForUpdate()->findOrFail($user->id));
+            LocalLogin::log('account.role_changed', $user->organization_id, Actor::console(), ['user_id' => $user->id, 'role' => 'admin']);
+        });
+        $this->components->info('Rolle erteilt. Die Person meldet sich neu an.');
 
         return self::SUCCESS;
     }

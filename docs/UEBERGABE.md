@@ -49,6 +49,12 @@ Siehe [PROJEKTSTAND.md](PROJEKTSTAND.md) › «Offen bzw. geplant». Alle offene
 Neueste oben. Je Sitzung: Datum und Zeit, Thema, umgesetzte Issues, Entscheide (mit Datum), Offenes. Ältere Sitzungen
 gelegentlich gekürzt nach `PROJEKTSTAND-ARCHIV.md` verschieben.
 
+### Sitzung 2026-12-31 – Zweite Person für die Administration
+
+- Umgesetzt aus #30: Antrag und Bestätigung für die Rolle «Administration» (`app/Auth/AdminRequests.php`), Befehl `time:admin-anlegen` erteilt sie
+  auch bestehenden Konten. Auflagen 49 bis 51.
+- Offen aus #30: Passkey-Pflicht mit Auflage 40, wartet auf [EduKSX-Core#424](https://github.com/MarkusKeller8200/EduKSX-Core/issues/424).
+
 ### Sitzung 2026-12-28 – Zweiten Faktor zurücksetzen
 
 - Umgesetzt aus #30: Zurücksetzen mit Mail, persönlichem Code und zweiter Person (`app/Auth/FactorResets.php`, `ManagedUsers.php`), Meldungen
@@ -56,7 +62,7 @@ gelegentlich gekürzt nach `PROJEKTSTAND-ARCHIV.md` verschieben.
 - Beides braucht Mailserver und `EDUKSX_ACCOUNT_CONTACT`. Ohne sie bleibt der persönliche Link, erhöhte Rechte nur auf dem Server.
 - Massgebend ist `users.factor_link_required_at`, nicht `AccountManagement::mustUseLink`: Auch der Befehl des Moduls setzt zurück.
 - Entscheid 2026-12-28 (Kachel): Passkey-Pflicht im Core vorziehen ([EduKSX-Core#424](https://github.com/MarkusKeller8200/EduKSX-Core/issues/424)); 0.2.0 wartet darauf.
-- Offen aus #30: zweite Person beim Erteilen der Administration, Passkey-Pflicht. Nicht getestet: echter Mailserver.
+- Nicht getestet: echter Mailserver.
 
 ### Sitzung 2026-12-28 – Notfallkonten
 

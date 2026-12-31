@@ -71,6 +71,10 @@ Administration nur auf dem Server: `docker compose exec app php artisan eduksx:z
 Beide Kennungen nennt `time:zweiten-faktor-zuruecksetzen` mit der E-Mail. Ohne Mailserver setzt dieser Befehl selbst zurück und gibt den Link aus,
 auch für Schulverwaltung und Vorgesetzte.
 
+**Weitere Administration:** Eine Person beantragt die Rolle unter «Konten», eine andere bestätigt sie. Sie muss die Rolle selbst seit 7 Tagen
+haben. Fehlt diese zweite Person, erteilt `time:admin-anlegen <e-mail> "<name>"` die Rolle einem bestehenden Konto mit zweitem Faktor oder
+legt ein neues an.
+
 **Aktualisieren:** neuen Stand holen, sichern, `docker compose up -d --build`. Die Migrationen laufen beim Start.
 
 ### Mailserver und Notfallkonten

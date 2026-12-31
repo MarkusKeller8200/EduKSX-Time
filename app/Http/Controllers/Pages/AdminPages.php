@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Pages;
 
+use App\Auth\AdminRequests;
 use App\Auth\FactorResets;
 use App\Console\Commands\PruneExpired;
 use App\Http\Controllers\Controller;
@@ -142,6 +143,7 @@ class AdminPages extends Controller
             'users' => User::query()->withPasskeyState()->inOrganization()->orderBy('name')->get()->map(Present::user(...))->all(),
             'linkHours' => (int) config('time.accounts.setup_link_hours'),
             'isResetByMail' => FactorResets::byMail(),
+            'adminRequests' => AdminRequests::pending($this->me()),
             'pendingResets' => $resets->pending($request, $this->me()),
         ]);
     }

@@ -14,10 +14,13 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 - Zweiten Faktor zurücksetzen mit Mail: Die Person erhält einen Link, die Administration übergibt einen Code persönlich. Bei erhöhten Rechten
   bestätigt eine zweite Person der Administration unter «Konten». Jedes Zurücksetzen geht auch an eine Funktionsadresse (#30).
   Einrichten nach [DEPLOY.md](docs/DEPLOY.md): `EDUKSX_ACCOUNT_CONTACT` und Mailserver.
+- Die Rolle «Administration» beantragt eine Person, eine zweite bestätigt sie unter «Konten». Bis dahin bleibt die bisherige Rolle, ein neues
+  Konto beginnt als Mitarbeitende. Ohne zweite Person erteilt `time:admin-anlegen` die Rolle auf dem Server (#30).
 - Mit Mailserver erhält die Person eine Meldung bei neuem zweitem Faktor, geändertem Passwort, neuem Passwort-Link und geänderter E-Mail (#30).
 
 ### Geändert
 
+- Ein Konto der Administration ohne zweiten Faktor erhält Links und eine neue E-Mail nur noch über den Server (#30).
 - Ohne Mailserver oder Funktionsadresse setzen Konten mit erhöhten Rechten ihren zweiten Faktor nur noch über den Server zurück (#30).
 - Nach dem Zurücksetzen öffnet das Passwort allein nichts mehr, bis der neue Faktor eingerichtet ist. Offene Links der Administration
   gelten nach der Aktualisierung nicht mehr; bitte bei Bedarf neu erstellen (#30).
