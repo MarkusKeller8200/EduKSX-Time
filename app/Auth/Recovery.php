@@ -160,7 +160,7 @@ final class Recovery
     {
         $since = now()->toImmutable()->subDays(self::LOCK_DAYS);
 
-        return $user->needsTwoFactor() || $user->access_changed_at?->gt($since) || $user->wasSupervisorSince($since);
+        return $user->needsTwoFactor() || $user->role_changed_at?->gt($since) || $user->wasSupervisorSince($since);
     }
 
     public static function wasAdministrator(User $user): bool

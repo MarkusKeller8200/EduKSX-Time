@@ -25,7 +25,11 @@ export const useSend = (): Send => use(SendContext);
  * nach Passkey oder Code und wiederholt die Anfrage danach einmal.
  */
 export function ActionProvider({ children }: { children: ReactNode }) {
-    const hasPasskey = usePage<SharedProps>().props.auth?.hasPasskey ?? false;
+    const auth = usePage<SharedProps>().props.auth;
+    const hasPasskey = auth?.hasPasskey ?? false;
+    const [needsPasskey, setNeedsPasskey] = useState(false);
+    const isPasskeyOnly =
+        hasPasskey && (needsPasskey || (auth?.isPasskeyOnly ?? false));
     const [isOpen, setIsOpen] = useState(false);
     const [code, setCode] = useState('');
     const [error, setError] = useState('');
@@ -46,6 +50,8 @@ export function ActionProvider({ children }: { children: ReactNode }) {
         }
         setCode('');
         setError('');
+        // manche Schritte verlangen den Passkey; ein Code führte nur wieder hierher
+        setNeedsPasskey(result.detail.includes('mit Ihrem Passkey'));
         setIsOpen(true);
         const isConfirmed = await new Promise<boolean>((resolve) => {
             answer.current = resolve;
@@ -87,31 +93,33 @@ export function ActionProvider({ children }: { children: ReactNode }) {
                         </PasskeyButton>
                     </div>
                 ) : null}
-                <form
-                    onSubmit={(event) => void confirm(event)}
-                    className="flex flex-col gap-4"
-                >
-                    <Field
-                        label="Code"
-                        hint="Aus der Authenticator-App oder ein Wiederherstellungscode."
-                        error={error || undefined}
-                        required
+                {isPasskeyOnly ? null : (
+                    <form
+                        onSubmit={(event) => void confirm(event)}
+                        className="flex flex-col gap-4"
                     >
-                        <Input
-                            inputMode="numeric"
-                            autoComplete="one-time-code"
-                            value={code}
-                            onChange={(e) => setCode(e.target.value)}
-                        />
-                    </Field>
-                    <Button
-                        type="submit"
-                        variant={hasPasskey ? 'outline' : 'default'}
-                        loading={isBusy}
-                    >
-                        Mit Code bestätigen
-                    </Button>
-                </form>
+                        <Field
+                            label="Code"
+                            hint="Aus der Authenticator-App oder ein Wiederherstellungscode."
+                            error={error || undefined}
+                            required
+                        >
+                            <Input
+                                inputMode="numeric"
+                                autoComplete="one-time-code"
+                                value={code}
+                                onChange={(e) => setCode(e.target.value)}
+                            />
+                        </Field>
+                        <Button
+                            type="submit"
+                            variant={hasPasskey ? 'outline' : 'default'}
+                            loading={isBusy}
+                        >
+                            Mit Code bestätigen
+                        </Button>
+                    </form>
+                )}
             </Dialog>
         </SendContext>
     );

@@ -26,9 +26,11 @@ type User = {
     email: string;
     role: 'reader' | 'editor' | 'admin';
     has_two_factor: boolean;
+    has_passkey: boolean;
     /** Zurückgesetzt, der neue Faktor fehlt noch */
     needs_factor_link: boolean;
     is_active: boolean;
+    lock_reason: 'no_passkey' | null;
     last_login_on: string | null;
     lock_version: number;
 };
@@ -66,12 +68,16 @@ export default function Users({
     users,
     linkHours,
     isResetByMail,
+    isPasskeyDuty,
+    passkeyExceptions,
     pendingResets,
     adminRequests,
 }: {
     users: User[];
     linkHours: number;
     isResetByMail: boolean;
+    isPasskeyDuty: boolean;
+    passkeyExceptions: { user_id: string; until: string }[];
     pendingResets: PendingReset[];
     adminRequests: AdminRequest[];
 }) {
@@ -80,6 +86,9 @@ export default function Users({
         url: string;
         isFactor?: boolean;
     } | null>(null);
+    const exceptions = new Map(
+        passkeyExceptions.map(({ user_id, until }) => [user_id, until]),
+    );
     const [outcome, setOutcome] = useState<Outcome | null>(null);
 
     const factorLink = async (
@@ -161,7 +170,9 @@ export default function Users({
                                             variant="secondary"
                                             className="ml-2"
                                         >
-                                            gesperrt
+                                            {user.lock_reason
+                                                ? 'gesperrt, kein Passkey'
+                                                : 'gesperrt'}
                                         </Badge>
                                     ) : null}
                                     <span className="block text-xs text-muted-foreground">
@@ -170,11 +181,15 @@ export default function Users({
                                 </TableCell>
                                 <TableCell>{ROLE[user.role]}</TableCell>
                                 <TableCell>
-                                    {user.has_two_factor
-                                        ? 'eingerichtet'
-                                        : user.needs_factor_link
-                                          ? 'zurückgesetzt'
-                                          : '–'}
+                                    {factorText(user, isPasskeyDuty)}
+                                    {exceptions.has(user.id) ? (
+                                        <span className="block text-xs text-muted-foreground">
+                                            Ausnahme bis{' '}
+                                            {dateNumeric(
+                                                exceptions.get(user.id) ?? '',
+                                            )}
+                                        </span>
+                                    ) : null}
                                 </TableCell>
                                 <TableCell>
                                     {user.last_login_on
@@ -215,7 +230,8 @@ export default function Users({
                                         {/* Administration: nur auf dem Server */}
                                         {(user.has_two_factor ||
                                             (isResetByMail &&
-                                                user.needs_factor_link)) &&
+                                                user.needs_factor_link) ||
+                                            isPasskeyDuty) &&
                                         user.role !== 'admin' ? (
                                             isResetByMail ? (
                                                 <ResetByMail
@@ -251,6 +267,8 @@ export default function Users({
                                         ) : null}
                                         {!user.has_two_factor &&
                                         user.role !== 'admin' &&
+                                        (!isPasskeyDuty ||
+                                            exceptions.has(user.id)) &&
                                         !(
                                             isResetByMail &&
                                             user.needs_factor_link
@@ -272,6 +290,14 @@ export default function Users({
                                                 }
                                             />
                                         ) : null}
+                                        {isPasskeyDuty &&
+                                        user.role === 'reader' &&
+                                        user.is_active ? (
+                                            <PasskeyException
+                                                user={user}
+                                                until={exceptions.get(user.id)}
+                                            />
+                                        ) : null}
                                         <ConfirmButton
                                             label={
                                                 user.is_active
@@ -284,7 +310,9 @@ export default function Users({
                                             description={
                                                 user.is_active
                                                     ? 'Die Person wird sofort überall abgemeldet. Ihre Zeiten bleiben bis zum Ende der Aufbewahrung.'
-                                                    : undefined
+                                                    : user.lock_reason
+                                                      ? 'Das Konto wurde ohne Passkey automatisch gesperrt. Danach bitte «2FA zurücksetzen», sonst kann die Person sich nicht anmelden.'
+                                                      : undefined
                                             }
                                             confirmLabel={
                                                 user.is_active
@@ -372,6 +400,85 @@ export default function Users({
                 ) : null}
             </Dialog>
         </AppLayout>
+    );
+}
+
+function factorText(user: User, isPasskeyDuty: boolean): string {
+    if (user.has_passkey) {
+        return 'Passkey';
+    }
+    if (user.has_two_factor) {
+        return isPasskeyDuty ? 'Code, Passkey fehlt' : 'Code';
+    }
+
+    return user.needs_factor_link
+        ? 'zurückgesetzt'
+        : isPasskeyDuty
+          ? 'Passkey fehlt'
+          : '–';
+}
+
+/** Befristete Ausnahme von der Passkey-Pflicht; einen Grund fragt das Formular absichtlich nicht. */
+function PasskeyException({ user, until }: { user: User; until?: string }) {
+    const [days, setDays] = useState('30');
+
+    return (
+        <>
+            <FormDialog
+                label={until ? 'Ausnahme verlängern' : 'Ausnahme'}
+                ariaLabel={`Ausnahme von der Passkey-Pflicht für ${user.name}`}
+                title={`Ausnahme für ${user.name}`}
+                description="Die Person meldet sich so lange mit Passwort und Code der Authenticator-App an. Sie und die Funktionsadresse erhalten eine Mail. Der Grund wird nicht gespeichert."
+                variant="ghost"
+                submitLabel="Erteilen"
+                onOpen={() => setDays('30')}
+                save={(action) =>
+                    action.run(
+                        'PUT',
+                        `org/users/${user.id}/passkey-exception`,
+                        {
+                            body: { days: Number(days) },
+                            done: 'Ausnahme erteilt',
+                        },
+                    )
+                }
+            >
+                {({ errors }) => (
+                    <Field
+                        label="Dauer in Tagen"
+                        hint="1 bis 90, ab heute gezählt."
+                        error={errors.days}
+                        required
+                    >
+                        <Input
+                            type="number"
+                            inputMode="numeric"
+                            min={1}
+                            max={90}
+                            value={days}
+                            onChange={(e) => setDays(e.target.value)}
+                        />
+                    </Field>
+                )}
+            </FormDialog>
+            {until ? (
+                <ConfirmButton
+                    label="Ausnahme beenden"
+                    variant="ghost"
+                    ariaLabel={`Ausnahme für ${user.name} beenden`}
+                    title={`Ausnahme für ${user.name} beenden?`}
+                    description="Die Person wird abgemeldet und richtet bei der nächsten Anmeldung einen Passkey ein."
+                    confirmLabel="Beenden"
+                    run={(action) =>
+                        action.run(
+                            'DELETE',
+                            `org/users/${user.id}/passkey-exception`,
+                            { done: 'Ausnahme beendet' },
+                        )
+                    }
+                />
+            ) : null}
+        </>
     );
 }
 

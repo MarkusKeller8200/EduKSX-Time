@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Auth\AdminRequests;
 use App\Auth\FactorResets;
+use App\Auth\PasskeyDuty;
 use App\Auth\Recovery;
 use App\Auth\Sessions;
 use App\Auth\SetupLink;
@@ -13,6 +14,9 @@ use App\Http\Controllers\Controller;
 use App\Http\Present;
 use App\Models\User;
 use App\Support\MailDelivery;
+use App\Time\LocalTime;
+use Carbon\CarbonImmutable;
+use EduKSX\Core\Accounts\PasskeyExceptions;
 use EduKSX\Core\Accounts\RequestCheck;
 use EduKSX\Core\Auth\LocalLogin;
 use EduKSX\Core\Data\Actor;
@@ -24,6 +28,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 /** Konten verwalten (Administration); jede Änderung verlangt eine frische Bestätigung mit dem zweiten Faktor. */
 class UserController extends Controller
@@ -70,7 +75,7 @@ class UserController extends Controller
             $roleChanged = $data['role'] !== $user->role->value;
             $isAdminRevoked = $roleChanged && $user->role === Role::Admin;
             $previousEmail = $user->email;
-            $user->update([...$data, ...($roleChanged ? ['access_changed_at' => now()] : []), ...($isEmailChanged ? ['email_changed_at' => now()] : [])]);
+            $user->update([...$data, ...($roleChanged ? ['access_changed_at' => now(), 'role_changed_at' => now()] : []), ...($isEmailChanged ? ['email_changed_at' => now()] : [])]);
             if ($isEmailChanged) {
                 Recovery::record($user, RecoveryKind::Password, $this->me());
                 $this->log('account.email_changed', $user);
@@ -103,7 +108,7 @@ class UserController extends Controller
             if ($user->id === $this->me()->id) {
                 throw new ProblemException(409, 'own_account', 'Das eigene Konto lässt sich nicht sperren.');
             }
-            $user->update(['disabled_at' => $data['is_active'] ? null : now(), 'access_changed_at' => now()]);
+            $user->update(['disabled_at' => $data['is_active'] ? null : now(), 'access_changed_at' => now(), 'lock_reason' => null]);
             if (! $data['is_active']) {
                 Sessions::endEverywhere($user, $this->me());
                 FactorResets::withdrawBy($user);
@@ -140,6 +145,9 @@ class UserController extends Controller
             $user = $this->account($request, $id);
             if ($user->hasTwoFactor()) {
                 throw new ProblemException(409, 'already_set_up', 'Dieses Konto hat schon einen zweiten Faktor. Bitte zuerst zurücksetzen.');
+            }
+            if (PasskeyDuty::applies($user)) {
+                throw new ProblemException(409, 'sign_in_first', 'Die Person erhält den Link selbst per Mail, sobald sie sich mit dem Passwort anmeldet. Geht das nicht, bitte zurücksetzen.');
             }
             if ($user->role === Role::Admin) {
                 throw new ProblemException(409, 'server_only', 'Für ein Konto der Administration geht das nur auf dem Server: php artisan time:zweiten-faktor-zuruecksetzen');
@@ -186,6 +194,9 @@ class UserController extends Controller
             $user = $this->account($request, $id);
             $this->assertLowerRank($user);
             $this->assertPersonalReset($user);
+            if (PasskeyDuty::applies($user)) {
+                throw new ProblemException(409, 'mail_missing', 'Unter der Passkey-Pflicht geht das Zurücksetzen nur mit Mailserver und Funktionsadresse. Bitte den Betrieb informieren.');
+            }
             Recovery::assertAllowed($user, $this->me(), RecoveryKind::SecondFactor);
             Recovery::assertAddressSettled($user);
             Recovery::resetSecondFactor($user, $this->me());
@@ -207,6 +218,38 @@ class UserController extends Controller
         $resets->reject($request, $id);
 
         return $this->noContent();
+    }
+
+    /** Befristete Ausnahme von der Passkey-Pflicht (PP7); einen Grund fragt das Modul absichtlich nicht. */
+    public function grantException(Request $request, PasskeyExceptions $exceptions, string $id): JsonResponse
+    {
+        $days = (int) $request->validate(['days' => ['required', 'integer', 'min:1', 'max:'.PasskeyExceptions::MAX_DAYS]])['days'];
+        $user = User::query()->inOrganization()->findOrFail($id);
+
+        return $this->json(['exception_until' => LocalTime::dateOf($this->exception(fn (): CarbonImmutable => $exceptions->grant($request, $user->id, $days)))]);
+    }
+
+    public function endException(Request $request, PasskeyExceptions $exceptions, string $id): JsonResponse
+    {
+        $user = User::query()->inOrganization()->findOrFail($id);
+        $this->exception(fn () => $exceptions->end($request, $user->id));
+
+        return $this->noContent();
+    }
+
+    /**
+     * @template T
+     *
+     * @param  \Closure(): T  $step
+     * @return T
+     */
+    private function exception(\Closure $step): mixed
+    {
+        try {
+            return $step();
+        } catch (ValidationException $e) {
+            throw new ProblemException(409, 'exception_refused', $e->validator->errors()->first());
+        }
     }
 
     /** Rolle «Administration» als zweite Person erteilen (Auflage 32). */
@@ -235,7 +278,7 @@ class UserController extends Controller
     private function assertLowerRank(User $user): void
     {
         if ($user->id === $this->me()->id || Recovery::wasAdministrator($user)) {
-            throw new ProblemException(409, 'server_only', 'Für dieses Konto geht das nur auf dem Server: php artisan '.(FactorResets::byMail() ? 'eduksx:zweiter-faktor' : 'time:zweiten-faktor-zuruecksetzen'));
+            throw new ProblemException(409, 'server_only', 'Für dieses Konto geht das nur auf dem Server: php artisan '.(FactorResets::byMail() ? 'eduksx:zweiter-faktor (zwei Personen, siehe docs/DEPLOY.md)' : 'time:zweiten-faktor-zuruecksetzen'));
         }
     }
 

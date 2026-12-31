@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\DeviceController;
 use App\Http\Controllers\Auth\FactorResetController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasskeyController;
+use App\Http\Controllers\Auth\PasskeySetupController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\TwoFactorController;
 use App\Http\Controllers\Pages\AdminPages;
@@ -35,6 +36,20 @@ Route::controller(FactorResetController::class)->prefix('/konto/zweiter-faktor')
     Route::get('/{token}', 'show')->where('token', '[A-Za-z0-9]{64}')->name('factor-reset.show');
     Route::post('/{token}', 'store')->where('token', '[A-Za-z0-9]{64}')->name('factor-reset.store');
 });
+// Passkey-Pflicht: ersten Passkey einrichten oder einen verlorenen ersetzen (KONZEPT-ANMELDUNG §3d); Sitzung gesperrt
+Route::controller(PasskeySetupController::class)->middleware(['personal', 'throttle:passkey-setup'])->group(function (): void {
+    Route::get('/anmelden/passkey-einrichten', 'start')->name('passkey-setup.start');
+    Route::post('/anmelden/passkey-einrichten', 'begin')->middleware('throttle:login')->block(5, 5);
+    Route::get('/konto/passkey-einrichten/{token}', 'link')->where('token', '[A-Za-z0-9]{64}')->name('passkey-setup.link');
+    Route::post('/konto/passkey-einrichten/{token}', 'openLink')->where('token', '[A-Za-z0-9]{64}')->middleware('throttle:login')->block(5, 5);
+    Route::get('/anmelden/passkey-verloren', 'lost')->name('passkey-setup.lost');
+    Route::post('/anmelden/passkey-verloren', 'requestRecovery')->middleware('throttle:login');
+    Route::get('/anmelden/passkey-neu', 'form')->name('passkey-setup.form');
+    Route::post('/anmelden/passkey-neu/optionen', 'options')->block(5, 5);
+    Route::post('/anmelden/passkey-neu', 'complete')->block(10, 10);
+    Route::get('/anmelden/passkey-codes', 'codes')->name('passkey-setup.codes');
+});
+
 // zweiter Faktor einrichten: im ersten Schritt der Anmeldung oder angemeldet unter «Konto»
 Route::middleware('personal')->group(function (): void {
     Route::get('/anmelden/einrichten', [TwoFactorController::class, 'setup'])->name('two-factor.setup');

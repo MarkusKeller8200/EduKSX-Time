@@ -318,8 +318,10 @@ final class Present
             'email' => $user->email,
             'role' => $user->role->value,
             'has_two_factor' => $user->hasTwoFactor(),
+            'has_passkey' => $user->hasPasskey(),
             'needs_factor_link' => FactorResets::mustUseLink($user),
             'is_active' => $user->isActive(),
+            'lock_reason' => $user->lock_reason,
             'last_login_on' => $user->last_login_on !== null ? substr($user->last_login_on, 0, 10) : null,
             'lock_version' => $user->lock_version,
         ];

@@ -127,7 +127,7 @@ offen war, ist die Umsetzung so gewählt, dass sie sich später ohne Verlust än
 | Punkt | Umgesetzt | Bleibt offen | Verbindlichkeit | Status |
 | --- | --- | --- | --- | --- |
 | Pausenregel (TI2) | Stufen je Regel (`break_steps`), Vorgabe 5 h → 30 Min. | Abgleich mit dem Personalrecht (#17) | ZU PRÜFEN | Im Test |
-| Anmeldung (TIM-NF-06, AN13) | Passkey mit PIN, Finger oder Gesicht (§3a), daneben E-Mail und Passwort mit zweitem Faktor (Passkey oder TOTP); 8 Wiederherstellungscodes; Vier-Augen-Sperre von 7 Tagen, Mail und zweite Person beim Zurücksetzen (ZF4 bis ZF7, PP6) (#15, #30) | Pflicht und Frist, Ausnahmen (PP7, PP10), siehe unten; OIDC der Schule | OFFEN | Im Test |
+| Anmeldung (TIM-NF-06, AN13) | Passkey mit PIN, Finger oder Gesicht (§3a), daneben E-Mail und Passwort mit zweitem Faktor (Passkey oder TOTP); 8 Wiederherstellungscodes; Vier-Augen-Sperre von 7 Tagen, Mail und zweite Person beim Zurücksetzen (ZF4 bis ZF7, PP6); Passkey-Pflicht mit Frist und Ausnahmen (PP1, PP7, PP10) (#15, #30) | OIDC der Schule | OFFEN | Im Test |
 | Gerätesitzung (TI4) | 90 Tage ab letzter Benutzung, höchstens 12 Monate ab dem Verbinden (#32), höchstens 5 Geräte, widerrufbar, nur stempeln und heutiger Tag | Höchstdauer in AN19 nachführen ([EduKSX-Architektur#474](https://github.com/MarkusKeller8200/EduKSX-Architektur/issues/474)); Test #35 | BESCHLOSSEN | Im Test |
 | Historie (TI6) | Saldovortrag und Ferienguthaben zum Stichtag, von Hand oder als CSV mit Vorschau (#16) | Abstimmung mit dem bisherigen System (TIM-P-09) | BESCHLOSSEN | Im Test |
 | Vorgesetzte Person (TI7) | Zuordnung je Person mit Beginn und Ende, gepflegt von der Schulverwaltung | – | BESCHLOSSEN | Im Test |
@@ -146,9 +146,10 @@ Meldungen und zweite Person brauchen den Mailserver der Schule und eine Funktion
 
 | Regel | Im Modul | Status |
 | --- | --- | --- |
-| PP2, PP10 Passkey-Pflicht | Passkey ist empfohlen und steht zuerst; Passwort mit zweitem Faktor bleibt ein Weg der Anmeldung, TOTP bleibt bestehen | Offen |
-| PP3 Wiederherstellungscode | meldet zusammen mit dem Passwort an, statt nur zum Einrichten zu führen | Offen |
-| PP7 befristete Ausnahmen | nicht vorhanden | Offen |
+| PP2, PP10 Passkey-Pflicht | umgesetzt mit `eduksx/core` 0.19.0. Der tägliche Lauf schaltet sie ein, sobald Mailserver, Funktionsadresse, beide Notfallkonten und ein benutzter Passkey der Administration da sind; vorher gilt Passwort mit zweitem Faktor | Im Test |
+| PP3 Wiederherstellungscode | führt unter der Pflicht nur zum Einrichten; ohne Pflicht meldet er zusammen mit dem Passwort an | Im Test |
+| PP7 befristete Ausnahmen | 1 bis 90 Tage unter «Konten», nicht für erhöhte Rechte, ohne Grund | Im Test |
+| PP11 neues Konto | strenger als das Konzept: Nach dem Passwort folgt ein zweiter Link an die eigene Adresse, weil die Administration den ersten kennt (Auflage 40) | Im Test |
 | NK1 bis NK6 Notfallkonten | mit `eduksx:notfallkonto` aus `eduksx/core`, nur Betriebsstand (MX10); zweiter Faktor nur als TOTP, noch kein Sicherheitsschlüssel (NK3). Wer die Zugangsdaten versiegelt aufbewahrt (NK2), legt die Schule fest | Im Test |
 | ZF4, ZF7 Meldungen beim Zurücksetzen | Mail an die Person und an die Funktionsadresse; dazu Meldungen bei neuem Faktor, geändertem Passwort, Passwort-Link und geänderter E-Mail. Ohne Mailserver nur Sicherheitsprotokoll und Hinweis unter «Konto» | Im Test |
 | ZF5 Link an die bisherige Adresse | Link per Mail, 60 Minuten und einmal gültig. Statt des Passworts gilt immer ein persönlich übergebener Code. Ohne Mailserver übergibt die Administration den Link persönlich; er wirkt nur mit dem Passwort. Bis der neue Faktor steht, öffnet das Passwort allein nichts | Im Test |
@@ -225,7 +226,7 @@ Gemeinsame Prüfpunkte aller Module:
 | Pausenregel gegen das anwendbare Personalrecht prüfen. Zum Vergleich ArG Art. 15: mehr als 5,5 h 15 Min., mehr als 7 h 30 Min., mehr als 9 h 60 Min. | ZU PRÜFEN | Offen |
 | Sollzeit (42-Stunden-Woche, 8:24 je Tag), Arbeitstage und Schulferien je Personalkategorie | ZU PRÜFEN | Offen |
 | Aufbewahrung der Buchungen (ArGV 1 Art. 73: 5 Jahre; gilt das für öffentliches Personal?) | ZU PRÜFEN | Offen |
-| Passkey-Pflicht (PP10) mit Frist und Ausnahmen (PP7) | OFFEN | Offen |
+| Passkey-Pflicht: geänderte E-Mail bei Konten ohne Passkey strenger behandeln (Auflage 55) | OFFEN | Offen |
 
 ## 9. Quellen
 

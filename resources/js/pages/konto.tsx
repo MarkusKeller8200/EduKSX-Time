@@ -22,6 +22,7 @@ import type { Schedule } from '@/time/types';
 type Props = {
     account: { name: string; email: string };
     needsTwoFactor: boolean;
+    passkeyDueOn: string | null;
     isEnrollmentPaused: boolean;
     hasTotp: boolean;
     passkeys: Passkey[];

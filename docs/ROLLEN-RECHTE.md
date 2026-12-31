@@ -6,6 +6,7 @@
 | Recht | Bezeichnung | Scope | Schutzklasse | `reader` | `editor` | `admin` | `emergency` | `supervisor` | Super-Admin |
 | --- | --- | --- | --- | :---: | :---: | :---: | :---: | :---: | :---: |
 | `accounts.manage` | Konten anlegen, sperren und Rollen vergeben | `time:accounts.admin` | privileged |  |  | ✓ |  |  | ✓ |
+| `accounts.passkey_exception` | Befristete Ausnahme von der Passkey-Pflicht erteilen | `time:accounts.admin` | privileged |  |  | ✓ |  |  | ✓ |
 | `accounts.reset_factor` | Zweiten Faktor zurücksetzen, auch als zweite Person bestätigen | `time:accounts.admin` | privileged |  |  | ✓ |  |  | ✓ |
 | `month_closings.read_totals` | Monatssummen aller Personen lesen und exportieren | `time:month_closings.read` | normal |  | ✓ | ✓ |  |  | ✓ |
 | `own_time.read` | Eigene Zeiten, Abwesenheiten und Monate lesen | `time:own_time.read` | normal | ✓ | ✓ | ✓ |  |  | ✓ |

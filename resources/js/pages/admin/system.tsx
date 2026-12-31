@@ -3,7 +3,8 @@ import { Alert, Badge, Button, Field, Textarea } from '@eduksx/ui';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { ActionError, useAction } from '@/components/action-provider';
-import { Panel, Section } from '@/components/kit';
+import type { Action } from '@/components/action-provider';
+import { ConfirmButton, Panel, Section } from '@/components/kit';
 import AppLayout from '@/layouts/app-layout';
 import { dateShort } from '@/time/format';
 import type { SharedProps } from '@/types/shared';
@@ -19,6 +20,12 @@ type Props = {
     isRetentionOverdue: boolean;
     openEvents: number;
     emergencyAccounts: { status: 'ok' | 'warning' | 'error'; text: string }[];
+    passkeyDuty: {
+        on_since: string | null;
+        problems: string[];
+        /** Der tägliche Lauf schaltet sie ein, sobald nichts mehr fehlt */
+        is_automatic: boolean;
+    };
     settings: { key: string; label: string; value: string | null }[];
 };
 
@@ -99,6 +106,10 @@ export default function System(props: Props) {
                     </ul>
                 </Panel>
             </Section>
+            <PasskeyDuty
+                duty={props.passkeyDuty}
+                canWrite={auth?.can['system.write'] ?? false}
+            />
             <Section
                 title="Impressum"
                 description="Diese Angaben sind öffentlich. Bitte nur Funktionsadressen der Schule eintragen, keine privaten."
@@ -109,6 +120,74 @@ export default function System(props: Props) {
                 />
             </Section>
         </AppLayout>
+    );
+}
+
+/** Passkey-Pflicht für alle Konten (KONZEPT-ANMELDUNG §3d). */
+function PasskeyDuty({
+    duty,
+    canWrite,
+}: {
+    duty: Props['passkeyDuty'];
+    canWrite: boolean;
+}) {
+    const isOn = duty.on_since !== null;
+    const run = (value: boolean) => (action: Action) =>
+        action.run('PUT', 'org/passkey-requirement', {
+            body: { is_on: value },
+            done: value
+                ? 'Passkey-Pflicht eingeschaltet'
+                : 'Passkey-Pflicht ausgeschaltet',
+        });
+
+    return (
+        <Section
+            title="Passkey-Pflicht"
+            description="Alle Konten melden sich mit einem Passkey an. Nach dem Einschalten bleiben 30 Tage zum Einrichten, mit erhöhten Rechten 7. Danach öffnet das Passwort allein nichts mehr; 90 Tage später sperrt der tägliche Lauf Konten ohne Passkey. Ausnahmen erteilen Sie unter «Konten»."
+        >
+            <p>
+                <Badge variant={isOn ? 'success' : 'secondary'}>
+                    {isOn ? 'Eingeschaltet' : 'Ausgeschaltet'}
+                </Badge>{' '}
+                {duty.on_since
+                    ? `seit ${dateShort(duty.on_since)}`
+                    : duty.problems.length === 0 && duty.is_automatic
+                      ? 'Alles ist bereit. Der tägliche Lauf schaltet sie in der nächsten Nacht ein.'
+                      : null}
+            </p>
+            {duty.problems.length > 0 ? (
+                <Alert
+                    variant="warning"
+                    title={
+                        isOn
+                            ? 'Bitte beheben'
+                            : 'Vor dem Einschalten fehlt noch etwas'
+                    }
+                >
+                    <ul className="list-disc pl-5">
+                        {duty.problems.map((problem) => (
+                            <li key={problem}>{problem}</li>
+                        ))}
+                    </ul>
+                </Alert>
+            ) : null}
+            {canWrite && (isOn || duty.problems.length === 0) ? (
+                <div>
+                    <ConfirmButton
+                        label={isOn ? 'Ausschalten' : 'Einschalten'}
+                        title={`Passkey-Pflicht ${isOn ? 'ausschalten' : 'einschalten'}?`}
+                        description={
+                            isOn
+                                ? 'Alle erhalten eine Mail. Eingerichtete Passkeys gelten weiter. Beim nächsten Einschalten beginnen die Fristen neu.'
+                                : 'Alle erhalten eine Mail mit der Frist. Bitte vorher klären, wer einen Sicherheitsschlüssel der Schule braucht.'
+                        }
+                        confirmLabel={isOn ? 'Ausschalten' : 'Einschalten'}
+                        tone={isOn ? 'destructive' : 'default'}
+                        run={run(!isOn)}
+                    />
+                </div>
+            ) : null}
+        </Section>
     );
 }
 

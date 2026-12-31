@@ -30,6 +30,8 @@ Geprüft hat jeweils der `privacy-reviewer` in eigenem Kontext, nicht die Stelle
 | P11 | 2026-12-28 | Umsetzung dazu | nicht freigegeben, eine blockierend; danach alle behoben | 45–48 |
 | P12 | 2026-12-31 | Plan zur zweiten Person beim Erteilen der Administration (#30) | unbedenklich mit Auflagen, eingearbeitet | – |
 | P13 | 2026-12-31 | Umsetzung dazu; Nachprüfung 41 und 45 bis 48 | 41 und 45 bis 48 bestätigt; unbedenklich mit Auflagen, danach behoben | 49–51 |
+| P14 | 2026-12-31 | Plan zur Passkey-Pflicht (#30) | nicht freigegeben, vier blockierend; vor der Umsetzung eingearbeitet | – |
+| P15 | 2026-12-31 | Umsetzung dazu | nicht freigegeben, eine blockierend; danach behoben, ausser 55 | 52–60 |
 
 Urteile: «unbedenklich», «unbedenklich mit Auflagen» oder «nicht freigeben». Ein Urteil über einen Plan gilt nicht für
 die Umsetzung.
@@ -84,7 +86,7 @@ Ausland durch die Push-Dienste, Verhalten auf echten Handys.
 | 37 | P6 | vor dem Echtbetrieb | Push in Produktion nicht gesperrt, obwohl Ausland und Freiwilligkeit ungeklärt sind | `TIME_PUSH`, in Produktion aus, Test in `LunchPushTest` | 🟢 Erledigt |
 | 38 | P6 | Hinweis | Alter Link gilt nach Sperren und Entsperren wieder | `Recovery::version`, Test in `PasskeyTest` | 🟢 Erledigt |
 | 39 | P8 | vor dem Echtbetrieb | Nach dem Zurücksetzen des zweiten Faktors genügt bei Konten ohne erhöhte Rechte das Passwort für einen Passkey (ZF5) | `users.factor_link_required_at`, Test in `FactorResetTest`; P11 bestätigt | 🟢 Erledigt |
-| 40 | P8 | vor dem Echtbetrieb | Nie benutzte Konten und freiwillig eingerichtete Passkeys: ein Merkmal allein genügt | Meldung per Mail mildert es; geschlossen mit der Passkey-Pflicht (PP10, #30), Folgenabschätzung R3 | Offen |
+| 40 | P8 | vor dem Echtbetrieb | Nie benutzte Konten und freiwillig eingerichtete Passkeys: ein Merkmal allein genügt | Meldung per Mail mildert es; unter der Passkey-Pflicht braucht der erste Passkey zusätzlich den Link an die eigene Adresse (PP10), Test in `PasskeyDutyTest`; ohne Pflicht bleibt es bei R3 | Im Test |
 | 41 | P8 | Hinweis | Sperren beendet begonnene Anmeldungen und geöffnete Einrichtungen nicht in jedem Fall; Passwort-Link ohne Zeilensperre | `Recovery::version`, Zeilensperren beim Passwort und beim Einrichten, Test in `FactorResetTest` | 🟢 Erledigt |
 | 42 | P9 | blockierend | Gestörtes Protokoll verhindert die Meldung zur Anmeldung eines Notfallkontos (NK4) | Meldung zuerst, Test in `EmergencyAccountTest` | Im Test |
 | 43 | P9 | vor dem Echtbetrieb | Nicht versandte Meldungen bleiben unbemerkt, wenn der Planer steht | Warnung unter «System», Test in `EmergencyAccountTest` | Im Test |
@@ -96,5 +98,14 @@ Ausland durch die Push-Dienste, Verhalten auf echten Handys.
 | 49 | P13 | vor dem Echtbetrieb | Wer bestätigt, konnte den Zugang vorher selbst übernommen haben | `AdminRequests::confirm`, Test in `AdminRequestTest` | Im Test |
 | 50 | P13 | vor dem Echtbetrieb | Auf dem Server angelegte Administration vor der ersten Anmeldung übernehmbar | Passwort-Link und E-Mail ohne zweiten Faktor nur auf dem Server, Test in `AdminRequestTest` | Im Test |
 | 51 | P13 | Hinweis | Gleichzeitiges Bestätigen und Ändern konnten einander sperren | gleiche Reihenfolge der Sperren in `AdminRequests` | Im Test |
+| 52 | P15 | blockierend | Datenauskunft der Person brach ab | `PersonalExport`, Test in `PasskeyDutyTest` | Im Test |
+| 53 | P15 | vor dem Echtbetrieb | Hilfe und Seite «Datenschutz» nannten Pflicht, Frist, Ausnahme und verlorenes Gerät nicht oder falsch (PP12) | Seiten «Hilfe» und «Datenschutz» | Im Test |
+| 54 | P15 | vor dem Echtbetrieb | Anleitung für Befehle zu zweit und für das Ausschalten auf dem Server fehlte | `docs/DEPLOY.md` | Im Test |
+| 55 | P15 | vor dem Echtbetrieb | Eine Person der Administration ändert Adresse und Passwort eines Kontos ohne Passkey, wartet 7 Tage und richtet den Passkey selbst ein | Restrisiko in der Folgenabschätzung R3; Meldung geht an die bisherige Adresse. Strengere Regel im Core zu klären | Offen |
+| 56 | P15 | Hinweis | Unbenutzter, verlorener Passkey von vor der Pflicht führte zu keinem Weg weiter | `PasskeyDuty::lacksPasskey`, Test in `PasskeyDutyTest` | Im Test |
+| 57 | P15 | Hinweis | Korrigierte Adresse eines nie benutzten Kontos verlangt immer das Zurücksetzen | gewollt; steht in der Hilfe und in `docs/DEPLOY.md` | Im Test |
+| 58 | P15 | Hinweis | Sperre ohne Passkey blieb nach ausgeschalteter Pflicht bestehen | `PasskeyDuty::restored`, Test in `PasskeyDutyTest` | Im Test |
+| 59 | P15 | Hinweis | Begrenzung je Adresse bremst viele gleichzeitige Einrichtungen | eigene Begrenzung `passkey-setup`; geprüft werden Geheimnisse weiter mit `login` | Im Test |
+| 60 | P15 | Hinweis | Referrer der Seiten hinter Links vom Webserver überschrieben; Reverse Proxy protokolliert den Pfad | `docker/apache.conf`, Hinweis in `docs/DEPLOY.md` | Im Test |
 
 Schwere: blockierend (vor dem Merge), vor dem Echtbetrieb, Hinweis. Nummern werden nicht neu vergeben.

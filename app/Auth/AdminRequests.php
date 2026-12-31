@@ -90,7 +90,7 @@ final class AdminRequests
     /** Rolle setzen und alles beenden, was unter der bisherigen Rolle begonnen hat. Das Konto muss gesperrt sein. */
     public static function grant(User $user): void
     {
-        $user->update(['role' => Role::Admin, 'access_changed_at' => now()]);
+        $user->update(['role' => Role::Admin, 'access_changed_at' => now(), 'role_changed_at' => now()]);
         self::forget($user);
         FactorResets::withdrawBy($user);
         Sessions::endEverywhere($user, null);

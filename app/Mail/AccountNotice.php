@@ -26,6 +26,8 @@ final class AccountNotice extends Mailable implements ShouldBeEncrypted, ShouldQ
         'password_link' => ['Link für ein neues Passwort', 'Die Administration hat einen Link erstellt, mit dem sich das Passwort Ihres Kontos neu setzen lässt. Sie erhalten ihn persönlich.'],
         'email_changed' => ['E-Mail geändert', 'Die Administration hat die E-Mail Ihres Kontos geändert. Meldungen gehen ab jetzt an die neue Adresse.'],
         'admin_granted' => ['Rolle «Administration» erhalten', 'Ihr Konto hat die Rolle «Administration» erhalten.'],
+        'passkey_required' => ['Bitte Passkey einrichten', "Ihre Schule verlangt neu einen Passkey für die Anmeldung. Er schützt Ihr Konto auch dann, wenn jemand Ihr Passwort kennt.\n\nBitte melden Sie sich innert 30 Tagen an und richten Sie ihn ein, mit erhöhten Rechten innert 7 Tagen. Danach öffnet das Passwort allein nichts mehr. Ohne Passkey wird das Konto 90 Tage nach der Frist gesperrt.\n\nSie bestätigen mit PIN, Finger oder Gesicht. Diese Daten bleiben auf Ihrem Gerät. Gleicht Ihr Gerät Passkeys ab, liegen sie auch bei dessen Anbieter. Ihr privates Handy ist nicht nötig: Fragen Sie die Administration nach einem Sicherheitsschlüssel. Dort erhalten Sie auch Hilfe, wenn ein Gerät verloren geht.\n\nDiese Mail enthält absichtlich keinen Link."],
+        'passkey_optional' => ['Passkey nicht mehr Pflicht', 'Ihre Schule verlangt für die Anmeldung keinen Passkey mehr. Ein eingerichteter Passkey gilt weiter.'],
         'factor_link' => ['Zweiten Faktor einrichten', 'Mit dem folgenden Link und Ihrem Passwort richten Sie einen Passkey oder einen Code ein. Der Link gilt nur einmal.'],
     ];
 

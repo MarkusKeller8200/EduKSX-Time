@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Pages;
 
 use App\Auth\AdminRequests;
 use App\Auth\FactorResets;
+use App\Auth\PasskeyDuty;
 use App\Console\Commands\PruneExpired;
 use App\Http\Controllers\Controller;
 use App\Http\Present;
@@ -24,6 +25,8 @@ use App\Support\AppVersion;
 use App\Support\InstanceSettings;
 use App\Time\LocalTime;
 use Carbon\CarbonImmutable;
+use EduKSX\Core\Accounts\PasskeyExceptions;
+use EduKSX\Core\Accounts\PasskeyRequirement;
 use EduKSX\Core\Data\Actor;
 use EduKSX\Core\Federation\EmergencyAccess;
 use EduKSX\Core\Module;
@@ -137,18 +140,22 @@ class AdminPages extends Controller
         }, "eduksx-time-{$month}.csv", ['Content-Type' => 'text/csv; charset=UTF-8', 'Cache-Control' => 'no-store, private']);
     }
 
-    public function users(Request $request, FactorResets $resets): Response
+    public function users(Request $request, FactorResets $resets, PasskeyExceptions $exceptions): Response
     {
+        $isDuty = PasskeyDuty::isOn();
+
         return Inertia::render('admin/benutzer', [
             'users' => User::query()->withPasskeyState()->inOrganization()->orderBy('name')->get()->map(Present::user(...))->all(),
             'linkHours' => (int) config('time.accounts.setup_link_hours'),
             'isResetByMail' => FactorResets::byMail(),
+            'isPasskeyDuty' => $isDuty,
+            'passkeyExceptions' => $isDuty ? array_map(fn (array $row): array => ['user_id' => $row['account_id'], 'until' => LocalTime::dateOf($row['until'])], $exceptions->running($request)) : [],
             'adminRequests' => AdminRequests::pending($this->me()),
             'pendingResets' => $resets->pending($request, $this->me()),
         ]);
     }
 
-    public function system(): Response
+    public function system(PasskeyRequirement $requirement): Response
     {
         /** @var string|null $lastRun */
         $lastRun = Cache::get(PruneExpired::LAST_RUN);
@@ -165,8 +172,28 @@ class AdminPages extends Controller
             'isRetentionOverdue' => CarbonImmutable::parse($lastRun ?? (string) Organization::query()->min('created_at'))->lt(now()->subDays(2)),
             'openEvents' => DB::table('outbox_events')->whereNull('delivered_at')->count(),
             'emergencyAccounts' => $this->emergencyAccounts(),
+            'passkeyDuty' => $this->passkeyDuty($requirement),
             'settings' => InstanceSettings::forForm(),
         ]);
+    }
+
+    /**
+     * Stand der Passkey-Pflicht und was für das Einschalten noch fehlt. Wer sie noch nicht erfüllt, steht hier absichtlich nicht.
+     *
+     * @return array{on_since: string|null, problems: list<string>, is_automatic: bool}
+     */
+    private function passkeyDuty(PasskeyRequirement $requirement): array
+    {
+        $since = PasskeyRequirement::enabledAt();
+
+        return [
+            'on_since' => $since !== null ? LocalTime::dateOf($since) : null,
+            'problems' => [
+                ...(FactorResets::byMail() ? [] : ['Mailserver und Funktionsadresse (EDUKSX_ACCOUNT_CONTACT) sind nicht eingerichtet. Ohne sie kommen Links zum Einrichten nicht an.']),
+                ...array_values($requirement->problems()),
+            ],
+            'is_automatic' => (bool) config('eduksx.auth.passkey_required'),
+        ];
     }
 
     /**

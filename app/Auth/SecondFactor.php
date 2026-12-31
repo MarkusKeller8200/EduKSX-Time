@@ -62,12 +62,18 @@ final class SecondFactor
         return $user?->isActive() && ($pending['recovery'] ?? null) === Recovery::version($user) ? $user : null;
     }
 
-    /** Konto, das im ersten Schritt der Anmeldung einen zweiten Faktor einrichten darf; nie, wenn schon einer besteht. */
+    /** Konto, das im ersten Schritt der Anmeldung einen zweiten Faktor einrichten darf; nie, wenn schon einer besteht, und unter der Passkey-Pflicht nur über den Core. */
     public static function enrollingUser(Request $request): ?User
     {
         $user = self::pendingUser($request);
 
-        return $user !== null && $request->session()->get(self::PENDING.'.may_enroll') === true && ! $user->hasTwoFactor() ? $user : null;
+        return $user !== null && $request->session()->get(self::PENDING.'.may_enroll') === true && ! $user->hasTwoFactor() && ! PasskeyDuty::applies($user) ? $user : null;
+    }
+
+    /** Begonnene Anmeldung verwerfen. */
+    public static function abandon(Request $request): void
+    {
+        $request->session()->forget(self::PENDING);
     }
 
     /**
@@ -104,7 +110,7 @@ final class SecondFactor
             return route('admin.system');
         }
 
-        return $user->passkey_notice_at !== null ? url('/konto') : redirect()->intended('/stempeln')->getTargetUrl();
+        return $user->passkey_notice_at !== null || PasskeyDuty::promptUntil($user) !== null ? url('/konto') : redirect()->intended('/stempeln')->getTargetUrl();
     }
 
     public static function confirm(Request $request, User $user): void
@@ -151,6 +157,7 @@ final class SecondFactor
         }
         $request->session()->forget(self::SETUP);
         $user->forceFill(['two_factor_secret' => $secret, 'two_factor_last_step' => $step, 'two_factor_confirmed_at' => now(), 'factor_link_required_at' => null])->save();
+        PasskeyDuty::restored($user);
         MailDelivery::notify($user, 'factor_added');
         LocalLogin::log('mfa.enabled', $user->organization_id, new Actor('user', $user->id));
 
@@ -167,7 +174,8 @@ final class SecondFactor
         return $plain;
     }
 
-    public static function check(User $user, string $code): bool
+    /** `$allowRecovery` false: nur der Code der Authenticator-App zählt, z. B. unter der Passkey-Pflicht (PP3). */
+    public static function check(User $user, string $code, bool $allowRecovery = true): bool
     {
         if (! $user->hasTwoFactor()) {
             return false;
@@ -175,6 +183,9 @@ final class SecondFactor
         // hasTotp ist Bedingung: Bei einem Konto nur mit Passkey ist der Schlüssel leer, sein Code wäre berechenbar
         if ($user->hasTotp() && self::verifyTotp($user, $code)) {
             return true;
+        }
+        if (! $allowRecovery) {
+            return false;
         }
         $remaining = RecoveryCodes::use($code, $user->two_factor_recovery_codes ?? []);
         if ($remaining === null) {

@@ -92,6 +92,7 @@ MAIL_FROM_ADDRESS=zeit@schule.example
 MAIL_PASSWORD_FILE=/run/secrets/mail_password
 EDUKSX_EMERGENCY_CONTACTS=leitung@schule.example,betrieb@schule.example
 EDUKSX_ACCOUNT_CONTACT=leitung@schule.example
+EDUKSX_COMMAND_CONTACT=betrieb@schule.example
 ```
 
 Das Passwort liegt als Datei `docker/secrets/mail_password` und wird in `docker/compose.yaml` wie `db_password` eingetragen. Alle Kontakte sind
@@ -107,6 +108,30 @@ Ziffern und ist kein Name. Auch `zuruecksetzen` geht nur zu zweit; `sperren` und
 
 Zugangsdaten erscheinen nur einmal. Passwort und Schlüssel getrennt und versiegelt hinterlegen; wer sie öffnen darf, legt die Schule fest. Weitere
 Schritte: `status`, `zuruecksetzen`, `sperren`, `entfernen`. Den Stand zeigt auch die Seite «System».
+
+Heikle Befehle brauchen die Nummer des Auftrags und das Kürzel der ausführenden Person. `EDUKSX_COMMAND_CONTACT` (sonst `EDUKSX_ACCOUNT_CONTACT`) ist nötig
+und erhält jede Ausführung.
+
+### Passkey-Pflicht
+
+Alle Konten melden sich mit einem Passkey an; Notfallkonten sind ausgenommen. Nötig sind Mailserver, `EDUKSX_ACCOUNT_CONTACT`, beide Notfallkonten
+und ein Konto der Administration, das sich schon mit Passkey angemeldet hat. **Ist alles bereit, schaltet der tägliche Lauf um 3.30 Uhr die Pflicht
+ein.** Mit `EDUKSX_PASSKEY_REQUIRED=false` geschieht das nur von Hand unter «System». Beim Einschalten erhalten alle eine Mail.
+
+| Zeitpunkt | Was gilt |
+| --- | --- |
+| bis 30 Tage danach, mit erhöhten Rechten 7 | Anmelden wie bisher, mit Hinweis |
+| nach der Frist | Das Passwort führt nur noch zum Einrichten, mit Link per Mail oder mit dem schon vorher eingerichteten Code |
+| 90 Tage nach der Frist | Konten ohne Passkey werden gesperrt. Nach dem Entsperren bitte «2FA zurücksetzen» |
+
+Vorher klären: Wer braucht einen Sicherheitsschlüssel der Schule? Ausnahmen von höchstens 90 Tagen erteilt die Administration unter «Konten», nicht
+für erhöhte Rechte. Wurde die E-Mail eines noch nie benutzten Kontos korrigiert, braucht es «2FA zurücksetzen» mit persönlichem Code.
+
+Im Notfall schaltet der Server die Pflicht aus: `docker compose exec app php artisan eduksx:passkey-pflicht off --auftrag=<nummer> --kuerzel=<kürzel>`.
+Eine zweite Person führt denselben Befehl mit ihrem Kürzel und `--bestaetigen` aus. Den Stand zeigt `eduksx:passkey-pflicht` ohne Angaben.
+
+Links aus Mails tragen ihr Geheimnis im Pfad (`/konto/passkey-einrichten/…`, `/konto/zweiter-faktor/…`). Der Webserver im Container protokolliert sie
+nicht; ein Reverse Proxy davor soll sie ebenfalls auslassen.
 
 ### Sicherung
 

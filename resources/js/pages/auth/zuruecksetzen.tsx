@@ -15,8 +15,8 @@ export default function ResetFactor({ action }: { action: string }) {
         <AuthLayout title="Zweiten Faktor neu einrichten">
             <p>
                 Den Code haben Sie persönlich von der Administration erhalten.
-                Danach richten Sie gleich einen Passkey oder die
-                Authenticator-App ein, am besten mit dem Handy zur Hand.
+                Danach richten Sie gleich neu ein, am besten auf dem Gerät, mit
+                dem Sie sich künftig anmelden.
             </p>
             <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
                 <Field

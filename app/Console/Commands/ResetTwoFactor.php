@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Auth\FactorResets;
+use App\Auth\PasskeyDuty;
 use App\Auth\Recovery;
 use App\Auth\SetupLink;
 use App\Models\User;
@@ -29,6 +30,12 @@ class ResetTwoFactor extends Command
         if (FactorResets::byMail()) {
             // sonst fehlten der Code und die Meldungen, und ein offener Antrag gälte daneben weiter
             $this->components->error("Mailserver und Funktionsadresse sind eingerichtet. Bitte: php artisan eduksx:zweiter-faktor {$user->id} --organisation={$user->organization_id} --auftrag=<nummer> --kuerzel=<kürzel>; danach führt eine zweite Person denselben Befehl mit ihrem Kürzel und --bestaetigen aus.");
+
+            return self::FAILURE;
+        }
+        if (PasskeyDuty::applies($user)) {
+            // der Link dieses Befehls öffnete nichts: Den ersten Passkey gibt nur der Core frei
+            $this->components->error('Die Passkey-Pflicht gilt. Bitte zuerst Mailserver und EDUKSX_ACCOUNT_CONTACT einrichten oder die Pflicht ausschalten: php artisan eduksx:passkey-pflicht off --auftrag=<nummer> --kuerzel=<kürzel>, danach eine zweite Person mit ihrem Kürzel und --bestaetigen');
 
             return self::FAILURE;
         }

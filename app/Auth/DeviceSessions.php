@@ -67,6 +67,9 @@ final class DeviceSessions
             return null;
         }
         $renew = $session->last_used_on !== LocalTime::today();
+        if ($renew && PasskeyDuty::isOverdue($user)) {
+            return null;   // einmal am Tag geprüft; nicht übertragene Buchungen bleiben auf dem Gerät
+        }
         if ($renew) {
             // nur das Datum der Nutzung, höchstens einmal am Tag
             $session->forceFill(['last_used_on' => LocalTime::today(), 'expires_at' => self::expiry($session->created_at)])->saveQuietly();

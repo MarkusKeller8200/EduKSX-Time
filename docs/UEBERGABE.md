@@ -54,11 +54,19 @@ Siehe [PROJEKTSTAND.md](PROJEKTSTAND.md) › «Offen bzw. geplant». Alle offene
 Neueste oben. Je Sitzung: Datum und Zeit, Thema, umgesetzte Issues, Entscheide (mit Datum), Offenes. Ältere Sitzungen
 gelegentlich gekürzt nach `PROJEKTSTAND-ARCHIV.md` verschieben.
 
+### Sitzung 2026-12-31 – Passkey-Pflicht
+
+- Umgesetzt aus #30, auf `eduksx/core` 0.19.0: Passkey-Pflicht nach PP1 bis PP11 (`app/Auth/PasskeyDuty.php`, `PasskeySetupController.php`,
+  `ManagedUsers.php`), Ausnahmen unter «Konten», Schalter unter «System». Auflagen 40 und 52 bis 60.
+- Die Pflicht rechnet der Core; das Modul fragt nur `PasskeyDuty`. Ein Passkey von vor der Pflicht zählt erst nach der ersten Anmeldung damit.
+- `users.role_changed_at` hält den Wechsel der Rechte getrennt von Sperren: Entsperren macht ein Konto nicht privilegiert.
+- Offen: Auflage 55 (geänderte E-Mail bei Konten ohne Passkey), Test mit echten Geräten und echtem Mailserver.
+
 ### Sitzung 2026-12-31 – Zweite Person für die Administration
 
 - Umgesetzt aus #30: Antrag und Bestätigung für die Rolle «Administration» (`app/Auth/AdminRequests.php`), Befehl `time:admin-anlegen` erteilt sie
   auch bestehenden Konten. Auflagen 49 bis 51.
-- Offen aus #30: Passkey-Pflicht mit Auflage 40, wartet auf [EduKSX-Core#424](https://github.com/MarkusKeller8200/EduKSX-Core/issues/424).
+- Offen aus #30: Passkey-Pflicht mit Auflage 40, siehe Sitzung oben.
 
 ### Sitzung 2026-12-28 – Zweiten Faktor zurücksetzen
 

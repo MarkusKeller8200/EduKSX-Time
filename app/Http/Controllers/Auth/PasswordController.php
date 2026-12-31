@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Auth\FactorResets;
+use App\Auth\PasskeyDuty;
 use App\Auth\Recovery;
 use App\Auth\SecondFactor;
 use App\Auth\Sessions;
@@ -10,6 +11,7 @@ use App\Auth\SetupLink;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Support\MailDelivery;
+use EduKSX\Core\Accounts\PasskeySetup;
 use EduKSX\Core\Auth\LocalLogin;
 use EduKSX\Core\Auth\PasswordRules;
 use EduKSX\Core\Data\Actor;
@@ -38,7 +40,7 @@ class PasswordController extends Controller
             User::query()->whereKey($user)->lockForUpdate()->value('id');   // zuerst sperren: Der Link gilt nur einmal, auch bei zwei gleichzeitigen Anfragen
             $account = SetupLink::account($request, $user);
             $isNew = $account->last_login_on === null;
-            $this->change($account, $request->validate(['password' => ['required', 'string', 'confirmed', PasswordRules::rule($account->needsTwoFactor())]])['password']);
+            $this->change($account, $request->validate(['password' => ['required', 'string', 'confirmed', PasswordRules::rule(self::hasOtherFactor($account))]])['password']);
             Recovery::passwordSet($account);
 
             return [$account, $isNew];
@@ -51,6 +53,16 @@ class PasswordController extends Controller
             // ein Link allein genügt nie für Passwort und Passkey eines bestehenden Kontos
             return redirect()->route('login')->with('status', 'Passwort gesetzt. Bitte melden Sie sich an.');
         }
+        if (PasskeyDuty::applies($account)) {
+            // Die Administration kennt diesen Link: Den Passkey öffnet erst ein zweiter an die Adresse der Person (Auflage 40)
+            try {
+                app(PasskeySetup::class)->requestLink($request, $account->id, (string) $request->input('password'));
+            } catch (ValidationException $e) {
+                return redirect()->route('login')->with('status', 'Passwort gesetzt. '.$e->validator->errors()->first());
+            }
+
+            return redirect()->route('login')->with('status', 'Passwort gesetzt. '.PasskeySetupController::sent());
+        }
         // neues Konto: gleich den Passkey einrichten (KONZEPT-ANMELDUNG PP11)
         SecondFactor::begin($request, $account, mayEnroll: true);
 
@@ -62,7 +74,7 @@ class PasswordController extends Controller
         $user = $this->me();
         $data = $request->validate([
             'current_password' => ['required', 'string', 'max:'.PasswordRules::MAX],
-            'password' => ['required', 'string', 'confirmed', PasswordRules::rule($user->needsTwoFactor())],
+            'password' => ['required', 'string', 'confirmed', PasswordRules::rule(self::hasOtherFactor($user))],
         ]);
         if (! Hash::check((string) $data['current_password'], $user->password)) {
             throw ValidationException::withMessages(['current_password' => 'Das bisherige Passwort stimmt nicht.']);
@@ -83,6 +95,12 @@ class PasswordController extends Controller
 
     private function minimum(User $user): int
     {
-        return $user->needsTwoFactor() ? PasswordRules::MIN_WITH_SECOND_FACTOR : PasswordRules::MIN_WITHOUT_SECOND_FACTOR;
+        return self::hasOtherFactor($user) ? PasswordRules::MIN_WITH_SECOND_FACTOR : PasswordRules::MIN_WITHOUT_SECOND_FACTOR;
+    }
+
+    /** Unter der Passkey-Pflicht ist das Passwort nur noch Rückfall und hat mindestens 15 Zeichen (PP2). */
+    private static function hasOtherFactor(User $user): bool
+    {
+        return $user->needsTwoFactor() && ! PasskeyDuty::covers($user);
     }
 }
