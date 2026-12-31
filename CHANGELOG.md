@@ -37,6 +37,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 ### Behoben
 
 - `egulias/email-validator` auf 4.0.7: schliesst zwei gemeldete Sicherheitslücken der Stufe «hoch» in der Prüfung von E-Mail-Adressen (#30).
+- Bauwerkzeug `vite-plus` auf 1.12.0: schliesst gemeldete Sicherheitslücken der Stufe «hoch», die nur beim Entwickeln und Bauen bestehen (#30).
 - Eine einzelne Person der Administration konnte ein Konto ohne zweiten Faktor mit Passwort-Link und kurzem Wechsel der Rolle samt
   Passkey übernehmen. Nach einem solchen Eingriff lässt sich 7 Tage kein zweiter Faktor allein mit dem Passwort einrichten, und dieselbe
   Person setzt 7 Tage statt 24 Stunden nicht beides zurück (KONZEPT-ANMELDUNG PP6, ZF10) (#35).
