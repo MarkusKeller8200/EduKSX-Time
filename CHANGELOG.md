@@ -38,6 +38,10 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
   Person setzt 7 Tage statt 24 Stunden nicht beides zurück (KONZEPT-ANMELDUNG PP6, ZF10) (#35).
 - Ein offener Link der Administration gilt nach dem Sperren und Entsperren des Kontos nicht wieder (#35).
 
+### Sicherheit
+
+- `egulias/email-validator` 4.0.7 behebt zwei Sicherheitsmeldungen: eingeschleuste SMTP-Befehle und hohe Rechenlast durch präparierte Adressen.
+
 ## [0.1.0] – 2026-12-28
 
 ### Neu
