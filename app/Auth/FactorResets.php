@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Support\MailDelivery;
 use EduKSX\Core\Accounts\AccountManagement;
 use EduKSX\Core\Accounts\FactorReset;
+use EduKSX\Core\Accounts\RequestCheck;
 use EduKSX\Core\Problem\ProblemException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -38,19 +39,22 @@ final class FactorResets
         return $user->factor_link_required_at !== null;
     }
 
-    /** @return array{status: 'pending'|'issued', code: string|null} */
-    public function request(Request $request, User $user, User $by): array
+    /**
+     * @param  RequestCheck|null  $check  wie die Anfrage geprüft ist; bei erhöhten Rechten Pflicht (ZF11)
+     * @return array{status: 'pending'|'issued', code: string|null}
+     */
+    public function request(Request $request, User $user, User $by, ?RequestCheck $check): array
     {
-        return $this->guarded($user, [$by->id], $by, fn (): array => $this->management->resetFactor($request, $user->id, withCode: true));
+        return $this->guarded($user, [$by->id], $by, fn (): array => $this->management->resetFactor($request, $user->id, withCode: true, check: $check));
     }
 
     /** Als zweite Person bestätigen; der Code erscheint nur hier. */
-    public function confirm(Request $request, string $id, User $by): ?string
+    public function confirm(Request $request, string $id, User $by): string
     {
         $reset = FactorReset::query()->where('organization_id', $by->organization_id)->findOrFail($id);
         $user = User::query()->inOrganization()->findOrFail($reset->account_id);
 
-        return $this->guarded($user, array_values(array_filter([$by->id, $reset->requested_by_id])), $by, fn (): array => $this->management->confirmReset($request, $reset->id, withCode: true))['code'];
+        return $this->guarded($user, array_values(array_filter([$by->id, $reset->requested_by_id])), $by, fn (): array => $this->management->confirmReset($request, $reset->id))['code'];
     }
 
     public function reject(Request $request, string $id): void

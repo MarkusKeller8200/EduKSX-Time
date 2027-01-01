@@ -67,7 +67,7 @@ Rechte stehen in [ROLLEN-RECHTE.md](ROLLEN-RECHTE.md) und werden bei jedem Aufru
 | Punkt | Umsetzung | Status |
 | --- | --- | --- |
 | Anmeldung | Passkey, oder Passwort mit zweitem Faktor für alle Rollen ausser Mitarbeitende | Im Test |
-| Zugang zurücksetzen | Link per Mail an die Person und Code persönlich, bei erhöhten Rechten mit zweiter Person; ohne Mailserver ein persönlicher Link, der nur mit dem Passwort wirkt. Bis zum neuen Faktor öffnet das Passwort allein nichts. Dieselbe Person setzt innert 7 Tagen nicht beides zurück, neue Administrator:innen warten 24 Stunden. Konten, die nie einen zweiten Faktor hatten, schützt das nicht (Folgenabschätzung R3) | Im Test |
+| Zugang zurücksetzen | Link per Mail an die Person und Code persönlich, bei erhöhten Rechten mit zweiter Person und mit Angabe, wie die Anfrage geprüft ist; ohne Mailserver ein persönlicher Link, der nur mit dem Passwort wirkt. Bis zum neuen Faktor öffnet das Passwort allein nichts. Dieselbe Person setzt innert 7 Tagen nicht beides zurück, neue Administrator:innen warten 24 Stunden. Konten, die nie einen zweiten Faktor hatten, schützt das nicht (Folgenabschätzung R3) | Im Test |
 | Heikle Schritte | erneute Bestätigung (Konten, Zuordnungen, Impressum) | Im Test |
 | Einsicht in Monate des Teams, Exporte | im Sicherheitsprotokoll | Im Test |
 | Notfallkonten | zwei Konten ohne Person, nur auf dem Server geändert; sehen nur den Betriebsstand, keine Zeiten und Personen. Anmeldungen gehen an zwei Funktionsadressen | Im Test |

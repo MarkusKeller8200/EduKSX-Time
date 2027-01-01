@@ -28,7 +28,7 @@ class ResetTwoFactor extends Command
         }
         if (FactorResets::byMail()) {
             // sonst fehlten der Code und die Meldungen, und ein offener Antrag gälte daneben weiter
-            $this->components->error("Mailserver und Funktionsadresse sind eingerichtet. Bitte: php artisan eduksx:zweiter-faktor {$user->id} --organisation={$user->organization_id} --auftrag=<nummer>");
+            $this->components->error("Mailserver und Funktionsadresse sind eingerichtet. Bitte: php artisan eduksx:zweiter-faktor {$user->id} --organisation={$user->organization_id} --auftrag=<nummer> --kuerzel=<kürzel>; danach führt eine zweite Person denselben Befehl mit ihrem Kürzel und --bestaetigen aus.");
 
             return self::FAILURE;
         }
