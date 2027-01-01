@@ -14,6 +14,8 @@ danach wird er geschlossen.
 - `main` enthält das ganze Modul (#4).
 - Erstes Release ist 0.1.0 (Freigabe Markus Keller im Chat, 2026-12-28). Das nächste nur auf ausdrückliche Freigabe.
 - Prüfen: `composer ci:check` und `npm test`, je unter einer Minute.
+- Neue Versionen von `eduksx/core` schlägt Dependabot als eigenen Pull Request ohne Wartezeit vor (#47). Vor dem Merge Brüche und
+  Migrationen in den Versionshinweisen prüfen. Status: Im Test.
 
 **Offene Issues und ihr Status**
 
