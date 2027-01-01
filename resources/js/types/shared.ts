@@ -8,6 +8,8 @@ export type SharedProps = {
         can: Record<string, boolean>;
         /** Dialog vor heiklen Aktionen bietet den Passkey an */
         hasPasskey: boolean;
+        /** Unter der Passkey-Pflicht, ohne Authenticator-App: Ein Code bestätigt nichts */
+        isPasskeyOnly: boolean;
     } | null;
     flash: { status: string | null };
     footer: Omit<AppFooterProps, 'widthClassName' | 'className'>;

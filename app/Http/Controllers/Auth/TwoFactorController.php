@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Auth\FactorResets;
+use App\Auth\PasskeyDuty;
 use App\Auth\Recovery;
 use App\Auth\SecondFactor;
 use App\Auth\SetupLink;
@@ -26,7 +27,12 @@ class TwoFactorController extends Controller
         $user = SecondFactor::pendingUser($request);
 
         return $user?->hasTwoFactor()
-            ? Inertia::render('auth/code', ['account' => $user->email, 'hasPasskey' => $user->hasPasskey(), 'hasTotp' => $user->hasTotp()])
+            ? Inertia::render('auth/code', [
+                'account' => $user->email, 'hasPasskey' => $user->hasPasskey(),
+                'hasTotp' => $user->hasTotp() && PasskeyDuty::step($user, withCode: true)->opensSession(),
+                'mayRecover' => ! PasskeyDuty::covers($user),
+                'maySetUp' => PasskeyDuty::lacksPasskey($user),
+            ])
             : redirect()->route('login');
     }
 
@@ -49,8 +55,11 @@ class TwoFactorController extends Controller
         if ($user === null || ! $user->hasTwoFactor()) {
             return redirect()->route('login');
         }
+        if (! PasskeyDuty::step($user, withCode: true)->opensSession()) {
+            throw ValidationException::withMessages(['code' => 'Dieses Konto meldet sich nur noch mit dem Passkey an.']);
+        }
         $this->attempt($user, function () use ($user, $data): bool {
-            $isCorrect = SecondFactor::check($user, (string) $data['code']);
+            $isCorrect = SecondFactor::check($user, (string) $data['code'], allowRecovery: ! PasskeyDuty::covers($user));
             if (! $isCorrect) {
                 EmergencyAccess::codeFailed($user);   // Passwort eines Notfallkontos bekannt: Meldung an die Funktionsadressen
             }
@@ -137,7 +146,7 @@ class TwoFactorController extends Controller
             return SecondFactor::enrollingUser($request);
         }
 
-        return ! $user->isActive() || $user->hasTwoFactor() || FactorResets::mustUseLink($user) || $user->needsTwoFactor() || ! Recovery::mayEnrollWithPassword($user) ? null : $user;
+        return ! $user->isActive() || $user->hasTwoFactor() || PasskeyDuty::applies($user) || FactorResets::mustUseLink($user) || $user->needsTwoFactor() || ! Recovery::mayEnrollWithPassword($user) ? null : $user;
     }
 
     /** @param  \Closure(): bool  $check */

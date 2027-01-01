@@ -21,6 +21,7 @@ use App\Models\WorkSchedule;
 use App\Time\LocalTime;
 use App\Time\RetentionCarry;
 use EduKSX\Core\Accounts\AccountManagement;
+use EduKSX\Core\Accounts\PasskeyRequirement;
 use EduKSX\Core\Auth\Passkeys;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Cache;
@@ -99,6 +100,7 @@ class PruneExpired extends Command
             SupervisorAssignment::query()->where(fn ($query) => $query->whereIn('user_id', $ids)->orWhereIn('supervisor_id', $ids))->delete();
             $ids->each(fn (string $id): int => Passkeys::forgetAccount($id));
             $ids->each(fn (string $id): int => AccountManagement::forgetAccount($id));
+            $ids->each(fn (string $id): int => PasskeyRequirement::forgetAccount($id));
             User::query()->whereIn('id', $ids)->delete();
         }
 

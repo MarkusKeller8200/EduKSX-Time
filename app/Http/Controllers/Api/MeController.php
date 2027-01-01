@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Auth\DeviceSessions;
+use App\Auth\PasskeyDuty;
 use App\Auth\SecondFactor;
 use App\Data\PersonalExport;
 use App\Enums\AnnualCategory;
@@ -195,7 +196,7 @@ class MeController extends Controller
         if ($wait > 0) {
             throw ProblemException::common(429, 'too_many_requests', "Zu viele Versuche. Bitte in {$wait} Sekunden nochmals.", ['Retry-After' => (string) $wait]);
         }
-        if (! SecondFactor::check($user, (string) $data['code'])) {
+        if (! SecondFactor::check($user, (string) $data['code'], allowRecovery: ! PasskeyDuty::covers($user))) {
             SecondFactor::failed($user);
 
             throw ProblemException::common(422, 'validation_failed', 'Der Code stimmt nicht.', [], ['code' => ['Der Code stimmt nicht.']]);

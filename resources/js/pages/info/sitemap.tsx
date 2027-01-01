@@ -22,6 +22,7 @@ export default function Sitemap() {
                   links: [
                       ['/stempeln', 'Stempeln'],
                       ['/anmelden', 'Anmelden'],
+                      ['/anmelden/passkey-verloren', 'Passkey verloren'],
                   ] as const,
               },
           ];

@@ -5,13 +5,16 @@ import { useSend } from '@/components/action-provider';
 import { follow, useCanUsePasskeys } from '@/components/passkey-button';
 import { createPasskey } from '@/lib/passkeys';
 
-const PATH = '/anmelden/einrichten/passkey';
-
-/** Passkey einrichten: Bezeichnung, bei Bedarf das Passwort, danach fragt das Gerät. */
+/** Passkey einrichten: Bezeichnung, bei Bedarf das bisherige oder ein neues Passwort, danach fragt das Gerät. */
 export default function PasskeyForm({
-    needsPassword,
+    needsPassword = false,
+    newPasswordMin,
+    path = '/anmelden/einrichten/passkey',
 }: {
-    needsPassword: boolean;
+    needsPassword?: boolean;
+    /** Nach einem Zurücksetzen gehört ein neues Passwort dazu; Mindestlänge */
+    newPasswordMin?: number;
+    path?: string;
 }) {
     const send = useSend();
     const isPossible = useCanUsePasskeys();
@@ -29,6 +32,13 @@ export default function PasskeyForm({
 
             return;
         }
+        if (newPasswordMin !== undefined && password.length < newPasswordMin) {
+            setErrors({
+                password: `Bitte mindestens ${newPasswordMin} Zeichen eingeben.`,
+            });
+
+            return;
+        }
         setIsBusy(true);
         await create();
         setIsBusy(false);
@@ -36,7 +46,7 @@ export default function PasskeyForm({
     const create = async (): Promise<void> => {
         const options = await send<PublicKeyCredentialCreationOptionsJSON>(
             'POST',
-            `${PATH}/optionen`,
+            `${path}/optionen`,
             needsPassword ? { current_password: password } : {},
         );
         if (!options.ok || !options.data) {
@@ -51,15 +61,18 @@ export default function PasskeyForm({
 
             return;
         }
-        const saved = await send<{ redirect: string }>('POST', PATH, {
+        const saved = await send<{ redirect: string }>('POST', path, {
             credential: created.credential,
             label,
+            ...(newPasswordMin !== undefined ? { password } : {}),
         });
         if (saved.ok) {
             follow(saved.data);
         } else {
             setErrors(saved.errors);
-            setError(saved.errors.label ? '' : saved.detail);
+            setError(
+                saved.errors.label || saved.errors.password ? '' : saved.detail,
+            );
         }
     };
 
@@ -123,6 +136,21 @@ export default function PasskeyForm({
                     <Input
                         type="password"
                         autoComplete="current-password"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                    />
+                </Field>
+            ) : null}
+            {newPasswordMin !== undefined ? (
+                <Field
+                    label="Neues Passwort"
+                    hint={`Mindestens ${newPasswordMin} Zeichen. Sie brauchen es, falls der Passkey einmal fehlt.`}
+                    error={errors.password}
+                    required
+                >
+                    <Input
+                        type="password"
+                        autoComplete="new-password"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                     />

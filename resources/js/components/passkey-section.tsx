@@ -36,6 +36,8 @@ type Props = {
     passkeys: Passkey[];
     hasTotp: boolean;
     needsTwoFactor: boolean;
+    /** Passkey-Pflicht: bis dahin richtet die Person den ersten Passkey ein; null, wenn nichts zu tun ist */
+    passkeyDueOn: string | null;
     /** Kurz nach einem Eingriff der Administration, siehe Recovery::mayEnrollWithPassword */
     isEnrollmentPaused: boolean;
     isPasskeyNotice: boolean;
@@ -47,6 +49,7 @@ export default function PasskeySection({
     passkeys,
     hasTotp,
     needsTwoFactor,
+    passkeyDueOn,
     isEnrollmentPaused,
     isPasskeyNotice,
     recoveryCodesLeft,
@@ -60,7 +63,24 @@ export default function PasskeySection({
             description="Mit einem Passkey melden Sie sich ohne Passwort an: mit PIN, Finger oder Gesicht. Er schützt auch vor gefälschten Anmeldeseiten."
         >
             {isPasskeyNotice && passkeys.length > 0 ? <Notice /> : null}
-            {mustAsk ? (
+            {passkeyDueOn ? (
+                <Alert
+                    variant="warning"
+                    title={`Bitte bis ${dateNumeric(passkeyDueOn)} einen Passkey einrichten`}
+                >
+                    <p>
+                        Danach geht die Anmeldung nur noch mit Passkey. Kein
+                        privates Gerät? Die Administration hilft mit einem
+                        Sicherheitsschlüssel.
+                    </p>
+                    <a
+                        href="/anmelden/passkey-einrichten"
+                        className={buttonClasses({ className: 'mt-2 w-fit' })}
+                    >
+                        Passkey einrichten
+                    </a>
+                </Alert>
+            ) : mustAsk ? (
                 <Alert variant="warning">
                     Ihre Aufgabe verlangt einen zweiten Faktor. Bitte verlangen
                     Sie bei der Administration einen Link zum Einrichten. Bis
@@ -116,7 +136,10 @@ export default function PasskeySection({
             {hasTotp ? (
                 <p>✓ Code aus der Authenticator-App eingerichtet</p>
             ) : null}
-            {!hasFactor && !needsTwoFactor && !isEnrollmentPaused ? (
+            {!hasFactor &&
+            !needsTwoFactor &&
+            !passkeyDueOn &&
+            !isEnrollmentPaused ? (
                 <a
                     href="/anmelden/einrichten"
                     className="w-fit underline underline-offset-4"
@@ -124,7 +147,9 @@ export default function PasskeySection({
                     Lieber einen Code aus einer Authenticator-App?
                 </a>
             ) : null}
-            {hasFactor ? <RecoveryCodes left={recoveryCodesLeft} /> : null}
+            {hasFactor && !passkeyDueOn ? (
+                <RecoveryCodes left={recoveryCodesLeft} />
+            ) : null}
         </Section>
     );
 }

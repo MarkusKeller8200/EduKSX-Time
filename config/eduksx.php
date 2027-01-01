@@ -80,7 +80,10 @@ return [
     'schedule' => true,
 
     // Zurücksetzen des zweiten Faktors: Funktionsadresse für die Kontrolle (KONZEPT-ANMELDUNG ZF7) und Seite hinter dem Link
-    'account_management' => ['contact' => env('EDUKSX_ACCOUNT_CONTACT'), 'link' => 'konto/zweiter-faktor'],
+    'account_management' => ['contact' => env('EDUKSX_ACCOUNT_CONTACT'), 'link' => 'konto/zweiter-faktor', 'passkey_link' => 'konto/passkey-einrichten', 'locks_per_day' => 50],
+
+    // Meldung jedes heiklen Befehls auf dem Server (KONZEPT-ROLLEN §8o)
+    'commands' => ['contact' => env('EDUKSX_COMMAND_CONTACT')],
 
     'auth' => [
         'local' => (bool) env('EDUKSX_AUTH_LOCAL', true),
@@ -89,6 +92,10 @@ return [
         'login_path' => '/anmelden',
         'password_blocklist' => env('EDUKSX_PASSWORD_BLOCKLIST'),
         'step_up_minutes' => 10,
+        // Kontosperre: nach so vielen Fehlversuchen im Fenster (Minuten) so lange (Minuten) kein Passwort; Passkeys bleiben offen
+        'lock' => ['failures' => 10, 'window' => 15, 'minutes' => 15],
+        // Der tägliche Lauf schaltet die Passkey-Pflicht ein, sobald alles bereit ist; false = nur von Hand unter «System»
+        'passkey_required' => env('EDUKSX_PASSKEY_REQUIRED', true),
     ],
 
     'rate_limit' => ['api' => (int) env('EDUKSX_RATE_LIMIT_API', 120)],

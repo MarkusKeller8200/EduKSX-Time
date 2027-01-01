@@ -172,7 +172,7 @@ class PeopleController extends Controller
         if ($assignment->valid_from > $yesterday) {
             $assignment->delete();
             // ohne Zeile wäre nicht mehr zu sehen, dass die Person eben noch erhöhte Rechte hatte (Recovery::isPrivileged)
-            $assignment->supervisor->update(['access_changed_at' => now()]);
+            $assignment->supervisor->update(['access_changed_at' => now(), 'role_changed_at' => now()]);
         } else {
             $assignment->update(['valid_until' => $yesterday]);
         }

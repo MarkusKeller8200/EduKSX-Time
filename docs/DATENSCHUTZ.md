@@ -30,7 +30,7 @@ Arbeitszeit, nicht die Überwachung von Leistung oder Verhalten.
 | Schulverwaltung | Arbeitsorte der Schule: Name, Ort, Umkreis (keine Personendaten) | Datenbank der Schule | alle Mitarbeitenden | Im Test |
 | Gerät (freiwillig) | Position: wird nur im Gerät mit den Arbeitsorten verglichen und verworfen; gespeichert bleiben Arbeitsort und Zeitpunkt der letzten Ankunft bzw. des Verlassens | Speicher des Browsers | – | Im Test |
 | Gerät (freiwillig) | Push-Adresse (verschlüsselt), Beginn und Dauer der Mittagspause | Datenbank der Schule | Push-Dienst des Browsers, siehe Kapitel 4 | Im Test |
-| Mitarbeitende (freiwillig) | Passkey: Bezeichnung, öffentlicher Schlüssel, Tag der Einrichtung und der letzten Nutzung; keine biometrischen Daten, kein Gerätemodell | Datenbank der Schule | nur die eigene Person; die Administration sieht nur, ob ein zweiter Faktor besteht | Im Test |
+| Alle Konten (Pflicht, sobald eingeschaltet) | Passkey: Bezeichnung, öffentlicher Schlüssel, Tag der Einrichtung und der letzten Nutzung; keine biometrischen Daten, kein Gerätemodell | Datenbank der Schule | nur die eigene Person; die Administration sieht nur, ob ein Passkey oder ein Code besteht, und laufende Ausnahmen ohne Grund | Im Test |
 | Gerät | heutiger Tag, noch nicht übertragene Buchungen, ohne Namen | Speicher des Browsers | – | Im Test |
 
 Das [Verzeichnis der Bearbeitungen](DATENSCHUTZ-VERZEICHNIS.md) und die
@@ -73,7 +73,8 @@ Rechte stehen in [ROLLEN-RECHTE.md](ROLLEN-RECHTE.md) und werden bei jedem Aufru
 | Heikle Schritte | erneute Bestätigung (Konten, Zuordnungen, Impressum) | Im Test |
 | Einsicht in Monate des Teams, Exporte | im Sicherheitsprotokoll | Im Test |
 | Notfallkonten | zwei Konten ohne Person, nur auf dem Server geändert; sehen nur den Betriebsstand, keine Zeiten und Personen. Anmeldungen gehen an zwei Funktionsadressen | Im Test |
-| Passkey-Pflicht, OIDC der Schule (G-05) | – | Offen |
+| Passkey-Pflicht (#30) | alle Konten nach 30 Tagen, erhöhte Rechte nach 7; Schalter unter «System» | Im Test |
+| OIDC der Schule (G-05) | – | Offen |
 
 ## 4. Drittanbieter und KI-Dienste
 

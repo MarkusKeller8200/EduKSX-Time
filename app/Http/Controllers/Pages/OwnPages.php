@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Pages;
 
+use App\Auth\PasskeyDuty;
 use App\Auth\Recovery;
 use App\Http\Controllers\Controller;
 use App\Http\Present;
@@ -90,8 +91,9 @@ class OwnPages extends Controller
         return Inertia::render('konto', [
             'account' => Present::user($user),
             'needsTwoFactor' => $user->needsTwoFactor(),
+            'passkeyDueOn' => PasskeyDuty::promptUntil($user)?->setTimezone(LocalTime::zone())->toDateString(),
             'hasTotp' => $user->hasTotp(),
-            'isEnrollmentPaused' => ! $user->hasTwoFactor() && ! Recovery::mayEnrollWithPassword($user),
+            'isEnrollmentPaused' => PasskeyDuty::promptUntil($user) === null && ! $user->hasTwoFactor() && ! Recovery::mayEnrollWithPassword($user),
             'passkeys' => Passkeys::forOwner($user->id),
             'isPasskeyNotice' => $user->passkey_notice_at !== null,
             'recoveryCodesLeft' => count($user->two_factor_recovery_codes ?? []),

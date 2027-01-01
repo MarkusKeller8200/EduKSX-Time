@@ -8,6 +8,11 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 
 ### Neu
 
+- Passkey-Pflicht für alle Konten: 30 Tage zum Einrichten, mit erhöhten Rechten 7. Danach öffnet das Passwort allein nichts mehr, und verbundene
+  Geräte stempeln erst wieder mit Passkey. Die Administration erteilt unter «Konten» befristete Ausnahmen und schaltet die Pflicht unter «System»
+  ein oder aus. Wer das Gerät verliert, richtet mit einem Wiederherstellungscode und einem Link per Mail einen neuen Passkey ein (#30).
+  **Übernahme nötig:** Sind Mailserver, `EDUKSX_ACCOUNT_CONTACT`, beide Notfallkonten und ein benutzter Passkey der Administration da, schaltet
+  der tägliche Lauf die Pflicht von selbst ein. Wer das nicht will, setzt vorher `EDUKSX_PASSKEY_REQUIRED=false`. Siehe [DEPLOY.md](docs/DEPLOY.md).
 - Zwei Notfallkonten für den Ausfall der Anmeldung, angelegt und geändert nur auf dem Server mit `eduksx:notfallkonto`. Sie sehen nur den
   Betriebsstand. Jede Änderung, jede Anmeldung und ein falscher zweiter Faktor gehen an zwei Funktionsadressen; «System» zeigt den Stand (#30).
   Einrichten nach [DEPLOY.md](docs/DEPLOY.md): `EDUKSX_EMERGENCY_CONTACTS` und Mailserver (`MAIL_MAILER=smtp`).

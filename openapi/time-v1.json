@@ -7088,6 +7088,217 @@
         ]
       }
     },
+    "/api/v1/org/users/{id}/passkey-exception": {
+      "put": {
+        "operationId": "grantPasskeyException",
+        "summary": "Ausnahme von der Passkey-Pflicht erteilen",
+        "description": "Befristete Ausnahme erteilen oder verlängern; nicht für Konten mit erhöhten Rechten.",
+        "tags": [
+          "Administration"
+        ],
+        "x-eduksx-ability": "accounts.passkey_exception",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "0198f2a4-7c1e-7b3a-9d52-3f6a1b2c4d5e"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasskeyExceptionInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasskeyException"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nicht angemeldet",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Kein Recht oder Anfrage nicht aus der Anwendung",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Gibt es nicht oder gehört einer anderen Person",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Passt nicht zum Stand der Daten",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Angaben unvollständig oder falsch",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "423": {
+            "description": "Bestätigung mit dem zweiten Faktor nötig",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Zu viele Anfragen",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "endPasskeyException",
+        "summary": "Ausnahme von der Passkey-Pflicht beenden",
+        "description": "Ausnahme vorzeitig beenden; die Person wird abgemeldet.",
+        "tags": [
+          "Administration"
+        ],
+        "x-eduksx-ability": "accounts.passkey_exception",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "0198f2a4-7c1e-7b3a-9d52-3f6a1b2c4d5e"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Erledigt, kein Inhalt"
+          },
+          "401": {
+            "description": "Nicht angemeldet",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Kein Recht oder Anfrage nicht aus der Anwendung",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Gibt es nicht oder gehört einer anderen Person",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Passt nicht zum Stand der Daten",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "423": {
+            "description": "Bestätigung mit dem zweiten Faktor nötig",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Zu viele Anfragen",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
     "/api/v1/org/imprint": {
       "get": {
         "operationId": "getImprint",
@@ -7170,6 +7381,104 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Imprint"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nicht angemeldet",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Kein Recht oder Anfrage nicht aus der Anwendung",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Passt nicht zum Stand der Daten",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Angaben unvollständig oder falsch",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "423": {
+            "description": "Bestätigung mit dem zweiten Faktor nötig",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Zu viele Anfragen",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/api/v1/org/passkey-requirement": {
+      "put": {
+        "operationId": "setPasskeyRequirement",
+        "summary": "Passkey-Pflicht ein- oder ausschalten",
+        "description": "Passkey-Pflicht für alle Konten ein- oder ausschalten; verlangt eine frische Bestätigung, zum Ausschalten mit Passkey.",
+        "tags": [
+          "Administration"
+        ],
+        "x-eduksx-ability": "system.write",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasskeyRequirement"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasskeyRequirement"
                 }
               }
             }
@@ -9812,12 +10121,26 @@
           "has_two_factor": {
             "type": "boolean"
           },
+          "has_passkey": {
+            "type": "boolean"
+          },
           "needs_factor_link": {
             "type": "boolean",
             "description": "Zurückgesetzt, der neue Faktor fehlt noch"
           },
           "is_active": {
             "type": "boolean"
+          },
+          "lock_reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "no_passkey",
+              null
+            ],
+            "description": "Automatisch gesperrt, weil nach der Frist ein Passkey fehlte"
           },
           "last_login_on": {
             "type": [
@@ -9840,7 +10163,9 @@
           "needs_factor_link",
           "is_active",
           "last_login_on",
-          "lock_version"
+          "lock_version",
+          "has_passkey",
+          "lock_reason"
         ]
       },
       "CreatedUser": {
@@ -10760,6 +11085,43 @@
             "example": "in_person"
           }
         }
+      },
+      "PasskeyRequirement": {
+        "type": "object",
+        "properties": {
+          "is_on": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "is_on"
+        ]
+      },
+      "PasskeyExceptionInput": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 90,
+            "description": "Dauer ab heute"
+          }
+        },
+        "required": [
+          "days"
+        ]
+      },
+      "PasskeyException": {
+        "type": "object",
+        "properties": {
+          "exception_until": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "exception_until"
+        ]
       }
     }
   }

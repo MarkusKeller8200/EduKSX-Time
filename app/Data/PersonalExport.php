@@ -18,8 +18,11 @@ use App\Models\SupervisorAssignment;
 use App\Models\User;
 use App\Models\VacationEntitlement;
 use App\Models\WorkSchedule;
+use Carbon\CarbonImmutable;
 use EduKSX\Core\Accounts\FactorReset;
+use EduKSX\Core\Accounts\PasskeyRequirement;
 use EduKSX\Core\Auth\Passkeys;
+use Illuminate\Support\Facades\DB;
 
 /** Alle Angaben zu einer Person in einem Format für die Auskunft (DB-Standard B8). */
 final class PersonalExport
@@ -52,8 +55,34 @@ final class PersonalExport
             'passkeys' => Passkeys::forOwner($id),
             'account_recoveries' => AccountRecovery::query()->where('user_id', $id)->orderBy('recovered_at')->get()->map(fn (AccountRecovery $recovery): array => ['recovery_kind' => $recovery->recovery_kind->value, 'recovered_at' => Present::instant($recovery->recovered_at)])->all(),
             'admin_requests' => AdminRequest::query()->where(fn ($query) => $query->where('user_id', $id)->orWhere('requested_by_id', $id))->orderBy('expires_at')->get()->map(fn (AdminRequest $request): array => ['is_requested_by_me' => $request->requested_by_id === $id, 'expires_at' => Present::instant($request->expires_at)])->all(),
+            // wer die Ausnahme erteilt hat, gehört nicht zu den Daten der Person
+            'passkey_exception' => self::passkeyException($id),
+            'passkey_lock' => self::instants(PasskeyRequirement::STATES, $id, ['deactivated_at', 'restored_at']),
+            'passkey_link' => self::instants('account_passkey_links', $id, ['created_at', 'expires_at']),
             'account_factor_resets' => FactorReset::query()->where('account_id', $id)->orderBy('created_at')->get()->map(fn (FactorReset $reset): array => ['status' => $reset->status, 'created_at' => $reset->created_at !== null ? Present::instant($reset->created_at->toImmutable()) : null, 'reset_at' => $reset->reset_at !== null ? Present::instant($reset->reset_at->toImmutable()) : null])->all(),
             'device_sessions' => DeviceSession::query()->where('user_id', $id)->get()->map(Present::device(...))->all(),
         ];
+    }
+
+    /**
+     * Zeitpunkte aus einer Tabelle des Core mit höchstens einer Zeile je Konto; null, wenn keiner gesetzt ist.
+     *
+     * @param  list<string>  $columns
+     * @return array<string, string|null>|null
+     */
+    private static function instants(string $table, string $id, array $columns): ?array
+    {
+        $row = array_filter((array) DB::table($table)->where('account_id', $id)->first($columns), is_string(...));
+
+        return $row !== [] ? [...array_fill_keys($columns, null), ...array_map(fn (string $at): string => Present::instant(CarbonImmutable::parse($at)), $row)] : null;
+    }
+
+    /** @return array{until: string, ended_at: string|null}|null */
+    private static function passkeyException(string $id): ?array
+    {
+        $state = DB::table(PasskeyRequirement::STATES)->where('account_id', $id)->whereNotNull('exception_until')->first(['exception_until', 'exception_ended_at']);
+        $instant = fn (mixed $at): ?string => is_string($at) ? Present::instant(CarbonImmutable::parse($at)) : null;
+
+        return $state !== null ? ['until' => (string) $instant($state->exception_until), 'ended_at' => $instant($state->exception_ended_at)] : null;
     }
 }

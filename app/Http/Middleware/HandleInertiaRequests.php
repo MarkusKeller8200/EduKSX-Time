@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Auth\PasskeyDuty;
 use App\Models\Absence;
 use App\Models\BookingCorrection;
 use App\Models\MonthClosing;
@@ -56,6 +57,7 @@ class HandleInertiaRequests extends Middleware
                 'can' => collect(array_keys(Abilities::all()))->mapWithKeys(fn (string $ability): array => [$ability => Gate::forUser($user)->allows($ability)])->all(),
                 // welche Bestätigung der Dialog vor heiklen Aktionen anbietet
                 'hasPasskey' => $user->hasPasskey(),
+                'isPasskeyOnly' => $user->hasPasskey() && ! $user->hasTotp() && PasskeyDuty::covers($user),
             ] : null,
             'flash' => ['status' => $request->hasSession() ? $request->session()->get('status') : null],
             'footer' => fn (): array => $this->footer(),

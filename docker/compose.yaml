@@ -27,6 +27,10 @@ services:
             EDUKSX_EMERGENCY_CONTACTS: ${EDUKSX_EMERGENCY_CONTACTS:-}
             # Meldung bei jedem Zurücksetzen eines zweiten Faktors
             EDUKSX_ACCOUNT_CONTACT: ${EDUKSX_ACCOUNT_CONTACT:-}
+            # Funktionsadresse: Meldung bei heiklen Befehlen auf dem Server
+            EDUKSX_COMMAND_CONTACT: ${EDUKSX_COMMAND_CONTACT:-}
+            # false: die Passkey-Pflicht nur von Hand unter «System» einschalten
+            EDUKSX_PASSKEY_REQUIRED: ${EDUKSX_PASSKEY_REQUIRED:-true}
             DB_CONNECTION: pgsql
             DB_HOST: postgres
             DB_DATABASE: time

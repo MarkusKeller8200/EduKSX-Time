@@ -40,6 +40,8 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
  * @property CarbonImmutable|null $factor_link_required_at
  * @property CarbonImmutable|null $access_changed_at
  * @property CarbonImmutable|null $email_changed_at
+ * @property CarbonImmutable|null $role_changed_at
+ * @property string|null $lock_reason
  * @property int $lock_version
  */
 class User extends Authenticatable
@@ -73,6 +75,7 @@ class User extends Authenticatable
             'factor_link_required_at' => 'immutable_datetime',
             'access_changed_at' => 'immutable_datetime',
             'email_changed_at' => 'immutable_datetime',
+            'role_changed_at' => 'immutable_datetime',
         ];
     }
 

@@ -5,7 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="description" content="EduKSX-Time – Zeiterfassung für Schulen.">
         <meta name="robots" content="{{ \EduKSX\Core\Http\SearchIndex::meta(request()) }}">
-        <meta name="referrer" content="{{ request()->is('anmelden/passwort/*', 'konto/zweiter-faktor/*') ? 'no-referrer' : 'strict-origin-when-cross-origin' }}">
+        <meta name="referrer" content="{{ request()->is('anmelden/passwort/*', 'konto/zweiter-faktor/*', 'konto/passkey-einrichten/*') ? 'no-referrer' : 'strict-origin-when-cross-origin' }}">
         @include('partials.app-head')
         {{-- Laufende Version für den Hinweis «Neue Version verfügbar» --}}
         @php($version = \App\Support\AppVersion::current())

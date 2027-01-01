@@ -68,6 +68,8 @@ final class TimeTables
                 'disabled_at' => [self::I, 'Gesperrt am'],
                 'emergency_number' => [self::I, 'Notfallkonto', '1 oder 2; leer bei Konten von Personen'],
                 'factor_link_required_at' => [self::I, 'Zweiter Faktor zurückgesetzt am', 'bis zum neuen Faktor öffnet das Passwort allein nichts'],
+                'lock_reason' => [self::I, 'Grund der Sperre', 'nur: ohne Passkey nach Ablauf der Frist'],
+                'role_changed_at' => [self::I, 'Rechte geändert am', 'schützt das Konto noch 7 Tage wie eines mit erhöhten Rechten'],
                 'access_changed_at' => [self::I, 'Sperre oder Rolle geändert am', 'beendet offene Links und begonnene Anmeldungen'],
                 'email_changed_at' => [self::I, 'E-Mail durch die Administration geändert am', 'sperrt das Zurücksetzen 7 Tage'],
             ]],

@@ -63,6 +63,18 @@ export default function Privacy({
                         das.
                     </li>
                     <li>
+                        Die Schule kann Passkeys für alle verlangen, damit ein
+                        gestohlenes Passwort allein nichts öffnet. Dann bleiben
+                        30 Tage zum Einrichten, mit erhöhten Rechten 7. Wer 90
+                        Tage nach der Frist keinen hat, dessen Konto wird
+                        gesperrt. Die Administration sieht, ob ein Passkey
+                        besteht, und kann eine befristete Ausnahme erteilen;
+                        gespeichert wird nur deren Dauer und wer sie erteilt
+                        hat, nie ein Grund. Ein privates Gerät ist nicht nötig.
+                        Links zum Einrichten gelten 60 Minuten, die
+                        Wiederherstellungscodes liegen nur als Prüfwert vor.
+                    </li>
+                    <li>
                         Arbeitsmodell: Pensum, Funktion, Arbeitstage,
                         vorgesetzte Person.
                     </li>

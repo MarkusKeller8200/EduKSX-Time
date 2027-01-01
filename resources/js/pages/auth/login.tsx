@@ -56,6 +56,14 @@ export default function Login() {
                     Anmelden
                 </Button>
             </form>
+            <p className="text-sm">
+                <a
+                    href="/anmelden/passkey-verloren"
+                    className="underline underline-offset-4"
+                >
+                    Gerät mit dem Passkey verloren?
+                </a>
+            </p>
             <p className="text-sm text-muted-foreground">
                 Kein Konto oder Passwort vergessen? Die Administration Ihrer
                 Schule schickt Ihnen einen Link zum Setzen des Passworts.

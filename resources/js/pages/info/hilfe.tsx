@@ -101,6 +101,17 @@ export default function Help() {
                     sicher auf.
                 </p>
                 <p>
+                    Verlangt Ihre Schule einen Passkey, zeigt EduKSX-Time nach
+                    dem Anmelden die Frist: 30 Tage, mit erhöhten Rechten 7.
+                    Danach führt das Passwort nur noch zum Einrichten, und auch
+                    ein verbundenes Handy stempelt erst wieder mit Passkey.
+                    Ihren ersten Passkey richten Sie nach dem Anmelden mit
+                    Passwort und einem Link per Mail oder Ihrem Einmalcode ein,
+                    nicht unter «Konto». Geht das noch nicht, bitten Sie die
+                    Administration um eine befristete Ausnahme. 90 Tage nach der
+                    Frist wird ein Konto ohne Passkey gesperrt.
+                </p>
+                <p>
                     Hell oder dunkel? Wählen Sie oben rechts Sonne, Mond oder
                     «Wie System». Die Wahl gilt auf allen Seiten in diesem
                     Browser.
@@ -241,7 +252,14 @@ export default function Help() {
                     Unter <a href="/admin/benutzer">Konten</a> legen Sie Konten
                     an und senden der Person den Link zum Passwort. Unter{' '}
                     <a href="/admin/system">System</a> tragen Sie das Impressum
-                    ein.
+                    ein und schalten die Passkey-Pflicht ein oder aus.
+                </p>
+                <p>
+                    Kann jemand noch keinen Passkey einrichten, erteilen Sie
+                    unter «Konten» eine Ausnahme von höchstens 90 Tagen. Haben
+                    Sie bei einem neuen Konto die E-Mail korrigiert, braucht die
+                    Person nach dem Setzen des Passworts «2FA zurücksetzen» und
+                    den Code von Ihnen.
                 </p>
             </InfoSection>
             <InfoSection id="probleme" title="Wenn etwas nicht klappt">
@@ -260,12 +278,16 @@ export default function Help() {
                         Ihnen einen neuen Link.
                     </li>
                     <li>
-                        Gerät mit dem Passkey verloren: Melden Sie sich mit
-                        Passwort und einem Wiederherstellungscode an und
-                        entfernen Sie den Passkey unter{' '}
-                        <a href="/konto">Konto</a>. Fehlen auch die Codes, gibt
-                        Ihnen die Administration einen Link. Damit und mit Ihrem
-                        Passwort richten Sie einen neuen Passkey ein.
+                        Gerät mit dem Passkey verloren: Mit einem
+                        Wiederherstellungscode richten Sie unter{' '}
+                        <a href="/anmelden/passkey-verloren">
+                            Passkey verloren
+                        </a>{' '}
+                        einen neuen ein, solange die Schule Passkeys verlangt.
+                        Sonst melden Sie sich mit Passwort und Code an. Den
+                        alten Passkey entfernen Sie unter{' '}
+                        <a href="/konto">Konto</a>. Fehlen auch die Codes, setzt
+                        die Administration Ihren Zugang zurück.
                     </li>
                     <li>
                         Das Soll stimmt nicht: Melden Sie sich bei der

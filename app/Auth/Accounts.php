@@ -5,6 +5,7 @@ namespace App\Auth;
 use App\Enums\Role;
 use App\Models\User;
 use App\Support\Organization;
+use EduKSX\Core\Accounts\PasskeyRequirement;
 use EduKSX\Core\Auth\Passkeys;
 use EduKSX\Core\Federation\AccountResolver;
 use EduKSX\Core\Federation\EmergencyAccess;
@@ -146,6 +147,7 @@ final class Accounts implements AccountResolver, EmergencyAccounts
         Sessions::end($user);
         Passkeys::forgetAccount($user->id);
         IdentityLinks::forgetAccount($user->id);
+        PasskeyRequirement::forgetAccount($user->id);
         $user->delete();
     }
 

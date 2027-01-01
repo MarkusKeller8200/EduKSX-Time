@@ -3,14 +3,14 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Auth\FactorResets;
+use App\Auth\PasskeyDuty;
 use App\Auth\Recovery;
 use App\Auth\SecondFactor;
 use App\Auth\Sessions;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Support\MailDelivery;
-use Closure;
-use EduKSX\Core\Auth\PasskeyFailed;
+use EduKSX\Core\Accounts\PasskeySetup;
 use EduKSX\Core\Auth\Passkeys;
 use EduKSX\Core\Auth\StepUp;
 use EduKSX\Core\Problem\ProblemException;
@@ -25,7 +25,7 @@ use Illuminate\Support\Facades\DB;
  */
 class PasskeyController extends Controller
 {
-    private const RESPONSE = ['required', 'array'];
+    use HandlesPasskeys;
 
     public function loginOptions(Request $request): JsonResponse
     {
@@ -77,8 +77,9 @@ class PasskeyController extends Controller
         if (! $user instanceof User) {
             $user = $this->enrolling($request);
         } elseif ($user->hasTwoFactor()) {
-            $this->requireFresh($request);
-        } elseif ($user->needsTwoFactor() || FactorResets::mustUseLink($user)) {
+            $this->assertNotFirstUnderDuty($user);
+            $this->requireFresh($request, PasskeyDuty::applies($user));
+        } elseif ($user->needsTwoFactor() || PasskeyDuty::applies($user) || FactorResets::mustUseLink($user)) {
             throw ProblemException::common(403, 'forbidden', 'Dafür braucht es einen Link der Administration.');
         } elseif (! Recovery::mayEnrollWithPassword($user)) {
             throw ProblemException::common(403, 'forbidden', 'Die Administration hat vor Kurzem Ihr Passwort zurückgesetzt oder Ihre E-Mail geändert. Einen Passkey können Sie 7 Tage danach einrichten.');
@@ -101,12 +102,13 @@ class PasskeyController extends Controller
             $current = User::query()->lockForUpdate()->find($user->id);
             $isFirst = $current !== null && ! $current->hasTwoFactor();
             if ($current === null || ! $current->isActive() || ($isSignedIn
-                ? $isFirst && (FactorResets::mustUseLink($current) || $current->needsTwoFactor() || ! Recovery::mayEnrollWithPassword($current))
+                ? PasskeyDuty::lacksPasskey($current) || $isFirst && (FactorResets::mustUseLink($current) || $current->needsTwoFactor() || ! Recovery::mayEnrollWithPassword($current))
                 : SecondFactor::enrollingUser($request) === null)) {
                 $this->expired();
             }
             $this->guarded(fn (): array => Passkeys::register($request, $user->id, $response, $label));
             $user->forceFill(['passkey_notice_at' => $isSignedIn ? now() : null, 'factor_link_required_at' => null])->save();
+            PasskeyDuty::restored($user);
             MailDelivery::notify($user, 'factor_added');
 
             return $isFirst ? SecondFactor::renewRecoveryCodes($user) : null;
@@ -136,8 +138,9 @@ class PasskeyController extends Controller
     {
         $this->requireFresh($request);
         $user = $this->me();
-        DB::transaction(function () use ($request, $user, $id): void {
-            $this->guarded(fn () => Passkeys::remove($user->id, $id, $user->needsTwoFactor(), $user->hasTotp()));
+        $isDuty = PasskeyDuty::applies($user);   // der Code der Authenticator-App ersetzt den letzten Passkey nicht (PK7)
+        DB::transaction(function () use ($request, $user, $id, $isDuty): void {
+            $this->guarded(fn () => Passkeys::remove($user->id, $id, $user->needsTwoFactor() || $isDuty, $user->hasTotp() && ! $isDuty));
             if (! $user->hasTwoFactor()) {
                 $user->forceFill(['two_factor_recovery_codes' => null, 'passkey_notice_at' => null])->save();
                 SecondFactor::forget($request);
@@ -160,8 +163,9 @@ class PasskeyController extends Controller
     {
         $user = $this->me();
         abort_unless($user->hasTwoFactor(), 404);
-        $this->requireFresh($request);
-        $request->session()->flash('recovery_codes', SecondFactor::renewRecoveryCodes($user));
+        $isDuty = PasskeyDuty::applies($user);
+        $this->requireFresh($request, $isDuty);
+        $request->session()->flash('recovery_codes', $isDuty ? app(PasskeySetup::class)->renewRecoveryCodes($request) : SecondFactor::renewRecoveryCodes($user));
 
         return $this->json(['redirect' => route('two-factor.codes')], 201);
     }
@@ -188,41 +192,19 @@ class PasskeyController extends Controller
         throw ProblemException::common(403, 'forbidden', 'Die Anmeldung ist abgelaufen. Bitte neu beginnen.');
     }
 
-    private function requireFresh(Request $request): void
+    /** `$withPasskey`: Unter der Passkey-Pflicht genügt der Code der Authenticator-App dafür nicht (PP3). */
+    private function requireFresh(Request $request, bool $withPasskey = false): void
     {
-        if (! StepUp::isFresh($request)) {
-            throw new ProblemException(423, 'step_up_required', 'Bitte kurz bestätigen, dass Sie es sind.');
+        if (! ($withPasskey ? StepUp::isFreshWithPasskey($request) : StepUp::isFresh($request))) {
+            throw new ProblemException(423, 'step_up_required', $withPasskey ? 'Bitte mit Ihrem Passkey bestätigen, dass Sie es sind.' : 'Bitte kurz bestätigen, dass Sie es sind.');
         }
     }
 
-    /** Antwort des Geräts als JSON für eduksx/core. */
-    private function credential(Request $request): string
+    /** Der erste Passkey entsteht unter der Pflicht nur mit Passwort und Code oder Link, nie aus einer offenen Sitzung (PP10). */
+    private function assertNotFirstUnderDuty(User $user): void
     {
-        return json_encode($request->validate(['credential' => self::RESPONSE])['credential'], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
-    }
-
-    /**
-     * Fehler von eduksx/core ohne Einzelheiten weitergeben; nur was die Person selbst beheben kann, steht im Text.
-     *
-     * @template T
-     *
-     * @param  Closure(): T  $step
-     * @return T
-     */
-    private function guarded(Closure $step): mixed
-    {
-        try {
-            return $step();
-        } catch (PasskeyFailed $e) {
-            [$status, $text] = match ($e->reason) {
-                'last_factor' => [409, 'Ihre Aufgabe verlangt einen zweiten Faktor. Richten Sie zuerst einen anderen Passkey ein.'],
-                'already_registered' => [409, 'Dieses Gerät hat schon einen Passkey für Ihr Konto.'],
-                'label' => [422, 'Bitte eine Bezeichnung mit höchstens 40 Zeichen eingeben.'],
-                'unavailable' => [503, 'Passkeys sind hier nicht verfügbar.'],
-                default => [422, 'Das hat mit diesem Passkey nicht geklappt. Bitte nochmals versuchen oder einen anderen Weg wählen.'],
-            };
-
-            throw new ProblemException($status, 'passkey_'.($status === 422 ? 'failed' : $e->reason), $text);
+        if (PasskeyDuty::lacksPasskey($user)) {
+            throw ProblemException::common(403, 'forbidden', 'Den ersten Passkey richten Sie unter «Passkey einrichten» mit Passwort und Code ein.');
         }
     }
 }

@@ -22,13 +22,14 @@ return [
         'team_time.decide' => ['scope_action' => 'write', 'label' => 'Abwesenheiten, Korrekturen und Monate des eigenen Teams entscheiden', 'class' => 'privileged'],
         'accounts.manage' => ['scope_action' => 'admin', 'label' => 'Konten anlegen, sperren und Rollen vergeben'],
         'accounts.reset_factor' => ['scope_action' => 'admin', 'label' => 'Zweiten Faktor zurücksetzen, auch als zweite Person bestätigen'],
+        'accounts.passkey_exception' => ['scope_action' => 'admin', 'label' => 'Befristete Ausnahme von der Passkey-Pflicht erteilen'],
         'system.read' => ['scope_action' => 'admin', 'label' => 'Betriebsstand lesen'],
         'system.write' => ['scope_action' => 'admin', 'label' => 'Angaben der Betreiberin pflegen'],
     ],
     'roles' => [
         'reader' => ['own_time.read', 'own_time.write', 'time_rules.read'],
         'editor' => ['reader', 'time_rules.write', 'people.read_schedules', 'people.write_schedules', 'month_closings.read_totals'],
-        'admin' => ['editor', 'accounts.manage', 'accounts.reset_factor', 'system.read', 'system.write'],
+        'admin' => ['editor', 'accounts.manage', 'accounts.reset_factor', 'accounts.passkey_exception', 'system.read', 'system.write'],
         // Notfallkonten (KONZEPT-ROLLEN MX10): Betriebsstand, keine Zeiten, keine Konten, keine Vergabe
         'emergency' => ['system.read'],
         'supervisor' => ['team_time.read_team', 'team_time.decide'],

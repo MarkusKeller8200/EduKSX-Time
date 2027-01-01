@@ -112,6 +112,7 @@ Route::middleware(['auth', 'throttle:api'])->group(function (): void {
         Route::controller(SettingsController::class)->group(function (): void {
             Route::get('imprint', 'show')->middleware('can:system.read');
             Route::put('imprint', 'update')->middleware(['can:system.write', 'eduksx.step-up']);
+            Route::put('passkey-requirement', 'setPasskeyRequirement')->middleware(['can:system.write', 'eduksx.step-up']);
         });
         Route::controller(UserController::class)->middleware('can:accounts.manage')->group(function (): void {
             Route::get('users', 'index');
@@ -122,6 +123,8 @@ Route::middleware(['auth', 'throttle:api'])->group(function (): void {
                 Route::post('users/{id}/setup-link', 'setupLink');
                 Route::post('users/{id}/two-factor-link', 'twoFactorLink');
                 Route::delete('users/{id}/two-factor', 'resetTwoFactor');
+                Route::put('users/{id}/passkey-exception', 'grantException')->middleware('can:accounts.passkey_exception');
+                Route::delete('users/{id}/passkey-exception', 'endException')->middleware('can:accounts.passkey_exception');
                 Route::post('admin-requests/{id}/confirm', 'confirmAdmin')->whereUuid('id');
                 Route::delete('admin-requests/{id}', 'rejectAdmin')->whereUuid('id');
                 Route::post('factor-resets/{id}/confirm', 'confirmReset')->whereUuid('id')->middleware('can:accounts.reset_factor');
