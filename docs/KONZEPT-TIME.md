@@ -153,6 +153,7 @@ Meldungen und zweite Person brauchen den Mailserver der Schule und eine Funktion
 | ZF4, ZF7 Meldungen beim Zurücksetzen | Mail an die Person und an die Funktionsadresse; dazu Meldungen bei neuem Faktor, geändertem Passwort, Passwort-Link und geänderter E-Mail. Ohne Mailserver nur Sicherheitsprotokoll und Hinweis unter «Konto» | Im Test |
 | ZF5 Link an die bisherige Adresse | Link per Mail, 60 Minuten und einmal gültig. Statt des Passworts gilt immer ein persönlich übergebener Code. Ohne Mailserver übergibt die Administration den Link persönlich; er wirkt nur mit dem Passwort. Bis der neue Faktor steht, öffnet das Passwort allein nichts | Im Test |
 | PP6 zweite Person bei privilegierten Konten | umgesetzt für Schulverwaltung und Vorgesetzte, auch 7 Tage nach dem Ende dieser Rechte; Administration nur auf dem Server (ZF10). Ohne Mailserver geht es für alle erhöhten Rechte nur auf dem Server | Im Test |
+| KONZEPT-ROLLEN VM5, MX22 zweite Person beim Erteilen der Administration | umgesetzt innerhalb der Administration des Moduls; wer bestätigt, hat die Rolle seit mindestens 7 Tagen. Nicht umgesetzt: genehmigende Stelle nach E26, Karenz von 12 Monaten zwischen den zwei Personen, Referenz des Auftrags beim Befehl auf dem Server (P2) | Im Test |
 
 ### Rechte
 

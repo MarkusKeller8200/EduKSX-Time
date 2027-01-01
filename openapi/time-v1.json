@@ -6264,7 +6264,7 @@
       "post": {
         "operationId": "createUser",
         "summary": "Konto anlegen",
-        "description": "Konto anlegen.",
+        "description": "Konto anlegen. Die Rolle `admin` wird nur beantragt: Das Konto behält seine Rolle bzw. beginnt als `reader`, bis eine zweite Person bestätigt.",
         "tags": [
           "Administration"
         ],
@@ -6362,7 +6362,7 @@
       "put": {
         "operationId": "updateUser",
         "summary": "Konto ändern",
-        "description": "Konto ändern.",
+        "description": "Konto ändern. Die Rolle `admin` wird nur beantragt: Das Konto behält seine Rolle bzw. beginnt als `reader`, bis eine zweite Person bestätigt.",
         "tags": [
           "Administration"
         ],
@@ -7351,6 +7351,199 @@
           "Administration"
         ],
         "x-eduksx-ability": "accounts.reset_factor",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "0198f2a4-7c1e-7b3a-9d52-3f6a1b2c4d5e"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Erledigt"
+          },
+          "401": {
+            "description": "Nicht angemeldet",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Kein Recht oder Anfrage nicht aus der Anwendung",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Gibt es nicht oder gehört einer anderen Person",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Passt nicht zum Stand der Daten",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "423": {
+            "description": "Bestätigung mit dem zweiten Faktor nötig",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Zu viele Anfragen",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/api/v1/org/admin-requests/{id}/confirm": {
+      "post": {
+        "operationId": "confirmAdminRequest",
+        "summary": "Rolle «Administration» als zweite Person erteilen",
+        "description": "Bestätigen kann eine andere Person der Administration, die die Rolle selbst seit mindestens 7 Tagen hat. Die begünstigte Person braucht einen zweiten Faktor.",
+        "tags": [
+          "Administration"
+        ],
+        "x-eduksx-ability": "accounts.manage",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "0198f2a4-7c1e-7b3a-9d52-3f6a1b2c4d5e"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/User"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nicht angemeldet",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Kein Recht oder Anfrage nicht aus der Anwendung",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Gibt es nicht oder gehört einer anderen Person",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Passt nicht zum Stand der Daten",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "423": {
+            "description": "Bestätigung mit dem zweiten Faktor nötig",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Zu viele Anfragen",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/api/v1/org/admin-requests/{id}": {
+      "delete": {
+        "operationId": "rejectAdminRequest",
+        "summary": "Antrag auf Administration ablehnen",
+        "description": "Ablehnen oder als beantragende Person zurückziehen; die bisherige Rolle bleibt.",
+        "tags": [
+          "Administration"
+        ],
+        "x-eduksx-ability": "accounts.manage",
         "parameters": [
           {
             "name": "id",

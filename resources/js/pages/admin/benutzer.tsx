@@ -41,6 +41,13 @@ type PendingReset = {
     expires_at: string;
 };
 
+type AdminRequest = PendingReset & {
+    email: string;
+    is_created_by_requester: boolean;
+    has_two_factor: boolean;
+    last_login_on: string | null;
+};
+
 /** Was nach einem Schritt am zweiten Faktor zu tun bleibt. */
 type Outcome = {
     name: string;
@@ -60,11 +67,13 @@ export default function Users({
     linkHours,
     isResetByMail,
     pendingResets,
+    adminRequests,
 }: {
     users: User[];
     linkHours: number;
     isResetByMail: boolean;
     pendingResets: PendingReset[];
+    adminRequests: AdminRequest[];
 }) {
     const [link, setLink] = useState<{
         name: string;
@@ -116,6 +125,9 @@ export default function Users({
                 <UserForm onCreated={(name, url) => setLink({ name, url })} />
             }
         >
+            {adminRequests.length > 0 ? (
+                <AdminRequests requests={adminRequests} />
+            ) : null}
             {pendingResets.length > 0 ? (
                 <PendingResets
                     resets={pendingResets}
@@ -238,6 +250,7 @@ export default function Users({
                                             )
                                         ) : null}
                                         {!user.has_two_factor &&
+                                        user.role !== 'admin' &&
                                         !(
                                             isResetByMail &&
                                             user.needs_factor_link
@@ -359,6 +372,91 @@ export default function Users({
                 ) : null}
             </Dialog>
         </AppLayout>
+    );
+}
+
+/** Anträge auf die Rolle «Administration»; bestätigen muss eine andere Person. */
+function AdminRequests({ requests }: { requests: AdminRequest[] }) {
+    return (
+        <Section
+            title="Administration beantragt"
+            description="Wer die Rolle erhält, verwaltet alle Konten. Darum bestätigt eine zweite Person, die die Rolle seit mindestens 7 Tagen hat. Gibt es keine, erteilt der Betrieb die Rolle auf dem Server."
+        >
+            <Panel>
+                <ul className="divide-y divide-border">
+                    {requests.map((request) => (
+                        <li
+                            key={request.id}
+                            className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5"
+                        >
+                            <span className="min-w-0">
+                                <span className="font-medium">
+                                    {request.name}
+                                </span>
+                                <span className="block text-xs break-words text-muted-foreground">
+                                    {request.email} · beantragt von{' '}
+                                    {request.is_own
+                                        ? 'Ihnen'
+                                        : request.requested_by}
+                                    , gültig bis{' '}
+                                    {dateNumeric(request.expires_at)}
+                                </span>
+                                {!request.has_two_factor ? (
+                                    <span className="block text-xs text-muted-foreground">
+                                        Bestätigen geht, sobald die Person ihren
+                                        zweiten Faktor eingerichtet hat.
+                                    </span>
+                                ) : null}
+                            </span>
+                            <span className="flex flex-wrap gap-1">
+                                {!request.is_own && request.has_two_factor ? (
+                                    <ConfirmButton
+                                        label="Bestätigen"
+                                        ariaLabel={`Administration für ${request.name} bestätigen`}
+                                        title={`${request.name} zur Administration machen?`}
+                                        description={`Bitte persönlich prüfen: Gehört ${request.email} dieser Person, und ist es nicht ein weiteres Konto von ${request.requested_by}? ${request.is_created_by_requester ? `${request.requested_by} hat das Konto selbst angelegt. ` : ''}Letzte Anmeldung: ${request.last_login_on ? dateNumeric(request.last_login_on) : 'noch nie'}.`}
+                                        confirmLabel="Rolle erteilen"
+                                        run={(action) =>
+                                            action.run(
+                                                'POST',
+                                                `org/admin-requests/${request.id}/confirm`,
+                                                { done: 'Rolle erteilt' },
+                                            )
+                                        }
+                                    />
+                                ) : null}
+                                <ConfirmButton
+                                    label={
+                                        request.is_own
+                                            ? 'Zurückziehen'
+                                            : 'Ablehnen'
+                                    }
+                                    variant="ghost"
+                                    ariaLabel={`Antrag auf Administration für ${request.name} ${request.is_own ? 'zurückziehen' : 'ablehnen'}`}
+                                    title={
+                                        request.is_own
+                                            ? 'Antrag zurückziehen?'
+                                            : 'Antrag ablehnen?'
+                                    }
+                                    description="Das Konto behält seine bisherige Rolle."
+                                    confirmLabel={
+                                        request.is_own
+                                            ? 'Zurückziehen'
+                                            : 'Ablehnen'
+                                    }
+                                    run={(action) =>
+                                        action.run(
+                                            'DELETE',
+                                            `org/admin-requests/${request.id}`,
+                                        )
+                                    }
+                                />
+                            </span>
+                        </li>
+                    ))}
+                </ul>
+            </Panel>
+        </Section>
     );
 }
 
@@ -554,7 +652,10 @@ function UserForm({
                     return action.run('PUT', `org/users/${user.id}`, {
                         body: data,
                         etag: etagOf(user),
-                        done: 'Konto geändert',
+                        done:
+                            data.role === 'admin' && user.role !== 'admin'
+                                ? 'Beantragt: Eine zweite Person bestätigt die Rolle'
+                                : 'Konto geändert',
                     });
                 }
                 const result = await action.run<{ setup_link: string }>(
@@ -594,7 +695,11 @@ function UserForm({
                     <Field
                         label="Rolle"
                         error={errors.role}
-                        hint="Schulverwaltung und Administration brauchen einen zweiten Faktor."
+                        hint={
+                            data.role === 'admin' && user?.role !== 'admin'
+                                ? 'Die Administration bestätigt eine zweite Person. Bis dahin bleibt die bisherige Rolle, ein neues Konto beginnt als Mitarbeitende.'
+                                : 'Schulverwaltung und Administration brauchen einen zweiten Faktor.'
+                        }
                     >
                         <NativeSelect
                             value={data.role}

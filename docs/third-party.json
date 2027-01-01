@@ -540,9 +540,9 @@
         "hinweis": "Vite+ war 2025 als kostenpflichtig für Firmen angekündigt, ist seit 2026 MIT; Lizenz bei Updates beobachten"
       },
       "checked": {
-        "version": "8.4.2000",
+        "version": "8.4.5000",
         "license": "MIT",
-        "date": "2026-12-24"
+        "date": "2026-12-31"
       },
       "repo_info": {
         "stars": 6771,
@@ -686,9 +686,9 @@
         "hinweis": "Seit 2026 MIT (vorher als kostenpflichtig für Firmen angekündigt); Lizenz bei Updates beobachten"
       },
       "checked": {
-        "version": "1.10.0",
+        "version": "1.12.0",
         "license": "MIT",
-        "date": "2026-12-24"
+        "date": "2026-12-31"
       },
       "repo_info": {
         "stars": 6771,

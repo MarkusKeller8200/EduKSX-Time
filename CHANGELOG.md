@@ -14,10 +14,13 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 - Zweiten Faktor zurücksetzen mit Mail: Die Person erhält einen Link, die Administration übergibt einen Code persönlich. Bei erhöhten Rechten
   bestätigt eine zweite Person der Administration unter «Konten». Jedes Zurücksetzen geht auch an eine Funktionsadresse (#30).
   Einrichten nach [DEPLOY.md](docs/DEPLOY.md): `EDUKSX_ACCOUNT_CONTACT` und Mailserver.
+- Die Rolle «Administration» beantragt eine Person, eine zweite bestätigt sie unter «Konten». Bis dahin bleibt die bisherige Rolle, ein neues
+  Konto beginnt als Mitarbeitende. Ohne zweite Person erteilt `time:admin-anlegen` die Rolle auf dem Server (#30).
 - Mit Mailserver erhält die Person eine Meldung bei neuem zweitem Faktor, geändertem Passwort, neuem Passwort-Link und geänderter E-Mail (#30).
 
 ### Geändert
 
+- Ein Konto der Administration ohne zweiten Faktor erhält Links und eine neue E-Mail nur noch über den Server (#30).
 - Zweiten Faktor zurücksetzen: Mit Mailserver gibt die Administration an, wie sie die Anfrage geprüft hat, persönlich vor Ort oder mit einem
   Rückruf auf eine bekannte Nummer. Bei erhöhten Rechten ist die Angabe Pflicht und steht im Sicherheitsprotokoll (KONZEPT-ANMELDUNG ZF11, #46).
 - `eduksx/core` auf 0.19.0 (bisher 0.13.0), mit drei neuen, leeren Tabellen. **Übernahme nötig:** `eduksx:zweiter-faktor` und
@@ -38,6 +41,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 
 ### Behoben
 
+- `egulias/email-validator` auf 4.0.7: schliesst zwei gemeldete Sicherheitslücken der Stufe «hoch» in der Prüfung von E-Mail-Adressen (#30).
+- Bauwerkzeug `vite-plus` auf 1.12.0: schliesst gemeldete Sicherheitslücken der Stufe «hoch», die nur beim Entwickeln und Bauen bestehen (#30).
 - Eine einzelne Person der Administration konnte ein Konto ohne zweiten Faktor mit Passwort-Link und kurzem Wechsel der Rolle samt
   Passkey übernehmen. Nach einem solchen Eingriff lässt sich 7 Tage kein zweiter Faktor allein mit dem Passwort einrichten, und dieselbe
   Person setzt 7 Tage statt 24 Stunden nicht beides zurück (KONZEPT-ANMELDUNG PP6, ZF10) (#35).

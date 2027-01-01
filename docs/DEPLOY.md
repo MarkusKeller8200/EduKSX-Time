@@ -72,6 +72,10 @@ Eine zweite Person führt innert 7 Tagen denselben Befehl mit ihrem eigenen Kür
 Beide Kennungen nennt `time:zweiten-faktor-zuruecksetzen` mit der E-Mail. Ohne Mailserver setzt dieser Befehl selbst zurück und gibt den Link aus,
 auch für Schulverwaltung und Vorgesetzte.
 
+**Weitere Administration:** Eine Person beantragt die Rolle unter «Konten», eine andere bestätigt sie. Sie muss die Rolle selbst seit 7 Tagen
+haben. Fehlt diese zweite Person, erteilt `time:admin-anlegen <e-mail> "<name>"` die Rolle einem bestehenden Konto mit zweitem Faktor oder
+legt ein neues an.
+
 **Aktualisieren:** neuen Stand holen, sichern, `docker compose up -d --build`. Die Migrationen laufen beim Start.
 
 ### Mailserver und Notfallkonten

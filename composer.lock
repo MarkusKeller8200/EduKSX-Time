@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "1c4dd5af52934d63ee333f8f6dec3792",
+    "content-hash": "cd9116f43b5157307fe54398863dcc39",
     "packages": [
         {
             "name": "brick/math",
@@ -577,8 +577,7 @@
                     "type": "ko_fi"
                 }
             ],
-            "time": "2027-01-01T10:32:35+00:00",
-            "published-time": "2027-01-01T10:50:38+00:00"
+            "time": "2027-01-01T10:32:35+00:00"
         },
         {
             "name": "egulias/email-validator",

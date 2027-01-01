@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Auth\SetupLink;
 use App\Enums\Role;
 use App\Models\AccountRecovery;
+use App\Models\AdminRequest;
 use App\Models\DeviceSession;
 use App\Models\User;
 use EduKSX\Core\Auth\Passkeys;
@@ -331,17 +332,14 @@ final class PasskeyTest extends TimeTestCase
     {
         $user = $this->person(Role::Editor);
         $etag = fn (User $of): array => ['If-Match' => sprintf('"%s.%d"', $of->id, $of->fresh()?->lock_version)];
-        $first = $this->person(Role::Admin);
+        [$first, $second] = [$this->person(Role::Admin), $this->person(Role::Admin)];
         $promoted = $this->person(Role::Editor);
         $this->signIn($first);
-        $id = $this->postJson('/api/v1/org/users', ['name' => 'Kim Zweitkonto', 'email' => 'kim.zweitkonto@schule.example', 'role' => 'admin'])->assertCreated()->json('id');
         $this->putJson("/api/v1/org/users/{$promoted->id}", ['name' => $promoted->name, 'email' => $promoted->email, 'role' => 'admin'], $etag($promoted))->assertOk();
-        $created = User::query()->findOrFail($id);
-        $created->update(['two_factor_secret' => Totp::secret(), 'two_factor_confirmed_at' => now()]);
-        foreach ([$created, $promoted->fresh()] as $admin) {
-            $this->signIn($admin);
-            $this->postJson("/api/v1/org/users/{$user->id}/setup-link", [], $etag($user))->assertStatus(409)->assertJsonPath('code', 'second_person_required');
-        }
+        $this->signIn($second);
+        $this->postJson('/api/v1/org/admin-requests/'.AdminRequest::query()->sole()->id.'/confirm')->assertOk();
+        $this->signIn($promoted->refresh());
+        $this->postJson("/api/v1/org/users/{$user->id}/setup-link", [], $etag($user))->assertStatus(409)->assertJsonPath('code', 'second_person_required');
         $this->travel(25)->hours();
         $this->signIn($promoted->fresh());
         $this->postJson("/api/v1/org/users/{$user->id}/setup-link", [], $etag($user))->assertOk();

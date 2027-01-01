@@ -25,6 +25,7 @@ final class AccountNotice extends Mailable implements ShouldBeEncrypted, ShouldQ
         'password_changed' => ['Passwort geändert', 'Das Passwort Ihres Kontos wurde geändert.'],
         'password_link' => ['Link für ein neues Passwort', 'Die Administration hat einen Link erstellt, mit dem sich das Passwort Ihres Kontos neu setzen lässt. Sie erhalten ihn persönlich.'],
         'email_changed' => ['E-Mail geändert', 'Die Administration hat die E-Mail Ihres Kontos geändert. Meldungen gehen ab jetzt an die neue Adresse.'],
+        'admin_granted' => ['Rolle «Administration» erhalten', 'Ihr Konto hat die Rolle «Administration» erhalten.'],
         'factor_link' => ['Zweiten Faktor einrichten', 'Mit dem folgenden Link und Ihrem Passwort richten Sie einen Passkey oder einen Code ein. Der Link gilt nur einmal.'],
     ];
 
