@@ -20,7 +20,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 
 - Zweiten Faktor zurücksetzen: Mit Mailserver gibt die Administration an, wie sie die Anfrage geprüft hat, persönlich vor Ort oder mit einem
   Rückruf auf eine bekannte Nummer. Bei erhöhten Rechten ist die Angabe Pflicht und steht im Sicherheitsprotokoll (KONZEPT-ANMELDUNG ZF11, #46).
-- `eduksx/core` auf 0.19.0 (bisher 0.13.0), mit zwei neuen, leeren Tabellen. **Übernahme nötig:** `eduksx:zweiter-faktor` und
+- `eduksx/core` auf 0.19.0 (bisher 0.13.0), mit drei neuen, leeren Tabellen. **Übernahme nötig:** `eduksx:zweiter-faktor` und
   `eduksx:notfallkonto` brauchen neu `--kuerzel`; Zurücksetzen und Anlegen bestätigt eine zweite Person mit `--bestaetigen`. Siehe
   [DEPLOY.md](docs/DEPLOY.md) (#46).
 - Ohne Mailserver oder Funktionsadresse setzen Konten mit erhöhten Rechten ihren zweiten Faktor nur noch über den Server zurück (#30).
