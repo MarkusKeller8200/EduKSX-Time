@@ -32,6 +32,9 @@ Geprüft hat jeweils der `privacy-reviewer` in eigenem Kontext, nicht die Stelle
 | P13 | 2026-12-31 | Umsetzung dazu; Nachprüfung 41 und 45 bis 48 | 41 und 45 bis 48 bestätigt; unbedenklich mit Auflagen, danach behoben | 49–51 |
 | P14 | 2026-12-31 | Plan zur Passkey-Pflicht (#30) | nicht freigegeben, vier blockierend; vor der Umsetzung eingearbeitet | – |
 | P15 | 2026-12-31 | Umsetzung dazu | nicht freigegeben, eine blockierend; danach behoben, ausser 55 | 52–60 |
+| P16 | 2027-01-01 | Nachprüfung zur Passkey-Pflicht (PR #53) | nichts blockierend; Hilfe, Frist, Auskunft und R3 danach behoben | – |
+| P17 | 2027-01-01 | Plan zur geänderten E-Mail und zum Prüfweg (#38, #46) | nicht freigegeben, drei blockierend; eingearbeitet, der Passwort-Link ohne Pflicht bleibt als R3 | – |
+| P18 | 2027-01-01 | Umsetzung dazu | unbedenklich mit Auflagen; 62 und 63 danach behoben | 61–63 |
 
 Urteile: «unbedenklich», «unbedenklich mit Auflagen» oder «nicht freigeben». Ein Urteil über einen Plan gilt nicht für
 die Umsetzung.
@@ -101,11 +104,14 @@ Ausland durch die Push-Dienste, Verhalten auf echten Handys.
 | 52 | P15 | blockierend | Datenauskunft der Person brach ab | `PersonalExport`, Test in `PasskeyDutyTest` | Im Test |
 | 53 | P15 | vor dem Echtbetrieb | Hilfe und Seite «Datenschutz» nannten Pflicht, Frist, Ausnahme und verlorenes Gerät nicht oder falsch (PP12) | Seiten «Hilfe» und «Datenschutz» | Im Test |
 | 54 | P15 | vor dem Echtbetrieb | Anleitung für Befehle zu zweit und für das Ausschalten auf dem Server fehlte | `docs/DEPLOY.md` | Im Test |
-| 55 | P15 | vor dem Echtbetrieb | Eine Person der Administration ändert Adresse und Passwort eines Kontos, wartet 7 Tage und richtet den Passkey selbst ein; besteht schon einer, setzt sie ihn vorher zurück (gewöhnliche Konten ohne zweite Person) | Restrisiko in der Folgenabschätzung R3; Meldung geht an die bisherige Adresse. Strengere Regel im Core zu klären | Offen |
+| 55 | P15 | vor dem Echtbetrieb | Eine Person der Administration ändert Adresse und Passwort eines Kontos, wartet 7 Tage und richtet den Passkey selbst ein; besteht schon einer, setzt sie ihn vorher zurück (gewöhnliche Konten ohne zweite Person) | `AddressChange`: Links gehen an die bisherige E-Mail, bis die Person oder eine andere Person der Administration die neue bestätigt; Test in `AddressChangeTest`. Gilt mit Mailserver, sonst siehe 61 | Im Test |
 | 56 | P15 | Hinweis | Unbenutzter, verlorener Passkey von vor der Pflicht führte zu keinem Weg weiter | `PasskeyDuty::lacksPasskey`, Test in `PasskeyDutyTest` | Im Test |
 | 57 | P15 | Hinweis | Korrigierte Adresse eines nie benutzten Kontos verlangt immer das Zurücksetzen | gewollt; steht in der Hilfe und in `docs/DEPLOY.md` | Im Test |
 | 58 | P15 | Hinweis | Sperre ohne Passkey blieb nach ausgeschalteter Pflicht bestehen | `PasskeyDuty::restored`, Test in `PasskeyDutyTest` | Im Test |
 | 59 | P15 | Hinweis | Begrenzung je Adresse bremst viele gleichzeitige Einrichtungen | eigene Begrenzung `passkey-setup`; geprüft werden Geheimnisse weiter mit `login` | Im Test |
 | 60 | P15 | Hinweis | Referrer der Seiten hinter Links vom Webserver überschrieben; Reverse Proxy protokolliert den Pfad | `docker/apache.conf`, Hinweis in `docs/DEPLOY.md` | Im Test |
+| 61 | P18 | vor dem Echtbetrieb | Ohne Mailserver oder Funktionsadresse und ohne Passkey-Pflicht erhält dieselbe Person der Administration Passwort-Link und nach 7 Tagen den 2FA-Link eines gewöhnlichen Kontos | Mailserver und `EDUKSX_ACCOUNT_CONTACT` vor dem Echtbetrieb einrichten; Ausnahme nach KONZEPT-ANMELDUNG ZF5 | Offen |
+| 62 | P18 | vor dem Echtbetrieb | Die Person bestätigt ungesehen eine nochmals geänderte E-Mail | Bestätigt wird nur die angezeigte E-Mail, Test in `AddressChangeTest` | Im Test |
+| 63 | P18 | Hinweis | Mit zwei gültigen E-Mails doppelt so viele Versuche für das Passwort | Die Versuche zählen für das Konto | Im Test |
 
 Schwere: blockierend (vor dem Merge), vor dem Echtbetrieb, Hinweis. Nummern werden nicht neu vergeben.

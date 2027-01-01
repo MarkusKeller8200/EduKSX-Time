@@ -76,6 +76,10 @@ auch für Schulverwaltung und Vorgesetzte.
 haben. Fehlt diese zweite Person, erteilt `time:admin-anlegen <e-mail> "<name>"` die Rolle einem bestehenden Konto mit zweitem Faktor oder
 legt ein neues an.
 
+Ändert die Administration die E-Mail eines schon benutzten Kontos, gehen Links weiter an die bisherige, bis die Person oder eine andere Person
+der Administration die neue bestätigt. Besteht das alte Postfach nicht mehr und kann niemand bestätigen: `time:email-bestaetigen <neue e-mail>`.
+Bitte vorher persönlich oder mit einem Rückruf auf eine bekannte Nummer prüfen und den Auftrag von Hand festhalten.
+
 **Aktualisieren:** neuen Stand holen, sichern, `docker compose up -d --build`. Die Migrationen laufen beim Start.
 
 ### Mailserver und Notfallkonten

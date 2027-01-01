@@ -72,6 +72,9 @@ final class TimeTables
                 'role_changed_at' => [self::I, 'Rechte geändert am', 'schützt das Konto noch 7 Tage wie eines mit erhöhten Rechten'],
                 'access_changed_at' => [self::I, 'Sperre oder Rolle geändert am', 'beendet offene Links und begonnene Anmeldungen'],
                 'email_changed_at' => [self::I, 'E-Mail durch die Administration geändert am', 'sperrt das Zurücksetzen 7 Tage'],
+                'previous_email' => [self::P, 'Bisherige E-Mail', 'für Links, bis die neue bestätigt ist; danach gelöscht'],
+                'email_unconfirmed_since' => [self::I, 'Neue E-Mail unbestätigt seit', 'bestimmt, welcher zweite Faktor sie bestätigen darf; danach gelöscht'],
+                'email_changed_by_id' => [self::I, 'E-Mail geändert von', 'Verweis auf das Konto; bestätigen muss eine andere Person, danach gelöscht'],
             ]],
             'account_recoveries' => ['kind' => TableKind::Personal, 'table' => ['Eingriff in den Zugang', 'Zurücksetzen durch die Administration', 'erschwert, dass eine Person allein ein Konto übernimmt; gelöscht nach Ablauf der Links'], 'columns' => $person + [
                 'recovery_kind' => [self::I, 'Art', 'was zurückgesetzt wurde', RecoveryKind::class],

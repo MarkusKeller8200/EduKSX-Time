@@ -10,3 +10,10 @@
 
 @source '../views';
 @source '../../node_modules/@eduksx/ui/dist';
+
+/* Dialoge in rechtsbündigen Tabellenzellen erben sonst deren Ausrichtung. */
+@layer base {
+    dialog {
+        text-align: start;
+    }
+}

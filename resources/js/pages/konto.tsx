@@ -20,7 +20,8 @@ import { dateNumeric, dateOf, WEEKDAYS } from '@/time/format';
 import type { Schedule } from '@/time/types';
 
 type Props = {
-    account: { name: string; email: string };
+    account: { name: string; email: string; previous_email: string | null };
+    mayConfirmEmail: boolean;
     needsTwoFactor: boolean;
     passkeyDueOn: string | null;
     isEnrollmentPaused: boolean;
@@ -41,6 +42,7 @@ type Props = {
 /** Eigenes Konto: Arbeitsmodell, verbundene Geräte (TI4), Passwort, zweiter Faktor, Auskunft (IDG). */
 export default function Account({
     account,
+    mayConfirmEmail,
     schedule,
     devices,
     ...security
@@ -50,6 +52,40 @@ export default function Account({
             title="Konto und Geräte"
             lead={`${account.name}, ${account.email}`}
         >
+            {account.previous_email ? (
+                <Section
+                    title="Neue E-Mail bestätigen"
+                    description={`Die Administration hat Ihre E-Mail auf ${account.email} geändert. Bis zur Bestätigung gehen Links für Ihren Zugang weiter an ${account.previous_email}.`}
+                >
+                    {mayConfirmEmail ? (
+                        <div>
+                            <ConfirmButton
+                                label="E-Mail bestätigen"
+                                title={`Ist ${account.email} Ihre Adresse?`}
+                                description="Danach gehen Links und Meldungen nur noch dorthin."
+                                confirmLabel="Bestätigen"
+                                tone="default"
+                                run={(action) =>
+                                    action.run(
+                                        'POST',
+                                        'me/email-confirmation',
+                                        {
+                                            body: { email: account.email },
+                                            done: 'E-Mail bestätigt',
+                                        },
+                                    )
+                                }
+                            />
+                        </div>
+                    ) : (
+                        <p>
+                            Stimmt die neue E-Mail? Dann bestätigt sie jemand
+                            aus der Administration. Stimmt sie nicht, melden Sie
+                            sich bitte sofort bei der Schule.
+                        </p>
+                    )}
+                </Section>
+            ) : null}
             <Section
                 title="Verbundene Geräte"
                 description="Auf diesen Geräten stempeln Sie ohne Anmeldung. Ein verlorenes Handy hier trennen: Es zeigt danach nichts mehr an und kann nicht mehr stempeln."

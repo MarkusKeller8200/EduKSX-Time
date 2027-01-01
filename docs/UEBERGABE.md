@@ -54,13 +54,20 @@ Siehe [PROJEKTSTAND.md](PROJEKTSTAND.md) › «Offen bzw. geplant». Alle offene
 Neueste oben. Je Sitzung: Datum und Zeit, Thema, umgesetzte Issues, Entscheide (mit Datum), Offenes. Ältere Sitzungen
 gelegentlich gekürzt nach `PROJEKTSTAND-ARCHIV.md` verschieben.
 
+### Sitzung 2027-01-01 – Geänderte E-Mail und Prüfweg
+
+- Umgesetzt aus #38: `app/Auth/AddressChange.php` hält die bisherige E-Mail, bis die neue bestätigt ist; `User::trustedEmail()` gilt für jeden Link.
+- Umgesetzt aus #46: Prüfweg (`check`) vor Passwort-Link, 2FA-Link, neuer E-Mail und Entsperren; `RouteMatrixTest` verlangt für jede neue Route
+  einen Eintrag. `operator_role` und `grant_ability` entfallen: Time hat keine Plattformrollen.
+- Auflagen 61 bis 63. Offen: 61 (Mailserver vor dem Echtbetrieb), Präzisierung zu ZF5 und PP6 in EduKSX-Architektur, Test mit echtem Mailserver.
+
 ### Sitzung 2026-12-31 – Passkey-Pflicht
 
 - Umgesetzt aus #30, auf `eduksx/core` 0.19.0: Passkey-Pflicht nach PP1 bis PP11 (`app/Auth/PasskeyDuty.php`, `PasskeySetupController.php`,
   `ManagedUsers.php`), Ausnahmen unter «Konten», Schalter unter «System». Auflagen 40 und 52 bis 60.
 - Die Pflicht rechnet der Core; das Modul fragt nur `PasskeyDuty`. Ein Passkey von vor der Pflicht zählt erst nach der ersten Anmeldung damit.
 - `users.role_changed_at` hält den Wechsel der Rechte getrennt von Sperren: Entsperren macht ein Konto nicht privilegiert.
-- Offen: Auflage 55 (geänderte E-Mail bei Konten ohne Passkey), Test mit echten Geräten und echtem Mailserver.
+- Offen: Test mit echten Geräten und echtem Mailserver.
 
 ### Sitzung 2026-12-31 – Zweite Person für die Administration
 

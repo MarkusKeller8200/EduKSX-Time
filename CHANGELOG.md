@@ -21,6 +21,9 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
   Einrichten nach [DEPLOY.md](docs/DEPLOY.md): `EDUKSX_ACCOUNT_CONTACT` und Mailserver.
 - Die Rolle «Administration» beantragt eine Person, eine zweite bestätigt sie unter «Konten». Bis dahin bleibt die bisherige Rolle, ein neues
   Konto beginnt als Mitarbeitende. Ohne zweite Person erteilt `time:admin-anlegen` die Rolle auf dem Server (#30).
+- Ändert die Administration die E-Mail eines schon benutzten Kontos, gehen Links und Meldungen weiter an die bisherige, bis die neue bestätigt
+  ist. Das tut die Person unter «Konto» mit ihrem zweiten Faktor oder eine andere Person der Administration unter «Konten», sonst
+  `time:email-bestaetigen` auf dem Server. Bis dahin gelten beide E-Mails für die Anmeldung (#38).
 - Mit Mailserver erhält die Person eine Meldung bei neuem zweitem Faktor, geändertem Passwort, neuem Passwort-Link und geänderter E-Mail (#30).
 
 ### Geändert
@@ -31,6 +34,10 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 - `eduksx/core` auf 0.19.0 (bisher 0.13.0), mit drei neuen, leeren Tabellen. **Übernahme nötig:** `eduksx:zweiter-faktor` und
   `eduksx:notfallkonto` brauchen neu `--kuerzel`; Zurücksetzen und Anlegen bestätigt eine zweite Person mit `--bestaetigen`. Siehe
   [DEPLOY.md](docs/DEPLOY.md) (#46).
+- Bei Konten mit erhöhten Rechten gibt die Administration auch vor einem Passwort-Link, einem 2FA-Link, einer neuen E-Mail und dem Entsperren
+  an, wie sie die Anfrage geprüft hat (#46).
+- Dialoge aus Tabellen stehen linksbündig statt rechtsbündig (#46).
+- Ist ein Konto nach 10 falschen Passwörtern gesperrt, nennt die Anmeldung die Wartezeit in Minuten und weist auf den Passkey hin (#46).
 - Ohne Mailserver oder Funktionsadresse setzen Konten mit erhöhten Rechten ihren zweiten Faktor nur noch über den Server zurück (#30).
 - Nach dem Zurücksetzen öffnet das Passwort allein nichts mehr, bis der neue Faktor eingerichtet ist. Offene Links der Administration
   gelten nach der Aktualisierung nicht mehr; bitte bei Bedarf neu erstellen (#30).

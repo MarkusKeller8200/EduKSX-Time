@@ -2210,6 +2210,97 @@
         ]
       }
     },
+    "/api/v1/me/email-confirmation": {
+      "post": {
+        "operationId": "confirmMyEmail",
+        "summary": "Geänderte E-Mail bestätigen",
+        "description": "Verlangt einen zweiten Faktor, der schon vor der Änderung bestand.",
+        "tags": [
+          "Eigene Zeiten"
+        ],
+        "x-eduksx-ability": "own_time.read",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailConfirmationInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Erfolg"
+          },
+          "401": {
+            "description": "Nicht angemeldet",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Kein Recht oder Anfrage nicht aus der Anwendung",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Passt nicht zum Stand der Daten",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Zu viele Anfragen",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "423": {
+            "description": "Bestätigung mit dem zweiten Faktor nötig",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Angaben unvollständig oder falsch",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
     "/api/v1/me/step-up": {
       "post": {
         "operationId": "confirmStepUp",
@@ -6658,6 +6749,156 @@
         ]
       }
     },
+    "/api/v1/org/users/{id}/email-confirmation": {
+      "post": {
+        "operationId": "confirmUserEmail",
+        "summary": "Neue E-Mail eines Kontos bestätigen",
+        "description": "Ab dann gehen Links und Meldungen an die neue E-Mail. 409, wenn dieselbe Person sie geändert oder den Zugang in den letzten 7 Tagen zurückgesetzt hat.",
+        "tags": [
+          "Administration"
+        ],
+        "x-eduksx-ability": "accounts.manage",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "0198f2a4-7c1e-7b3a-9d52-3f6a1b2c4d5e"
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "description": "ETag des gelesenen Stands",
+            "schema": {
+              "type": "string"
+            },
+            "example": "\"3\""
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FactorResetInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/User"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nicht angemeldet",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Kein Recht oder Anfrage nicht aus der Anwendung",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Gibt es nicht oder gehört einer anderen Person",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Passt nicht zum Stand der Daten",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Angaben unvollständig oder falsch",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Inzwischen geändert",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "If-Match fehlt",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "423": {
+            "description": "Bestätigung mit dem zweiten Faktor nötig",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Zu viele Anfragen",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
     "/api/v1/org/users/{id}/setup-link": {
       "post": {
         "operationId": "createSetupLink",
@@ -6689,6 +6930,16 @@
             "example": "\"3\""
           }
         ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FactorResetInput"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Erfolg",
@@ -6829,6 +7080,16 @@
             "example": "\"3\""
           }
         ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FactorResetInput"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Erfolg",
@@ -10088,6 +10349,19 @@
               "editor",
               "admin"
             ]
+          },
+          "check": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "in_person",
+              "call_back",
+              null
+            ],
+            "description": "Wie die Anfrage geprüft ist: persönlich vor Ort oder Rückruf auf eine schon bekannte Nummer. Pflicht bei Konten mit erhöhten Rechten, wenn sich die E-Mail ändert",
+            "example": "in_person"
           }
         },
         "required": [
@@ -10109,6 +10383,14 @@
           "email": {
             "type": "string",
             "format": "email"
+          },
+          "previous_email": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "email",
+            "description": "Bisherige E-Mail; an sie gehen Links, bis die neue bestätigt ist"
           },
           "role": {
             "type": "string",
@@ -10165,7 +10447,8 @@
           "last_login_on",
           "lock_version",
           "has_passkey",
-          "lock_reason"
+          "lock_reason",
+          "previous_email"
         ]
       },
       "CreatedUser": {
@@ -10342,6 +10625,19 @@
         "properties": {
           "is_active": {
             "type": "boolean"
+          },
+          "check": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "in_person",
+              "call_back",
+              null
+            ],
+            "description": "Wie die Anfrage geprüft ist: persönlich vor Ort oder Rückruf auf eine schon bekannte Nummer. Pflicht bei Konten mit erhöhten Rechten, beim Entsperren",
+            "example": "in_person"
           }
         },
         "required": [
@@ -11069,7 +11365,7 @@
       },
       "FactorResetInput": {
         "type": "object",
-        "description": "Angaben zum Zurücksetzen",
+        "description": "Angaben zur Prüfung der Anfrage",
         "properties": {
           "check": {
             "type": [
@@ -11081,7 +11377,7 @@
               "call_back",
               null
             ],
-            "description": "Wie die Anfrage geprüft ist: persönlich vor Ort oder Rückruf auf eine schon bekannte Nummer",
+            "description": "Wie die Anfrage geprüft ist: persönlich vor Ort oder Rückruf auf eine schon bekannte Nummer. Pflicht bei Konten mit erhöhten Rechten",
             "example": "in_person"
           }
         }
@@ -11121,6 +11417,20 @@
         },
         "required": [
           "exception_until"
+        ]
+      },
+      "EmailConfirmationInput": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "description": "Neue E-Mail, wie sie angezeigt wurde",
+            "example": "mia.muster@schule.example"
+          }
+        },
+        "required": [
+          "email"
         ]
       }
     }

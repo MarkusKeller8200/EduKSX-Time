@@ -168,7 +168,7 @@ final class ManagedUsers implements PasskeyAccounts
     /** Alle Konten der Schule sind von der Administration angelegt; eine Personengruppe führt das Modul nicht (PP1). */
     private static function duty(User $user): PasskeyAccount
     {
-        return new PasskeyAccount($user->id, $user->organization_id, $user->email, [], false, self::rank($user) > AccountRank::NORMAL, $user->role === Role::Admin && ! $user->isEmergency(),
+        return new PasskeyAccount($user->id, $user->organization_id, $user->trustedEmail(), [], false, self::rank($user) > AccountRank::NORMAL, $user->role === Role::Admin && ! $user->isEmergency(),
             $user->isEmergency(), ! $user->isActive(), $user->hasTotp() ? $user->two_factor_confirmed_at : null, self::addressChangedAt($user), $user->created_at, unlockedAt: $user->access_changed_at, privilegedSince: $user->role_changed_at);
     }
 
@@ -185,7 +185,7 @@ final class ManagedUsers implements PasskeyAccounts
 
     private static function present(User $user): ManagedAccount
     {
-        return new ManagedAccount($user->id, $user->organization_id, $user->name, $user->email, [$user->roleLabel()], ! $user->isActive(), $user->lock_reason, $user->hasTwoFactor(), self::rank($user) > AccountRank::NORMAL, $user->isEmergency(), true);
+        return new ManagedAccount($user->id, $user->organization_id, $user->name, $user->trustedEmail(), [$user->roleLabel()], ! $user->isActive(), $user->lock_reason, $user->hasTwoFactor(), self::rank($user) > AccountRank::NORMAL, $user->isEmergency(), true);
     }
 
     /** Rang nach ZF8: höchster der letzten 7 Tage aus dem, was der Core führt, und den Rechten des Moduls. */

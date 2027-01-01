@@ -255,6 +255,12 @@ export default function Help() {
                     ein und schalten die Passkey-Pflicht ein oder aus.
                 </p>
                 <p>
+                    Ändern Sie die E-Mail eines benutzten Kontos, gehen Links
+                    weiter an die bisherige. Die Person bestätigt die neue unter
+                    «Konto», sonst tut es eine andere Person der Administration
+                    unter «Konten».
+                </p>
+                <p>
                     Kann jemand noch keinen Passkey einrichten, erteilen Sie
                     unter «Konten» eine Ausnahme von höchstens 90 Tagen. Haben
                     Sie bei einem neuen Konto die E-Mail korrigiert, braucht die

@@ -151,6 +151,8 @@ class AdminPages extends Controller
             'isPasskeyDuty' => $isDuty,
             'passkeyExceptions' => $isDuty ? array_map(fn (array $row): array => ['user_id' => $row['account_id'], 'until' => LocalTime::dateOf($row['until'])], $exceptions->running($request)) : [],
             'adminRequests' => AdminRequests::pending($this->me()),
+            // diese neuen E-Mails bestätigt jemand anderes
+            'ownEmailChanges' => User::query()->inOrganization()->whereNotNull('previous_email')->where('email_changed_by_id', $this->me()->id)->pluck('id')->all(),
             'pendingResets' => $resets->pending($request, $this->me()),
         ]);
     }

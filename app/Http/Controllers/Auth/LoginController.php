@@ -49,13 +49,14 @@ class LoginController extends Controller
             'password' => ['required', 'string', 'max:'.PasswordRules::MAX],
         ]);
         $email = Str::lower(trim((string) $data['email']));
+        $user = User::findByEmail($email);
+        $email = $user->email ?? $email;   // mit der bisherigen Adresse zählen die Versuche für dasselbe Konto
         $wait = LoginThrottle::blockedFor($email, $request->ip());
         if ($wait > 0) {
             LocalLogin::log('login.locked', null, null, ['wait_seconds' => $wait]);
 
-            throw ValidationException::withMessages(['email' => "Zu viele Versuche. Bitte in {$wait} Sekunden nochmals."]);
+            throw ValidationException::withMessages(['email' => 'Zu viele Versuche. Bitte in '.($wait > 60 ? (int) ceil($wait / 60).' Minuten' : $wait.' Sekunden').' nochmals. Mit einem Passkey geht es sofort.']);
         }
-        $user = User::query()->where('email', $email)->first();
         // auch ohne Konto ein Vergleich, damit die Antwortzeit nichts über Konten verrät
         $isCorrect = Hash::check((string) $data['password'], $user->password ?? self::dummyHash());
         if ($user === null || ! $isCorrect || ! $user->isActive() || ($user->isEmergency() && ! $user->hasTwoFactor())) {

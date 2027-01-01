@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Pages;
 
+use App\Auth\AddressChange;
 use App\Auth\PasskeyDuty;
 use App\Auth\Recovery;
 use App\Http\Controllers\Controller;
@@ -90,6 +91,7 @@ class OwnPages extends Controller
 
         return Inertia::render('konto', [
             'account' => Present::user($user),
+            'mayConfirmEmail' => AddressChange::mayConfirm($user),
             'needsTwoFactor' => $user->needsTwoFactor(),
             'passkeyDueOn' => PasskeyDuty::promptUntil($user)?->setTimezone(LocalTime::zone())->toDateString(),
             'hasTotp' => $user->hasTotp(),

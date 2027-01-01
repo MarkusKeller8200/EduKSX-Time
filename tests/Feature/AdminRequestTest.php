@@ -38,7 +38,7 @@ final class AdminRequestTest extends TimeTestCase
     {
         $user->refresh();
 
-        return $this->putJson("/api/v1/org/users/{$user->id}", ['name' => $user->name, 'email' => $email ?? $user->email, 'role' => $role], $this->etag($user));
+        return $this->putJson("/api/v1/org/users/{$user->id}", ['name' => $user->name, 'email' => $email ?? $user->email, 'role' => $role, 'check' => 'in_person'], $this->etag($user));
     }
 
     private function confirm(): TestResponse
@@ -77,7 +77,7 @@ final class AdminRequestTest extends TimeTestCase
 
     public function test_neues_konto_beginnt_als_mitarbeitende(): void
     {
-        $id = $this->postJson('/api/v1/org/users', ['name' => 'Kim Neu', 'email' => 'kim.neu@schule.example', 'role' => 'admin'])->assertCreated()->assertJsonPath('role', 'reader')->json('id');
+        $id = $this->postJson('/api/v1/org/users', ['name' => 'Kim Neu', 'email' => 'kim.neu@schule.example', 'role' => 'admin', 'check' => 'in_person'])->assertCreated()->assertJsonPath('role', 'reader')->json('id');
         $user = User::query()->findOrFail($id);
         $this->signIn($this->second);
         $this->confirm()->assertStatus(409)->assertJsonPath('code', 'admin_request_refused');   // noch ohne zweiten Faktor
@@ -90,14 +90,14 @@ final class AdminRequestTest extends TimeTestCase
     {
         $user = $this->person(Role::Editor);
         $this->travel(2)->minutes();
-        $this->postJson("/api/v1/org/users/{$user->id}/setup-link", [], $this->etag($user))->assertOk();
+        $this->postJson("/api/v1/org/users/{$user->id}/setup-link", ['check' => 'in_person'], $this->etag($user))->assertOk();
         $this->change($user, 'admin')->assertStatus(409)->assertJsonPath('code', 'admin_request_refused');
         $this->travel(8)->days();
         $this->signIn($this->first);
 
         $steps = [
             fn () => $this->change($user, 'editor', 'neu@schule.example'),
-            fn () => $this->postJson("/api/v1/org/users/{$user->id}/setup-link", [], $this->etag($user)),
+            fn () => $this->postJson("/api/v1/org/users/{$user->id}/setup-link", ['check' => 'in_person'], $this->etag($user)),
             fn () => $this->change($user, 'reader'),
         ];
         foreach ($steps as $step) {
@@ -117,7 +117,7 @@ final class AdminRequestTest extends TimeTestCase
         $user = $this->person(Role::Editor);
         $this->travel(2)->minutes();
         $this->signIn($this->second);
-        $this->postJson("/api/v1/org/users/{$user->id}/setup-link", [], $this->etag($user))->assertOk();
+        $this->postJson("/api/v1/org/users/{$user->id}/setup-link", ['check' => 'in_person'], $this->etag($user))->assertOk();
         $this->signIn($this->first);
         $this->change($user, 'admin')->assertOk();
         $this->signIn($this->second);
@@ -150,9 +150,9 @@ final class AdminRequestTest extends TimeTestCase
     public function test_administration_ohne_faktor_nur_auf_dem_server(): void
     {
         $admin = User::factory()->role(Role::Admin)->create();
-        $this->postJson("/api/v1/org/users/{$admin->id}/two-factor-link", [], $this->etag($admin))->assertStatus(409)->assertJsonPath('code', 'server_only');
+        $this->postJson("/api/v1/org/users/{$admin->id}/two-factor-link", ['check' => 'in_person'], $this->etag($admin))->assertStatus(409)->assertJsonPath('code', 'server_only');
         // Auflage 50: sonst übernähme jemand ein eben angelegtes Konto vor der ersten Anmeldung
-        $this->postJson("/api/v1/org/users/{$admin->id}/setup-link", [], $this->etag($admin))->assertStatus(409)->assertJsonPath('code', 'server_only');
+        $this->postJson("/api/v1/org/users/{$admin->id}/setup-link", ['check' => 'in_person'], $this->etag($admin))->assertStatus(409)->assertJsonPath('code', 'server_only');
         $this->change($admin, 'admin', 'fremd@schule.example')->assertStatus(409)->assertJsonPath('code', 'server_only');
     }
 

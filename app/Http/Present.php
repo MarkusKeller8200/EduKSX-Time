@@ -316,6 +316,7 @@ final class Present
             'id' => $user->id,
             'name' => $user->name,
             'email' => $user->email,
+            'previous_email' => $user->previous_email,
             'role' => $user->role->value,
             'has_two_factor' => $user->hasTwoFactor(),
             'has_passkey' => $user->hasPasskey(),
