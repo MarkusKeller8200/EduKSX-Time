@@ -6942,7 +6942,7 @@
       "delete": {
         "operationId": "resetTwoFactor",
         "summary": "Zweiten Faktor zurücksetzen",
-        "description": "Entfernt Code, Passkeys und Wiederherstellungscodes und beendet alle Sitzungen. Mit Mailserver und Funktionsadresse geht ein Link per Mail an die Person, und die Antwort enthält den Code, den sie persönlich erhält; bei erhöhten Rechten bestätigt zuerst eine zweite Person. Ohne Mailserver enthält die Antwort den Link zum Einrichten.",
+        "description": "Entfernt Code, Passkeys und Wiederherstellungscodes und beendet alle Sitzungen. Mit Mailserver und Funktionsadresse geht ein Link per Mail an die Person, und die Antwort enthält den Code, den sie persönlich erhält; bei erhöhten Rechten ist `check` Pflicht, und zuerst bestätigt eine zweite Person. Ohne Mailserver enthält die Antwort den Link zum Einrichten.",
         "tags": [
           "Administration"
         ],
@@ -6969,6 +6969,16 @@
             "example": "\"3\""
           }
         ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FactorResetInput"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Erfolg",
@@ -10731,6 +10741,25 @@
         "required": [
           "reset_code"
         ]
+      },
+      "FactorResetInput": {
+        "type": "object",
+        "description": "Angaben zum Zurücksetzen",
+        "properties": {
+          "check": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "in_person",
+              "call_back",
+              null
+            ],
+            "description": "Wie die Anfrage geprüft ist: persönlich vor Ort oder Rückruf auf eine schon bekannte Nummer",
+            "example": "in_person"
+          }
+        }
       }
     }
   }

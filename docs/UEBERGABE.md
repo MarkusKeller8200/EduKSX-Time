@@ -14,6 +14,11 @@ danach wird er geschlossen.
 - `main` enthält das ganze Modul (#4).
 - Erstes Release ist 0.1.0 (Freigabe Markus Keller im Chat, 2026-12-28). Das nächste nur auf ausdrückliche Freigabe.
 - Prüfen: `composer ci:check` und `npm test`, je unter einer Minute.
+- Neue Versionen von `eduksx/core` schlägt Dependabot als eigenen Pull Request ohne Wartezeit vor (#47). Vor dem Merge Brüche und
+  Migrationen in den Versionshinweisen prüfen. Status: Im Test.
+- `eduksx/core` 0.19.0: Die Brüche aus 0.15.0 und 0.17.0 sind angepasst (`FactorResets`, Seite «Konten», Befehle). Status: Im Test. Der Rest aus #46
+  ist Offen: Prüfweg auch bei Adresse, Passwort-Link, Link für den zweiten Faktor und Entsperren, `AccountRank`, Konto-ID bei `LoginThrottle::hit()`,
+  Manifest und `assertRouteMatrix()`.
 
 **Offene Issues und ihr Status**
 

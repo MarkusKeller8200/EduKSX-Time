@@ -21,6 +21,11 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
 ### Geändert
 
 - Ein Konto der Administration ohne zweiten Faktor erhält Links und eine neue E-Mail nur noch über den Server (#30).
+- Zweiten Faktor zurücksetzen: Mit Mailserver gibt die Administration an, wie sie die Anfrage geprüft hat, persönlich vor Ort oder mit einem
+  Rückruf auf eine bekannte Nummer. Bei erhöhten Rechten ist die Angabe Pflicht und steht im Sicherheitsprotokoll (KONZEPT-ANMELDUNG ZF11, #46).
+- `eduksx/core` auf 0.19.0 (bisher 0.13.0), mit zwei neuen, leeren Tabellen. **Übernahme nötig:** `eduksx:zweiter-faktor` und
+  `eduksx:notfallkonto` brauchen neu `--kuerzel`; Zurücksetzen und Anlegen bestätigt eine zweite Person mit `--bestaetigen`. Siehe
+  [DEPLOY.md](docs/DEPLOY.md) (#46).
 - Ohne Mailserver oder Funktionsadresse setzen Konten mit erhöhten Rechten ihren zweiten Faktor nur noch über den Server zurück (#30).
 - Nach dem Zurücksetzen öffnet das Passwort allein nichts mehr, bis der neue Faktor eingerichtet ist. Offene Links der Administration
   gelten nach der Aktualisierung nicht mehr; bitte bei Bedarf neu erstellen (#30).
@@ -42,6 +47,11 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/), Versione
   Passkey übernehmen. Nach einem solchen Eingriff lässt sich 7 Tage kein zweiter Faktor allein mit dem Passwort einrichten, und dieselbe
   Person setzt 7 Tage statt 24 Stunden nicht beides zurück (KONZEPT-ANMELDUNG PP6, ZF10) (#35).
 - Ein offener Link der Administration gilt nach dem Sperren und Entsperren des Kontos nicht wieder (#35).
+
+### Sicherheit
+
+- `vite-plus` 1.12.0 samt Vite-Alias behebt Sicherheitsmeldungen im Werkzeug für das Bauen der Oberfläche.
+- `egulias/email-validator` 4.0.7 behebt zwei Sicherheitsmeldungen: eingeschleuste SMTP-Befehle und hohe Rechenlast durch präparierte Adressen.
 
 ## [0.1.0] – 2026-12-28
 

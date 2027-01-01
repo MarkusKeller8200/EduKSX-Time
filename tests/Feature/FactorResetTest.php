@@ -27,9 +27,9 @@ final class FactorResetTest extends TimeTestCase
         config(['mail.default' => 'smtp', 'eduksx.account_management.contact' => 'kontrolle@schule.example']);
     }
 
-    private function reset(User $user): TestResponse
+    private function reset(User $user, ?string $check = 'in_person'): TestResponse
     {
-        return $this->deleteJson("/api/v1/org/users/{$user->id}/two-factor", [], $this->etag($user));
+        return $this->deleteJson("/api/v1/org/users/{$user->id}/two-factor", array_filter(['check' => $check]), $this->etag($user));
     }
 
     /** @return array<string, string> */
@@ -108,7 +108,11 @@ final class FactorResetTest extends TimeTestCase
         $this->travel(2)->minutes();
         [$first, $second] = [$this->person(Role::Admin), $this->person(Role::Admin)];
         $this->signIn($first);
-        $this->reset($user)->assertOk()->assertJsonPath('reset_status', 'pending')->assertJsonPath('reset_code', null)->assertJsonPath('has_two_factor', true);
+        // ohne Prüfweg geht es nicht, und es bleibt nichts zurück (ZF11)
+        $this->reset($user, null)->assertStatus(409)->assertJsonPath('code', 'reset_refused');
+        $this->reset($user, 'mail')->assertUnprocessable()->assertJsonValidationErrors('check');
+        $this->assertSame([0, 0], [FactorReset::query()->count(), AccountRecovery::query()->where('user_id', $user->id)->where('created_by_id', $first->id)->count()]);
+        $this->reset($user, 'call_back')->assertOk()->assertJsonPath('reset_status', 'pending')->assertJsonPath('reset_code', null)->assertJsonPath('has_two_factor', true);
         Mail::assertNothingQueued();
         $id = FactorReset::query()->sole()->id;
         $this->postJson("/api/v1/org/factor-resets/{$id}/confirm")->assertStatus(409);
@@ -250,7 +254,10 @@ final class FactorResetTest extends TimeTestCase
     {
         $user = $this->person(Role::Admin);
         $this->travel(2)->minutes();
-        $this->artisan('eduksx:zweiter-faktor', ['konto' => $user->id, '--organisation' => $user->organization_id, '--auftrag' => 'T-1'])->expectsConfirmation('Alle Faktoren dieses Kontos löschen und seine Sitzungen beenden?', 'yes')->assertSuccessful();
+        $command = ['konto' => $user->id, '--organisation' => $user->organization_id, '--auftrag' => 'T-1'];
+        $this->artisan('eduksx:zweiter-faktor', $command + ['--kuerzel' => 'ab'])->assertSuccessful();
+        $this->assertNull($user->fresh()?->factor_link_required_at);   // erst die zweite Person führt aus
+        $this->artisan('eduksx:zweiter-faktor', $command + ['--kuerzel' => 'cd', '--bestaetigen' => true])->expectsConfirmation('Alle Faktoren dieses Kontos löschen und seine Sitzungen beenden?', 'yes')->assertSuccessful();
         $this->assertNotNull($user->fresh()?->factor_link_required_at);
         $this->signIn($this->person(Role::Admin));
         $this->postJson("/api/v1/org/users/{$user->id}/setup-link", [], $this->etag($user))->assertStatus(409);
@@ -261,6 +268,7 @@ final class FactorResetTest extends TimeTestCase
     {
         $supervisor = User::factory()->withTwoFactor()->create();
         $this->travel(2)->minutes();
+        $this->person(Role::Admin);   // zweite Person
         $this->signIn($this->person(Role::Admin));
         $assignment = SupervisorAssignment::query()->create(['user_id' => $this->person()->id, 'supervisor_id' => $supervisor->id, 'valid_from' => LocalTime::today()]);
         $this->deleteJson("/api/v1/org/supervisor-assignments/{$assignment->id}", [], ['If-Match' => sprintf('"%s.%d"', $assignment->id, $assignment->lock_version)])->assertSuccessful();
@@ -273,6 +281,7 @@ final class FactorResetTest extends TimeTestCase
     {
         $user = $this->person(Role::Editor);
         $this->travel(2)->minutes();
+        $this->person(Role::Admin);   // zweite Person
         $this->signIn($this->person(Role::Admin));
         $this->reset($user)->assertOk();
         $count = AccountRecovery::query()->count();
