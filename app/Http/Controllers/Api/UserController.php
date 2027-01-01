@@ -12,6 +12,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Present;
 use App\Models\User;
 use App\Support\MailDelivery;
+use EduKSX\Core\Accounts\RequestCheck;
 use EduKSX\Core\Auth\LocalLogin;
 use EduKSX\Core\Data\Actor;
 use EduKSX\Core\Http\CursorPagination;
@@ -153,6 +154,7 @@ class UserController extends Controller
     /** Zweiten Faktor zurücksetzen (KONZEPT-ANMELDUNG §3c): nie für das eigene oder ein gleichrangiges Konto. */
     public function resetTwoFactor(Request $request, FactorResets $resets, string $id): JsonResponse
     {
+        $check = $request->validate(['check' => ['nullable', Rule::enum(RequestCheck::class)]])['check'] ?? null;
         if (FactorResets::byMail()) {
             $user = DB::transaction(function () use ($request, $id): User {
                 $user = $this->account($request, $id);
@@ -160,7 +162,7 @@ class UserController extends Controller
 
                 return $user;
             });
-            $result = $resets->request($request, $user, $this->me());
+            $result = $resets->request($request, $user, $this->me(), is_string($check) ? RequestCheck::from($check) : null);
             $user->refresh();
 
             return $this->json([...Present::user($user), 'reset_status' => $result['status'], 'reset_code' => $result['code'], 'two_factor_link' => null], 200, $user);

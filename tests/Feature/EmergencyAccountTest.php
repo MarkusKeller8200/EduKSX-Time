@@ -140,11 +140,11 @@ final class EmergencyAccountTest extends TimeTestCase
         $this->app['auth']->forgetGuards();
         $this->post('/anmelden', ['email' => $before['login'], 'password' => $before['password']])->assertSessionHasErrors('email');
 
-        $this->artisan('eduksx:notfallkonto sperren 1 --auftrag=T-2')->assertSuccessful();
+        $this->artisan('eduksx:notfallkonto sperren 1 --auftrag=T-2 --kuerzel=ab')->assertSuccessful();
         $this->post('/anmelden', ['email' => $this->credentials['login'], 'password' => $this->credentials['password']])->assertSessionHasErrors('email');
         $this->assertNotified('locked');
 
-        $this->artisan('eduksx:notfallkonto entfernen 1 --auftrag=T-3')->expectsConfirmation('Notfallkonto 1 endgültig entfernen?', 'yes')->assertSuccessful();
+        $this->artisan('eduksx:notfallkonto entfernen 1 --auftrag=T-3 --kuerzel=ab')->expectsConfirmation('Notfallkonto 1 endgültig entfernen?', 'yes')->assertSuccessful();
         $this->assertDatabaseMissing('users', ['id' => $user->id]);
     }
 

@@ -77,6 +77,7 @@ export default function Users({
         action: Action,
         method: 'POST' | 'DELETE',
         user: User,
+        check?: string,
     ) => {
         const result = await action.run<{
             two_factor_link: string | null;
@@ -85,7 +86,7 @@ export default function Users({
         }>(
             method,
             `org/users/${user.id}/${method === 'POST' ? 'two-factor-link' : 'two-factor'}`,
-            { etag: etagOf(user) },
+            { etag: etagOf(user), body: check ? { check } : undefined },
         );
         if (result?.data) {
             const {
@@ -204,25 +205,37 @@ export default function Users({
                                             (isResetByMail &&
                                                 user.needs_factor_link)) &&
                                         user.role !== 'admin' ? (
-                                            <ConfirmButton
-                                                label="2FA zurücksetzen"
-                                                variant="ghost"
-                                                ariaLabel={`2FA zurücksetzen: ${user.name}`}
-                                                title={`Zweiten Faktor von ${user.name} zurücksetzen?`}
-                                                description={
-                                                    isResetByMail
-                                                        ? 'Bitte zuerst persönlich prüfen, wer fragt. Entfernt Codes und Passkeys und meldet überall ab. Die Person erhält einen Link per Mail, Sie einen Code für sie. Bei erhöhten Rechten bestätigt zuerst eine zweite Person der Administration.'
-                                                        : 'Bitte zuerst persönlich prüfen, wer fragt. Entfernt Codes und Passkeys und meldet überall ab. Danach erhalten Sie einen Link zum Einrichten. Das Passwort kann in den nächsten 7 Tagen nur eine andere Person zurücksetzen.'
-                                                }
-                                                confirmLabel="Zurücksetzen"
-                                                run={(action) =>
-                                                    factorLink(
-                                                        action,
-                                                        'DELETE',
-                                                        user,
-                                                    )
-                                                }
-                                            />
+                                            isResetByMail ? (
+                                                <ResetByMail
+                                                    user={user}
+                                                    reset={(action, check) =>
+                                                        factorLink(
+                                                            action,
+                                                            'DELETE',
+                                                            user,
+                                                            check,
+                                                        )
+                                                    }
+                                                />
+                                            ) : (
+                                                <ConfirmButton
+                                                    label="2FA zurücksetzen"
+                                                    variant="ghost"
+                                                    ariaLabel={`2FA zurücksetzen: ${user.name}`}
+                                                    title={`Zweiten Faktor von ${user.name} zurücksetzen?`}
+                                                    description={
+                                                        'Bitte zuerst persönlich prüfen, wer fragt. Entfernt Codes und Passkeys und meldet überall ab. Danach erhalten Sie einen Link zum Einrichten. Das Passwort kann in den nächsten 7 Tagen nur eine andere Person zurücksetzen.'
+                                                    }
+                                                    confirmLabel="Zurücksetzen"
+                                                    run={(action) =>
+                                                        factorLink(
+                                                            action,
+                                                            'DELETE',
+                                                            user,
+                                                        )
+                                                    }
+                                                />
+                                            )
                                         ) : null}
                                         {!user.has_two_factor &&
                                         !(
@@ -339,12 +352,80 @@ export default function Users({
                         <CopyField label="Code" value={outcome.code ?? ''} />
                         <Alert variant="warning">
                             Der Code erscheint nur jetzt. Bitte persönlich oder
-                            am Telefon weitergeben, nie per Mail.
+                            mit einem Anruf auf eine schon bekannte Nummer
+                            weitergeben, nie per Mail.
                         </Alert>
                     </div>
                 ) : null}
             </Dialog>
         </AppLayout>
+    );
+}
+
+/** Ohne erhöhte Rechte genügt der Link an die bisherige Adresse (ZF11); sonst weist der Server ab. */
+const UNCHECKED = 'unchecked';
+
+/** Zurücksetzen mit Link per Mail; die Administration gibt an, wie sie die Anfrage geprüft hat (KONZEPT-ANMELDUNG ZF11). */
+function ResetByMail({
+    user,
+    reset,
+}: {
+    user: User;
+    reset: (action: Action, check?: string) => Promise<unknown>;
+}) {
+    const [check, setCheck] = useState('');
+    const [isMissing, setIsMissing] = useState(false);
+
+    return (
+        <FormDialog
+            label="2FA zurücksetzen"
+            variant="ghost"
+            ariaLabel={`2FA zurücksetzen: ${user.name}`}
+            title={`Zweiten Faktor von ${user.name} zurücksetzen?`}
+            description="Entfernt Codes und Passkeys und meldet überall ab. Die Person erhält einen Link per Mail, Sie einen Code für sie. Bei erhöhten Rechten bestätigt zuerst eine zweite Person der Administration, sie erhält dann auch den Code."
+            submitLabel="Zurücksetzen"
+            onOpen={() => {
+                setCheck('');
+                setIsMissing(false);
+            }}
+            save={async (action) => {
+                setIsMissing(check === '');
+
+                return check === ''
+                    ? null
+                    : reset(action, check === UNCHECKED ? undefined : check);
+            }}
+        >
+            {() => (
+                <Field
+                    label="Wie haben Sie die Anfrage geprüft?"
+                    required
+                    hint="Bei erhöhten Rechten nötig. Eine Mail oder ein Anruf der Person genügt dort nicht: Stimme und Bild lassen sich fälschen."
+                    error={
+                        isMissing
+                            ? 'Bitte angeben, wie Sie die Anfrage geprüft haben.'
+                            : undefined
+                    }
+                >
+                    <NativeSelect
+                        value={check}
+                        onChange={(e) => {
+                            setCheck(e.target.value);
+                            setIsMissing(false);
+                        }}
+                    >
+                        <option value="">Bitte wählen</option>
+                        <option value="in_person">Persönlich vor Ort</option>
+                        <option value="call_back">
+                            Rückruf auf eine schon bekannte Nummer
+                        </option>
+                        <option value={UNCHECKED}>
+                            Nicht geprüft, Konto ohne erhöhte Rechte
+                        </option>
+                    </NativeSelect>
+                </Field>
+            )}
+        </FormDialog>
     );
 }
 

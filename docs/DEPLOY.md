@@ -67,7 +67,8 @@ es nur unter `http://localhost`. Ändert die Adresse später, müssen alle ihre 
 
 **Zweiter Faktor verloren:** Die Administration setzt ihn unter «Konten» zurück. Mit Mailserver und `EDUKSX_ACCOUNT_CONTACT` erhält die
 Person einen Link per Mail und den Code dazu persönlich; bei erhöhten Rechten bestätigt eine zweite Person der Administration. Konten der
-Administration nur auf dem Server: `docker compose exec app php artisan eduksx:zweiter-faktor <konto> --organisation=<schule> --auftrag=<nummer>`.
+Administration nur auf dem Server und zu zweit: `docker compose exec app php artisan eduksx:zweiter-faktor <konto> --organisation=<schule> --auftrag=<nummer> --kuerzel=<kürzel>`.
+Eine zweite Person führt innert 7 Tagen denselben Befehl mit ihrem eigenen Kürzel und `--bestaetigen` aus.
 Beide Kennungen nennt `time:zweiten-faktor-zuruecksetzen` mit der E-Mail. Ohne Mailserver setzt dieser Befehl selbst zurück und gibt den Link aus,
 auch für Schulverwaltung und Vorgesetzte.
 
@@ -93,9 +94,12 @@ Das Passwort liegt als Datei `docker/secrets/mail_password` und wird in `docker/
 Funktionsadressen, keine persönlichen; `EDUKSX_ACCOUNT_CONTACT` erhält jedes Zurücksetzen eines zweiten Faktors. Danach je Konto, mit der Nummer des schriftlichen Auftrags:
 
 ```bash
-docker compose exec app php artisan eduksx:notfallkonto anlegen 1 --auftrag=<nummer>
-docker compose exec app php artisan eduksx:notfallkonto anlegen 2 --auftrag=<nummer>
+docker compose exec app php artisan eduksx:notfallkonto anlegen 1 --auftrag=<nummer> --kuerzel=<kürzel>
+docker compose exec app php artisan eduksx:notfallkonto anlegen 1 --auftrag=<nummer> --kuerzel=<kürzel der zweiten Person> --bestaetigen
 ```
+
+Dasselbe für Konto 2. Die erste Person beantragt, eine zweite bestätigt innert 7 Tagen mit denselben Angaben. Das Kürzel hat 2 bis 8 Buchstaben oder
+Ziffern und ist kein Name. Auch `zuruecksetzen` geht nur zu zweit; `sperren` und `entfernen` brauchen Auftrag und Kürzel einer Person.
 
 Zugangsdaten erscheinen nur einmal. Passwort und Schlüssel getrennt und versiegelt hinterlegen; wer sie öffnen darf, legt die Schule fest. Weitere
 Schritte: `status`, `zuruecksetzen`, `sperren`, `entfernen`. Den Stand zeigt auch die Seite «System».
