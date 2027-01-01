@@ -362,13 +362,16 @@ export default function Users({
     );
 }
 
+/** Ohne erhöhte Rechte genügt der Link an die bisherige Adresse (ZF11); sonst weist der Server ab. */
+const UNCHECKED = 'unchecked';
+
 /** Zurücksetzen mit Link per Mail; die Administration gibt an, wie sie die Anfrage geprüft hat (KONZEPT-ANMELDUNG ZF11). */
 function ResetByMail({
     user,
     reset,
 }: {
     user: User;
-    reset: (action: Action, check: string) => Promise<unknown>;
+    reset: (action: Action, check?: string) => Promise<unknown>;
 }) {
     const [check, setCheck] = useState('');
     const [isMissing, setIsMissing] = useState(false);
@@ -388,14 +391,16 @@ function ResetByMail({
             save={async (action) => {
                 setIsMissing(check === '');
 
-                return check === '' ? null : reset(action, check);
+                return check === ''
+                    ? null
+                    : reset(action, check === UNCHECKED ? undefined : check);
             }}
         >
             {() => (
                 <Field
                     label="Wie haben Sie die Anfrage geprüft?"
                     required
-                    hint="Eine Mail oder ein Anruf der Person genügt nicht: Stimme und Bild lassen sich fälschen."
+                    hint="Bei erhöhten Rechten nötig. Eine Mail oder ein Anruf der Person genügt dort nicht: Stimme und Bild lassen sich fälschen."
                     error={
                         isMissing
                             ? 'Bitte angeben, wie Sie die Anfrage geprüft haben.'
@@ -413,6 +418,9 @@ function ResetByMail({
                         <option value="in_person">Persönlich vor Ort</option>
                         <option value="call_back">
                             Rückruf auf eine schon bekannte Nummer
+                        </option>
+                        <option value={UNCHECKED}>
+                            Nicht geprüft, Konto ohne erhöhte Rechte
                         </option>
                     </NativeSelect>
                 </Field>
