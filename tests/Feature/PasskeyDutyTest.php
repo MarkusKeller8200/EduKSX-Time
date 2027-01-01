@@ -277,6 +277,31 @@ final class PasskeyDutyTest extends TimeTestCase
         $this->link($user);   // der Code entstand erst nach dem Einschalten und belegt darum nichts
     }
 
+    public function test_neue_erhoehte_rechte_geben_sieben_tage(): void
+    {
+        $user = $this->person();
+        $this->enable();
+        $this->travel(15)->days();
+        $user->update(['role' => Role::Editor, 'role_changed_at' => now()]);
+        $this->assertFalse(PasskeyDuty::isOverdue($user));
+        $this->travel(8)->days();
+        $this->assertTrue(PasskeyDuty::isOverdue($user));
+    }
+
+    public function test_datenauskunft_nennt_offenen_link_und_aufgehobene_sperre(): void
+    {
+        $user = $this->person();
+        $this->enable();
+        $at = now()->toDateTimeString();
+        DB::table('account_passkey_states')->insert(['id' => (string) Str::uuid7(), 'organization_id' => $user->organization_id, 'account_id' => $user->id, 'restored_at' => $at, 'created_at' => $at, 'updated_at' => $at]);
+        DB::table('account_passkey_links')->insert(['id' => (string) Str::uuid7(), 'organization_id' => $user->organization_id, 'account_id' => $user->id, 'purpose' => 'setup', 'token_hash' => str_repeat('a', 64), 'expires_at' => $at, 'created_at' => $at]);
+        $this->signIn($user);
+        $export = $this->withHeaders(['Accept' => 'application/json'])->getJson('/api/v1/me/export')->assertOk()->assertJsonPath('passkey_lock.deactivated_at', null);
+        $this->assertNotNull($export->json('passkey_lock.restored_at'));
+        $this->assertNotNull($export->json('passkey_link.expires_at'));
+        $export->assertDontSee(str_repeat('a', 64));
+    }
+
     public function test_einschalten_prueft_die_voraussetzungen(): void
     {
         $admin = $this->adminWithPasskey();

@@ -169,7 +169,7 @@ final class ManagedUsers implements PasskeyAccounts
     private static function duty(User $user): PasskeyAccount
     {
         return new PasskeyAccount($user->id, $user->organization_id, $user->email, [], false, self::rank($user) > AccountRank::NORMAL, $user->role === Role::Admin && ! $user->isEmergency(),
-            $user->isEmergency(), ! $user->isActive(), $user->hasTotp() ? $user->two_factor_confirmed_at : null, self::addressChangedAt($user), $user->created_at, unlockedAt: $user->access_changed_at);
+            $user->isEmergency(), ! $user->isActive(), $user->hasTotp() ? $user->two_factor_confirmed_at : null, self::addressChangedAt($user), $user->created_at, unlockedAt: $user->access_changed_at, privilegedSince: $user->role_changed_at);
     }
 
     /** Vor der ersten Anmeldung ist eine geänderte Adresse eine Korrektur, siehe {@see Recovery::assertAddressSettled()}. */

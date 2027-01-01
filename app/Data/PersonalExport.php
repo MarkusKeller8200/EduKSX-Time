@@ -57,9 +57,24 @@ final class PersonalExport
             'admin_requests' => AdminRequest::query()->where(fn ($query) => $query->where('user_id', $id)->orWhere('requested_by_id', $id))->orderBy('expires_at')->get()->map(fn (AdminRequest $request): array => ['is_requested_by_me' => $request->requested_by_id === $id, 'expires_at' => Present::instant($request->expires_at)])->all(),
             // wer die Ausnahme erteilt hat, gehört nicht zu den Daten der Person
             'passkey_exception' => self::passkeyException($id),
+            'passkey_lock' => self::instants(PasskeyRequirement::STATES, $id, ['deactivated_at', 'restored_at']),
+            'passkey_link' => self::instants('account_passkey_links', $id, ['created_at', 'expires_at']),
             'account_factor_resets' => FactorReset::query()->where('account_id', $id)->orderBy('created_at')->get()->map(fn (FactorReset $reset): array => ['status' => $reset->status, 'created_at' => $reset->created_at !== null ? Present::instant($reset->created_at->toImmutable()) : null, 'reset_at' => $reset->reset_at !== null ? Present::instant($reset->reset_at->toImmutable()) : null])->all(),
             'device_sessions' => DeviceSession::query()->where('user_id', $id)->get()->map(Present::device(...))->all(),
         ];
+    }
+
+    /**
+     * Zeitpunkte aus einer Tabelle des Core mit höchstens einer Zeile je Konto; null, wenn keiner gesetzt ist.
+     *
+     * @param  list<string>  $columns
+     * @return array<string, string|null>|null
+     */
+    private static function instants(string $table, string $id, array $columns): ?array
+    {
+        $row = array_filter((array) DB::table($table)->where('account_id', $id)->first($columns), is_string(...));
+
+        return $row !== [] ? [...array_fill_keys($columns, null), ...array_map(fn (string $at): string => Present::instant(CarbonImmutable::parse($at)), $row)] : null;
     }
 
     /** @return array{until: string, ended_at: string|null}|null */
