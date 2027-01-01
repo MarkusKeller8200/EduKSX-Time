@@ -44,13 +44,16 @@ final class AddressChange
 
     private const CONFIRMED = ['previous_email' => null, 'email_unconfirmed_since' => null, 'email_changed_by_id' => null];
 
-    /** Kann die Person selbst bestätigen? Nur mit einem Faktor von vorher: Einen späteren könnte sich eingerichtet haben, wer die E-Mail geändert hat. */
+    /**
+     * Kann die Person selbst bestätigen? Nur mit einem Faktor von vorher: Einen späteren könnte sich eingerichtet haben, wer die
+     * E-Mail geändert hat. Ein Passkey trägt nur den Tag, darum zählt einer vom Tag der Änderung nicht.
+     */
     public static function mayConfirm(User $user): bool
     {
         $since = $user->email_unconfirmed_since;
 
         return $since !== null && (($user->hasTotp() && $user->two_factor_confirmed_at?->lessThan($since))
-            || (Passkeys::available() && DB::table(Passkeys::TABLE)->where('account_id', $user->id)->where('created_at', '<', $since)->exists()));
+            || (Passkeys::available() && DB::table(Passkeys::TABLE)->where('account_id', $user->id)->where('created_on', '<', $since->utc()->toDateString())->exists()));
     }
 
     /** `$email`: die Adresse, die die Person vor sich hat; eine seither nochmals geänderte bestätigt sie nicht ungesehen. */

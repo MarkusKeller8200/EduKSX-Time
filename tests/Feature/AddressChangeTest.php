@@ -2,11 +2,15 @@
 
 namespace Tests\Feature;
 
+use App\Auth\AddressChange;
 use App\Enums\Role;
 use App\Mail\AccountNotice;
 use App\Models\User;
 use EduKSX\Core\Accounts\AccountManagementMail;
+use EduKSX\Core\Auth\Passkeys;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 
 /** Geänderte E-Mail: Links gehen an die bisherige, bis die neue bestätigt ist (ZF5, Auflage 55; #38), und Prüfweg der Anfrage (ZF11; #46). */
@@ -101,6 +105,19 @@ final class AddressChangeTest extends TimeTestCase
         $this->change($user, 'nochmals@schule.example')->assertOk();
         $this->signIn($user)->postJson('/api/v1/me/email-confirmation', ['email' => 'nochmals@schule.example'])->assertStatus(409)->assertJsonPath('code', 'second_person_required');
         $this->withHeaders(['Accept' => 'text/html'])->get('/konto')->assertInertia(fn ($page) => $page->where('mayConfirmEmail', false));
+    }
+
+    /** Ein Passkey trägt nur den Tag: Am Tag der Änderung ist nicht zu erkennen, ob er älter ist. */
+    public function test_passkey_bestaetigt_nur_von_einem_frueheren_tag(): void
+    {
+        $user = $this->member(withFactor: false);
+        $this->signIn($this->admin);
+        $this->change($user)->assertOk();
+        $row = ['id' => (string) Str::uuid7(), 'account_id' => $user->id, 'user_handle' => str_repeat('x', 32), 'credential_id' => str_repeat('x', 32), 'public_key' => 'x', 'sign_count' => 0, 'label' => 'Laptop', 'backup_eligible' => false, 'created_on' => now()->toDateString()];
+        DB::table(Passkeys::TABLE)->insert($row);
+        $this->assertFalse(AddressChange::mayConfirm($user->refresh()));
+        DB::table(Passkeys::TABLE)->update(['created_on' => now()->subDay()->toDateString()]);
+        $this->assertTrue(AddressChange::mayConfirm($user));
     }
 
     public function test_andere_person_der_administration_bestaetigt(): void
