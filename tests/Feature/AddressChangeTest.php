@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Auth\AddressChange;
+use App\Auth\Recovery;
+use App\Enums\RecoveryKind;
 use App\Enums\Role;
 use App\Mail\AccountNotice;
 use App\Models\User;
@@ -151,6 +153,39 @@ final class AddressChangeTest extends TimeTestCase
         // zurück auf die bisherige Adresse: nichts mehr zu bestätigen
         $this->withHeaders(['Accept' => 'application/json'])->signIn($this->admin);
         $this->change($user, $previous)->assertOk()->assertJsonPath('previous_email', null);
+        Mail::assertQueued(AccountNotice::class, fn (AccountNotice $mail): bool => $mail->event === 'email_restored' && $mail->hasTo($previous));
+        Mail::assertNotQueued(AccountNotice::class, fn (AccountNotice $mail): bool => $mail->event === 'email_replaced');
+    }
+
+    /** Für die Adressen der Notfallkonten gilt die Kontosperre nicht; ein gewöhnliches Konto darf keine haben. */
+    public function test_adresse_der_notfallkonten_ist_gesperrt(): void
+    {
+        $user = $this->member();
+        $this->signIn($this->admin);
+        $this->change($user, 'Toni@Notfall.invalid')->assertUnprocessable()->assertJsonStructure(['errors' => ['email']]);
+    }
+
+    public function test_wer_bestaetigt_hat_den_zugang_nicht_selbst_beruehrt(): void
+    {
+        $user = $this->member();
+        $this->signIn($this->admin);
+        $this->change($user)->assertOk();
+        // wer die Rolle noch keine 7 Tage hat
+        $new = $this->person(Role::Admin);
+        Recovery::record($new, RecoveryKind::AdminGranted, $this->admin);
+        $this->signIn($new);
+        $this->confirm($user)->assertStatus(409)->assertJsonPath('code', 'second_person_required');
+        // wer das Passwort gerade zurückgesetzt hat
+        $second = $this->person(Role::Admin);
+        Recovery::record($user, RecoveryKind::Password, $second);
+        $this->signIn($second);
+        $this->confirm($user)->assertStatus(409)->assertJsonPath('code', 'second_person_required');
+        // das eigene Konto nie auf diesem Weg
+        $own = $this->person(Role::Admin);
+        $own->update(['previous_email' => 'frueher@schule.example', 'email_unconfirmed_since' => now(), 'email_changed_by_id' => $this->admin->id]);
+        $this->signIn($own);
+        $this->confirm($own)->assertStatus(409)->assertJsonPath('code', 'second_person_required');
+        $this->assertNotNull($user->fresh()?->previous_email);
     }
 
     public function test_nie_benutztes_konto_ist_eine_korrektur(): void

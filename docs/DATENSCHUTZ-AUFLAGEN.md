@@ -35,6 +35,7 @@ Geprüft hat jeweils der `privacy-reviewer` in eigenem Kontext, nicht die Stelle
 | P16 | 2027-01-01 | Nachprüfung zur Passkey-Pflicht (PR #53) | nichts blockierend; Hilfe, Frist, Auskunft und R3 danach behoben | – |
 | P17 | 2027-01-01 | Plan zur geänderten E-Mail und zum Prüfweg (#38, #46) | nicht freigegeben, drei blockierend; eingearbeitet, der Passwort-Link ohne Pflicht bleibt als R3 | – |
 | P18 | 2027-01-01 | Umsetzung dazu | unbedenklich mit Auflagen; 62 und 63 danach behoben | 61–63 |
+| P19 | 2027-01-02 | Nachprüfung der Behebungen zu P18 (PR #54) | nichts blockierend; Meldung beim Zurücknehmen, Adressen der Notfallkonten, Texte und fehlende Tests danach behoben | – |
 
 Urteile: «unbedenklich», «unbedenklich mit Auflagen» oder «nicht freigeben». Ein Urteil über einen Plan gilt nicht für
 die Umsetzung.
@@ -104,7 +105,7 @@ Ausland durch die Push-Dienste, Verhalten auf echten Handys.
 | 52 | P15 | blockierend | Datenauskunft der Person brach ab | `PersonalExport`, Test in `PasskeyDutyTest` | Im Test |
 | 53 | P15 | vor dem Echtbetrieb | Hilfe und Seite «Datenschutz» nannten Pflicht, Frist, Ausnahme und verlorenes Gerät nicht oder falsch (PP12) | Seiten «Hilfe» und «Datenschutz» | Im Test |
 | 54 | P15 | vor dem Echtbetrieb | Anleitung für Befehle zu zweit und für das Ausschalten auf dem Server fehlte | `docs/DEPLOY.md` | Im Test |
-| 55 | P15 | vor dem Echtbetrieb | Eine Person der Administration ändert Adresse und Passwort eines Kontos, wartet 7 Tage und richtet den Passkey selbst ein; besteht schon einer, setzt sie ihn vorher zurück (gewöhnliche Konten ohne zweite Person) | `AddressChange`: Links gehen an die bisherige E-Mail, bis die Person oder eine andere Person der Administration die neue bestätigt; Test in `AddressChangeTest`. Gilt mit Mailserver, sonst siehe 61 | Im Test |
+| 55 | P15 | vor dem Echtbetrieb | Eine Person der Administration ändert Adresse und Passwort eines Kontos, wartet 7 Tage und richtet den Passkey selbst ein; besteht schon einer, setzt sie ihn vorher zurück (gewöhnliche Konten ohne zweite Person) | `AddressChange`: Links gehen an die bisherige E-Mail, bis die Person oder eine andere Person der Administration die neue bestätigt; Test in `AddressChangeTest`. Gilt mit Mailserver und Funktionsadresse, sonst siehe 61 | Im Test |
 | 56 | P15 | Hinweis | Unbenutzter, verlorener Passkey von vor der Pflicht führte zu keinem Weg weiter | `PasskeyDuty::lacksPasskey`, Test in `PasskeyDutyTest` | Im Test |
 | 57 | P15 | Hinweis | Korrigierte Adresse eines nie benutzten Kontos verlangt immer das Zurücksetzen | gewollt; steht in der Hilfe und in `docs/DEPLOY.md` | Im Test |
 | 58 | P15 | Hinweis | Sperre ohne Passkey blieb nach ausgeschalteter Pflicht bestehen | `PasskeyDuty::restored`, Test in `PasskeyDutyTest` | Im Test |

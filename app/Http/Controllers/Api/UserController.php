@@ -85,11 +85,16 @@ class UserController extends Controller
             $roleChanged = $data['role'] !== $user->role->value;
             $isAdminRevoked = $roleChanged && $user->role === Role::Admin;
             $previousEmail = $user->email;
+            $isEmailRestored = $isEmailChanged && $data['email'] === $user->previous_email;
             $user->update([...$data, ...($roleChanged ? ['access_changed_at' => now(), 'role_changed_at' => now()] : []), ...($isEmailChanged ? AddressChange::attributes($user, $data['email'], $this->me()) : [])]);
             if ($isEmailChanged) {
                 Recovery::record($user, RecoveryKind::Password, $this->me());
                 $this->log('account.email_changed', $user);
-                MailDelivery::notify($user, $user->previous_email !== null ? 'email_changed' : 'email_replaced', address: $user->previous_email ?? $previousEmail);
+                MailDelivery::notify($user, match (true) {
+                    $isEmailRestored => 'email_restored',
+                    $user->previous_email !== null => 'email_changed',
+                    default => 'email_replaced',
+                }, address: $isEmailRestored ? $user->email : ($user->previous_email ?? $previousEmail));
             }
             if ($isAdminRevoked) {
                 Recovery::record($user, RecoveryKind::AdminRevoked, $this->me());
@@ -353,9 +358,9 @@ class UserController extends Controller
         $request->merge(['email' => self::email($request)]);
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
-            'email' => ['required', 'string', 'email', 'max:254', Rule::unique('users', 'email')->ignore($user?->id), Rule::unique('users', 'previous_email')->ignore($user?->id)],
+            'email' => ['required', 'string', 'email', 'max:254', 'doesnt_end_with:@notfall.invalid', Rule::unique('users', 'email')->ignore($user?->id), Rule::unique('users', 'previous_email')->ignore($user?->id)],
             'role' => ['required', Rule::enum(Role::class)],
-        ]);
+        ], ['email.doesnt_end_with' => 'Diese Adresse ist den Notfallkonten vorbehalten.']);
 
         return ['name' => $data['name'], 'email' => $data['email'], 'role' => $data['role']];
     }
