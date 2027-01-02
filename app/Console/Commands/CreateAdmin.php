@@ -31,6 +31,11 @@ class CreateAdmin extends Command
 
             return self::FAILURE;
         }
+        if (User::query()->where('previous_email', $data['email'])->exists()) {
+            $this->components->error('Diese E-Mail gehört noch zu einem Konto, dessen neue E-Mail nicht bestätigt ist.');
+
+            return self::FAILURE;
+        }
         $user = User::query()->where('email', $data['email'])->first();
         if ($user !== null && $user->role !== Role::Admin) {
             return $this->promote($user);

@@ -56,6 +56,7 @@ final class PersonalExport
             'account_recoveries' => AccountRecovery::query()->where('user_id', $id)->orderBy('recovered_at')->get()->map(fn (AccountRecovery $recovery): array => ['recovery_kind' => $recovery->recovery_kind->value, 'recovered_at' => Present::instant($recovery->recovered_at)])->all(),
             'admin_requests' => AdminRequest::query()->where(fn ($query) => $query->where('user_id', $id)->orWhere('requested_by_id', $id))->orderBy('expires_at')->get()->map(fn (AdminRequest $request): array => ['is_requested_by_me' => $request->requested_by_id === $id, 'expires_at' => Present::instant($request->expires_at)])->all(),
             // wer die Ausnahme erteilt hat, gehört nicht zu den Daten der Person
+            'email_unconfirmed_since' => $user->email_unconfirmed_since !== null ? Present::instant($user->email_unconfirmed_since) : null,
             'passkey_exception' => self::passkeyException($id),
             'passkey_lock' => self::instants(PasskeyRequirement::STATES, $id, ['deactivated_at', 'restored_at']),
             'passkey_link' => self::instants('account_passkey_links', $id, ['created_at', 'expires_at']),

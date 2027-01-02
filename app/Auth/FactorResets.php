@@ -57,9 +57,10 @@ final class FactorResets
         return $this->guarded($user, array_values(array_filter([$by->id, $reset->requested_by_id])), $by, fn (): array => $this->management->confirmReset($request, $reset->id))['code'];
     }
 
-    public function reject(Request $request, string $id): void
+    public function reject(Request $request, string $id, User $by): void
     {
-        self::translated(fn () => $this->management->rejectReset($request, $id));
+        $reset = FactorReset::query()->where('organization_id', $by->organization_id)->findOrFail($id);
+        self::translated(fn () => $this->management->rejectReset($request, $reset->id));
     }
 
     /** @return list<array{id: string, name: string, requested_by: string, is_own: bool, expires_at: string}> */

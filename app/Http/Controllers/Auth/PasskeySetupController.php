@@ -96,7 +96,7 @@ class PasskeySetupController extends Controller
     public function requestRecovery(Request $request): RedirectResponse
     {
         $email = Str::lower(trim((string) $request->validate(['email' => ['required', 'string', 'email', 'max:254']])['email']));
-        $this->setup->requestRecovery(User::query()->where('email', $email)->whereNull('emergency_number')->value('id'));
+        $this->setup->requestRecovery(self::personId($email));
 
         return redirect()->route('login')->with('status', 'Gibt es das Konto und noch Wiederherstellungscodes dazu, erhalten Sie in Kürze eine Mail mit einem Link. Kommt keine, melden Sie sich bitte bei der Administration.');
     }
@@ -171,5 +171,12 @@ class PasskeySetupController extends Controller
         } catch (ValidationException $e) {
             throw new ProblemException(409, 'setup_refused', $e->validator->errors()->first());
         }
+    }
+
+    private static function personId(string $email): ?string
+    {
+        $user = User::findByEmail($email);
+
+        return $user?->isEmergency() === false ? $user->id : null;
     }
 }

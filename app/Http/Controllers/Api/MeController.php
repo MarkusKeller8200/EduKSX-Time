@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Auth\AddressChange;
 use App\Auth\DeviceSessions;
 use App\Auth\PasskeyDuty;
 use App\Auth\SecondFactor;
@@ -185,6 +186,14 @@ class MeController extends Controller
         return $this->json(PersonalExport::for($this->me()))
             ->setEncodingOptions(JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT)
             ->withHeaders(['Content-Disposition' => 'attachment; filename="eduksx-time-meine-daten.json"']);
+    }
+
+    /** Eine von der Administration geänderte E-Mail bestätigen (Auflage 55). */
+    public function confirmEmail(Request $request): JsonResponse
+    {
+        AddressChange::confirmOwn($this->me(), (string) $request->validate(['email' => ['required', 'string', 'max:254']])['email']);
+
+        return $this->noContent();
     }
 
     /** Frische Bestätigung mit dem zweiten Faktor vor heiklen Aktionen (API C1). */

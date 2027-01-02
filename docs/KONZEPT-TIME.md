@@ -226,7 +226,7 @@ Gemeinsame Prüfpunkte aller Module:
 | Pausenregel gegen das anwendbare Personalrecht prüfen. Zum Vergleich ArG Art. 15: mehr als 5,5 h 15 Min., mehr als 7 h 30 Min., mehr als 9 h 60 Min. | ZU PRÜFEN | Offen |
 | Sollzeit (42-Stunden-Woche, 8:24 je Tag), Arbeitstage und Schulferien je Personalkategorie | ZU PRÜFEN | Offen |
 | Aufbewahrung der Buchungen (ArGV 1 Art. 73: 5 Jahre; gilt das für öffentliches Personal?) | ZU PRÜFEN | Offen |
-| Passkey-Pflicht: geänderte E-Mail bei Konten ohne Passkey strenger behandeln (Auflage 55) | OFFEN | Offen |
+| Geänderte E-Mail: Links gehen an die bisherige, bis die neue bestätigt ist (Auflage 55); Präzisierung zu ZF5 und PP6, nachzuführen in EduKSX-Architektur | umgesetzt (#38) | Im Test |
 
 ## 9. Quellen
 

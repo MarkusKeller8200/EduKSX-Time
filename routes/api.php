@@ -52,6 +52,7 @@ Route::middleware(['auth', 'throttle:api'])->group(function (): void {
             Route::delete('annual-work-entries/{id}', 'destroyAnnualEntry');
             Route::delete('devices/{id}', 'revokeDevice');
         });
+        Route::post('email-confirmation', 'confirmEmail')->middleware(['personal', 'eduksx.step-up']);
         Route::post('step-up', 'stepUp')->middleware('personal');
     });
 
@@ -120,6 +121,7 @@ Route::middleware(['auth', 'throttle:api'])->group(function (): void {
                 Route::post('users', 'store');
                 Route::put('users/{id}', 'update');
                 Route::put('users/{id}/active', 'setActive');
+                Route::post('users/{id}/email-confirmation', 'confirmEmail');
                 Route::post('users/{id}/setup-link', 'setupLink');
                 Route::post('users/{id}/two-factor-link', 'twoFactorLink');
                 Route::delete('users/{id}/two-factor', 'resetTwoFactor');

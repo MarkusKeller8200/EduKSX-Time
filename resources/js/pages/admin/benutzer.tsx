@@ -24,6 +24,8 @@ type User = {
     id: string;
     name: string;
     email: string;
+    /** Gesetzt, bis die neue E-Mail bestätigt ist */
+    previous_email: string | null;
     role: 'reader' | 'editor' | 'admin';
     has_two_factor: boolean;
     has_passkey: boolean;
@@ -70,6 +72,7 @@ export default function Users({
     isResetByMail,
     isPasskeyDuty,
     passkeyExceptions,
+    ownEmailChanges,
     pendingResets,
     adminRequests,
 }: {
@@ -78,6 +81,7 @@ export default function Users({
     isResetByMail: boolean;
     isPasskeyDuty: boolean;
     passkeyExceptions: { user_id: string; until: string }[];
+    ownEmailChanges: string[];
     pendingResets: PendingReset[];
     adminRequests: AdminRequest[];
 }) {
@@ -178,6 +182,15 @@ export default function Users({
                                     <span className="block text-xs text-muted-foreground">
                                         {user.email}
                                     </span>
+                                    {user.previous_email ? (
+                                        <span className="block text-xs text-muted-foreground">
+                                            Noch nicht bestätigt, Links gehen an{' '}
+                                            {user.previous_email}
+                                            {ownEmailChanges.includes(user.id)
+                                                ? '. Bestätigen muss eine andere Person.'
+                                                : null}
+                                        </span>
+                                    ) : null}
                                 </TableCell>
                                 <TableCell>{ROLE[user.role]}</TableCell>
                                 <TableCell>
@@ -199,22 +212,44 @@ export default function Users({
                                 <TableCell className="text-right">
                                     <div className="flex flex-wrap justify-end gap-1">
                                         <UserForm user={user} />
-                                        <ConfirmButton
+                                        {user.previous_email &&
+                                        !ownEmailChanges.includes(user.id) ? (
+                                            <CheckedDialog
+                                                label="E-Mail bestätigen"
+                                                ariaLabel={`Neue E-Mail von ${user.name} bestätigen`}
+                                                title={`Gehört ${user.email} wirklich ${user.name}?`}
+                                                description="Bitte bei der Person selbst prüfen. Danach gehen Links für ihren Zugang an die neue E-Mail."
+                                                submitLabel="Bestätigen"
+                                                save={(action, check) =>
+                                                    action.run(
+                                                        'POST',
+                                                        `org/users/${user.id}/email-confirmation`,
+                                                        {
+                                                            body: { check },
+                                                            etag: etagOf(user),
+                                                            done: 'E-Mail bestätigt',
+                                                        },
+                                                    )
+                                                }
+                                            />
+                                        ) : null}
+                                        <CheckedDialog
                                             label="Link"
-                                            variant="ghost"
                                             ariaLabel={`Link zum Passwort für ${user.name}`}
                                             title={`Neuen Link für ${user.name} erstellen?`}
                                             description={`Damit setzt die Person ihr Passwort neu. Der Link gilt ${linkHours} Stunden und nur einmal.`}
-                                            confirmLabel="Link erstellen"
-                                            tone="default"
-                                            run={async (action) => {
+                                            submitLabel="Link erstellen"
+                                            save={async (action, check) => {
                                                 const result =
                                                     await action.run<{
                                                         setup_link: string;
                                                     }>(
                                                         'POST',
                                                         `org/users/${user.id}/setup-link`,
-                                                        { etag: etagOf(user) },
+                                                        {
+                                                            body: { check },
+                                                            etag: etagOf(user),
+                                                        },
                                                     );
                                                 if (result?.data) {
                                                     setLink({
@@ -234,9 +269,13 @@ export default function Users({
                                             isPasskeyDuty) &&
                                         user.role !== 'admin' ? (
                                             isResetByMail ? (
-                                                <ResetByMail
-                                                    user={user}
-                                                    reset={(action, check) =>
+                                                <CheckedDialog
+                                                    label="2FA zurücksetzen"
+                                                    ariaLabel={`2FA zurücksetzen: ${user.name}`}
+                                                    title={`Zweiten Faktor von ${user.name} zurücksetzen?`}
+                                                    description="Entfernt Codes und Passkeys und meldet überall ab. Die Person erhält einen Link per Mail, Sie einen Code für sie. Bei erhöhten Rechten bestätigt zuerst eine zweite Person der Administration, sie erhält dann auch den Code."
+                                                    submitLabel="Zurücksetzen"
+                                                    save={(action, check) =>
                                                         factorLink(
                                                             action,
                                                             'DELETE',
@@ -273,19 +312,18 @@ export default function Users({
                                             isResetByMail &&
                                             user.needs_factor_link
                                         ) ? (
-                                            <ConfirmButton
+                                            <CheckedDialog
                                                 label="2FA-Link"
-                                                variant="ghost"
                                                 ariaLabel={`Link für den zweiten Faktor von ${user.name}`}
                                                 title={`Link für den zweiten Faktor von ${user.name} erstellen?`}
                                                 description="Damit und mit dem eigenen Passwort richtet die Person einen Passkey oder Code ein. Das Passwort kann in den nächsten 7 Tagen nur eine andere Person zurücksetzen."
-                                                confirmLabel="Link erstellen"
-                                                tone="default"
-                                                run={(action) =>
+                                                submitLabel="Link erstellen"
+                                                save={(action, check) =>
                                                     factorLink(
                                                         action,
                                                         'POST',
                                                         user,
+                                                        check,
                                                     )
                                                 }
                                             />
@@ -298,49 +336,38 @@ export default function Users({
                                                 until={exceptions.get(user.id)}
                                             />
                                         ) : null}
-                                        <ConfirmButton
-                                            label={
-                                                user.is_active
-                                                    ? 'Sperren'
-                                                    : 'Entsperren'
-                                            }
-                                            variant="ghost"
-                                            ariaLabel={`${user.name} ${user.is_active ? 'sperren' : 'entsperren'}`}
-                                            title={`${user.name} ${user.is_active ? 'sperren' : 'entsperren'}?`}
-                                            description={
-                                                user.is_active
-                                                    ? 'Die Person wird sofort überall abgemeldet. Ihre Zeiten bleiben bis zum Ende der Aufbewahrung.'
-                                                    : user.lock_reason
-                                                      ? 'Das Konto wurde ohne Passkey automatisch gesperrt. Danach bitte «2FA zurücksetzen», sonst kann die Person sich nicht anmelden.'
-                                                      : undefined
-                                            }
-                                            confirmLabel={
-                                                user.is_active
-                                                    ? 'Sperren'
-                                                    : 'Entsperren'
-                                            }
-                                            tone={
-                                                user.is_active
-                                                    ? 'destructive'
-                                                    : 'default'
-                                            }
-                                            run={(action) =>
-                                                action.run(
-                                                    'PUT',
-                                                    `org/users/${user.id}/active`,
-                                                    {
-                                                        body: {
-                                                            is_active:
-                                                                !user.is_active,
-                                                        },
-                                                        etag: etagOf(user),
-                                                        done: user.is_active
-                                                            ? 'Konto gesperrt'
-                                                            : 'Konto entsperrt',
-                                                    },
-                                                )
-                                            }
-                                        />
+                                        {user.is_active ? (
+                                            <ConfirmButton
+                                                label="Sperren"
+                                                variant="ghost"
+                                                ariaLabel={`${user.name} sperren`}
+                                                title={`${user.name} sperren?`}
+                                                description="Die Person wird sofort überall abgemeldet. Ihre Zeiten bleiben bis zum Ende der Aufbewahrung."
+                                                confirmLabel="Sperren"
+                                                run={(action) =>
+                                                    setActive(action, user)
+                                                }
+                                            />
+                                        ) : (
+                                            <CheckedDialog
+                                                label="Entsperren"
+                                                ariaLabel={`${user.name} entsperren`}
+                                                title={`${user.name} entsperren?`}
+                                                description={
+                                                    user.lock_reason
+                                                        ? 'Das Konto wurde ohne Passkey automatisch gesperrt. Danach bitte «2FA zurücksetzen», sonst kann die Person sich nicht anmelden.'
+                                                        : undefined
+                                                }
+                                                submitLabel="Entsperren"
+                                                save={(action, check) =>
+                                                    setActive(
+                                                        action,
+                                                        user,
+                                                        check,
+                                                    )
+                                                }
+                                            />
+                                        )}
                                     </div>
                                 </TableCell>
                             </TableRow>
@@ -402,6 +429,13 @@ export default function Users({
         </AppLayout>
     );
 }
+
+const setActive = (action: Action, user: User, check?: string) =>
+    action.run('PUT', `org/users/${user.id}/active`, {
+        body: { is_active: !user.is_active, check },
+        etag: etagOf(user),
+        done: user.is_active ? 'Konto gesperrt' : 'Konto entsperrt',
+    });
 
 function factorText(user: User, isPasskeyDuty: boolean): string {
     if (user.has_passkey) {
@@ -570,25 +604,61 @@ function AdminRequests({ requests }: { requests: AdminRequest[] }) {
 /** Ohne erhöhte Rechte genügt der Link an die bisherige Adresse (ZF11); sonst weist der Server ab. */
 const UNCHECKED = 'unchecked';
 
-/** Zurücksetzen mit Link per Mail; die Administration gibt an, wie sie die Anfrage geprüft hat (KONZEPT-ANMELDUNG ZF11). */
-function ResetByMail({
-    user,
-    reset,
+/** Auswahl, wie die Anfrage geprüft ist. */
+function CheckField({
+    value,
+    onChange,
+    error,
 }: {
-    user: User;
-    reset: (action: Action, check?: string) => Promise<unknown>;
+    value: string;
+    onChange: (value: string) => void;
+    error?: string;
+}) {
+    return (
+        <Field
+            label="Wie haben Sie die Anfrage geprüft?"
+            required
+            hint="Bei erhöhten Rechten nötig. Eine Mail oder ein Anruf der Person genügt dort nicht: Stimme und Bild lassen sich fälschen."
+            error={error}
+        >
+            <NativeSelect
+                value={value}
+                onChange={(e) => onChange(e.target.value)}
+            >
+                <option value="">Bitte wählen</option>
+                <option value="in_person">Persönlich vor Ort</option>
+                <option value="call_back">
+                    Rückruf auf eine schon bekannte Nummer
+                </option>
+                <option value={UNCHECKED}>
+                    Nicht geprüft, Konto ohne erhöhte Rechte
+                </option>
+            </NativeSelect>
+        </Field>
+    );
+}
+
+const CHECK_MISSING = 'Bitte angeben, wie Sie die Anfrage geprüft haben.';
+
+/** Eingriff in einen fremden Zugang; die Administration gibt an, wie sie die Anfrage geprüft hat (KONZEPT-ANMELDUNG ZF11). */
+function CheckedDialog({
+    save,
+    ...dialog
+}: {
+    label: string;
+    ariaLabel: string;
+    title: string;
+    description?: string;
+    submitLabel: string;
+    save: (action: Action, check?: string) => Promise<unknown>;
 }) {
     const [check, setCheck] = useState('');
     const [isMissing, setIsMissing] = useState(false);
 
     return (
         <FormDialog
-            label="2FA zurücksetzen"
+            {...dialog}
             variant="ghost"
-            ariaLabel={`2FA zurücksetzen: ${user.name}`}
-            title={`Zweiten Faktor von ${user.name} zurücksetzen?`}
-            description="Entfernt Codes und Passkeys und meldet überall ab. Die Person erhält einen Link per Mail, Sie einen Code für sie. Bei erhöhten Rechten bestätigt zuerst eine zweite Person der Administration, sie erhält dann auch den Code."
-            submitLabel="Zurücksetzen"
             onOpen={() => {
                 setCheck('');
                 setIsMissing(false);
@@ -598,37 +668,18 @@ function ResetByMail({
 
                 return check === ''
                     ? null
-                    : reset(action, check === UNCHECKED ? undefined : check);
+                    : save(action, check === UNCHECKED ? undefined : check);
             }}
         >
-            {() => (
-                <Field
-                    label="Wie haben Sie die Anfrage geprüft?"
-                    required
-                    hint="Bei erhöhten Rechten nötig. Eine Mail oder ein Anruf der Person genügt dort nicht: Stimme und Bild lassen sich fälschen."
-                    error={
-                        isMissing
-                            ? 'Bitte angeben, wie Sie die Anfrage geprüft haben.'
-                            : undefined
-                    }
-                >
-                    <NativeSelect
-                        value={check}
-                        onChange={(e) => {
-                            setCheck(e.target.value);
-                            setIsMissing(false);
-                        }}
-                    >
-                        <option value="">Bitte wählen</option>
-                        <option value="in_person">Persönlich vor Ort</option>
-                        <option value="call_back">
-                            Rückruf auf eine schon bekannte Nummer
-                        </option>
-                        <option value={UNCHECKED}>
-                            Nicht geprüft, Konto ohne erhöhte Rechte
-                        </option>
-                    </NativeSelect>
-                </Field>
+            {({ errors }) => (
+                <CheckField
+                    value={check}
+                    onChange={(value) => {
+                        setCheck(value);
+                        setIsMissing(false);
+                    }}
+                    error={isMissing ? CHECK_MISSING : errors.check}
+                />
             )}
         </FormDialog>
     );
@@ -740,6 +791,8 @@ function UserForm({
         role: user?.role ?? 'reader',
     };
     const [data, setData] = useState(initial);
+    const [check, setCheck] = useState('');
+    const isEmailChanged = user !== undefined && data.email !== user.email;
 
     return (
         <FormDialog
@@ -753,11 +806,20 @@ function UserForm({
             }
             variant={user ? 'ghost' : 'default'}
             size={user ? 'sm' : 'default'}
-            onOpen={() => setData(initial)}
+            onOpen={() => {
+                setData(initial);
+                setCheck('');
+            }}
             save={async (action) => {
                 if (user) {
                     return action.run('PUT', `org/users/${user.id}`, {
-                        body: data,
+                        body: {
+                            ...data,
+                            check:
+                                isEmailChanged && check !== UNCHECKED
+                                    ? check || undefined
+                                    : undefined,
+                        },
                         etag: etagOf(user),
                         done:
                             data.role === 'admin' && user.role !== 'admin'
@@ -799,6 +861,21 @@ function UserForm({
                             }
                         />
                     </Field>
+                    {isEmailChanged ? (
+                        <>
+                            <CheckField
+                                value={check}
+                                onChange={setCheck}
+                                error={errors.check}
+                            />
+                            <Alert variant="info">
+                                War die Person schon angemeldet, gehen Links für
+                                ihren Zugang weiter an die bisherige E-Mail. Die
+                                neue bestätigt sie unter «Konto» oder eine
+                                andere Person der Administration.
+                            </Alert>
+                        </>
+                    ) : null}
                     <Field
                         label="Rolle"
                         error={errors.role}

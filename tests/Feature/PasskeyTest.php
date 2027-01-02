@@ -230,12 +230,12 @@ final class PasskeyTest extends TimeTestCase
         $link = $this->deleteJson("/api/v1/org/users/{$user->id}/two-factor", [], $etag())->assertOk()->assertJsonPath('has_two_factor', false)->json('two_factor_link');
         $this->assertSame(0, Passkeys::count($user->id));
         $this->assertSame(0, DeviceSession::query()->withoutGlobalScopes()->whereNull('revoked_at')->count());
-        $this->postJson("/api/v1/org/users/{$user->id}/setup-link", [], $etag())->assertStatus(409)->assertJsonPath('code', 'second_person_required');
-        $this->putJson("/api/v1/org/users/{$user->id}", ['name' => $user->name, 'email' => 'anders@schule.example', 'role' => 'reader'], $etag())->assertStatus(409);
+        $this->postJson("/api/v1/org/users/{$user->id}/setup-link", ['check' => 'in_person'], $etag())->assertStatus(409)->assertJsonPath('code', 'second_person_required');
+        $this->putJson("/api/v1/org/users/{$user->id}", ['name' => $user->name, 'email' => 'anders@schule.example', 'role' => 'reader', 'check' => 'in_person'], $etag())->assertStatus(409);
 
         $this->signIn($this->person(Role::Admin));
-        $this->postJson("/api/v1/org/users/{$user->id}/setup-link", [], $etag())->assertOk();
-        $this->postJson("/api/v1/org/users/{$user->id}/two-factor-link", [], $etag())->assertStatus(409);
+        $this->postJson("/api/v1/org/users/{$user->id}/setup-link", ['check' => 'in_person'], $etag())->assertOk();
+        $this->postJson("/api/v1/org/users/{$user->id}/two-factor-link", ['check' => 'in_person'], $etag())->assertStatus(409);
 
         // der Link allein öffnet nichts; nach einem weiteren Zurücksetzen gilt er nicht mehr
         $this->logout();
@@ -296,7 +296,7 @@ final class PasskeyTest extends TimeTestCase
 
         // 27: Link von gestern gilt nach dem Zurücksetzen nicht mehr
         $this->signIn($first);
-        $link = $this->postJson("/api/v1/org/users/{$user->id}/setup-link", [], $etag($user))->assertOk()->json('setup_link');
+        $link = $this->postJson("/api/v1/org/users/{$user->id}/setup-link", ['check' => 'in_person'], $etag($user))->assertOk()->json('setup_link');
         $this->travel(8)->days();
         $this->signIn($first);
         $this->deleteJson("/api/v1/org/users/{$user->id}/two-factor", [], $etag($user))->assertOk();
@@ -305,20 +305,20 @@ final class PasskeyTest extends TimeTestCase
 
         // 28: der Link einer zweiten Person hebt die Sperre der ersten nicht auf
         $this->signIn($second);
-        $this->postJson("/api/v1/org/users/{$user->id}/two-factor-link", [], $etag($user))->assertOk();
+        $this->postJson("/api/v1/org/users/{$user->id}/two-factor-link", ['check' => 'in_person'], $etag($user))->assertOk();
         $this->signIn($first);
-        $this->postJson("/api/v1/org/users/{$user->id}/setup-link", [], $etag($user))->assertStatus(409);
+        $this->postJson("/api/v1/org/users/{$user->id}/setup-link", ['check' => 'in_person'], $etag($user))->assertStatus(409);
 
         // 28: eine geänderte E-Mail zählt wie ein neues Passwort
         $other = $this->person(Role::Editor);
         $this->travel(2)->minutes();   // das Anlegen des Kontos zählt nicht als Eingriff
-        $this->putJson("/api/v1/org/users/{$other->id}", ['name' => $other->name, 'email' => 'neu@schule.example', 'role' => 'editor'], $etag($other))->assertOk();
+        $this->putJson("/api/v1/org/users/{$other->id}", ['name' => $other->name, 'email' => 'neu@schule.example', 'role' => 'editor', 'check' => 'in_person'], $etag($other))->assertOk();
         $this->deleteJson("/api/v1/org/users/{$other->id}/two-factor", [], $etag($other))->assertStatus(409);
 
         // 29: herabstufen und dann zurücksetzen
         $this->putJson("/api/v1/org/users/{$second->id}", ['name' => $second->name, 'email' => $second->email, 'role' => 'reader'], $etag($second))->assertOk();
         $this->deleteJson("/api/v1/org/users/{$second->id}/two-factor", [], $etag($second))->assertStatus(409);
-        $this->postJson("/api/v1/org/users/{$second->id}/setup-link", [], $etag($second))->assertStatus(409);
+        $this->postJson("/api/v1/org/users/{$second->id}/setup-link", ['check' => 'in_person'], $etag($second))->assertStatus(409);
 
         // 30: nach Ablauf der Links gelöscht
         $this->assertGreaterThan(0, AccountRecovery::query()->count());
@@ -339,10 +339,10 @@ final class PasskeyTest extends TimeTestCase
         $this->signIn($second);
         $this->postJson('/api/v1/org/admin-requests/'.AdminRequest::query()->sole()->id.'/confirm')->assertOk();
         $this->signIn($promoted->refresh());
-        $this->postJson("/api/v1/org/users/{$user->id}/setup-link", [], $etag($user))->assertStatus(409)->assertJsonPath('code', 'second_person_required');
+        $this->postJson("/api/v1/org/users/{$user->id}/setup-link", ['check' => 'in_person'], $etag($user))->assertStatus(409)->assertJsonPath('code', 'second_person_required');
         $this->travel(25)->hours();
         $this->signIn($promoted->fresh());
-        $this->postJson("/api/v1/org/users/{$user->id}/setup-link", [], $etag($user))->assertOk();
+        $this->postJson("/api/v1/org/users/{$user->id}/setup-link", ['check' => 'in_person'], $etag($user))->assertOk();
     }
 
     /** Auflagen 20 und 33: Ein kurzer Wechsel der Rolle macht aus dem Passwort-Link keinen Passkey. */
@@ -357,7 +357,7 @@ final class PasskeyTest extends TimeTestCase
         $role = fn (string $role): TestResponse => $this->putJson("/api/v1/org/users/{$user->id}", ['name' => $user->name, 'email' => $user->email, 'role' => $role], $etag($user));
         foreach ([true, false] as $isLinkFirst) {
             $this->signIn($admin);
-            $steps = [fn () => $this->postJson("/api/v1/org/users/{$user->id}/setup-link", [], $etag($user))->assertOk(), fn () => $role('reader')->assertOk()];
+            $steps = [fn () => $this->postJson("/api/v1/org/users/{$user->id}/setup-link", ['check' => 'in_person'], $etag($user))->assertOk(), fn () => $role('reader')->assertOk()];
             foreach ($isLinkFirst ? $steps : array_reverse($steps) as $step) {
                 $step();
             }
@@ -383,15 +383,15 @@ final class PasskeyTest extends TimeTestCase
         [$first, $second] = [$this->person(Role::Admin), $this->person(Role::Admin)];
         $this->travel(2)->days();
         $this->signIn($first);
-        $link = (string) $this->postJson("/api/v1/org/users/{$user->id}/setup-link", [], $etag($user))->assertOk()->json('setup_link');
+        $link = (string) $this->postJson("/api/v1/org/users/{$user->id}/setup-link", ['check' => 'in_person'], $etag($user))->assertOk()->json('setup_link');
         $this->travel(71)->hours();
         $this->logout();
         $this->withHeaders(['Accept' => 'text/html'])->post($link, ['password' => 'Neues-Muster-Passwort-2027', 'password_confirmation' => 'Neues-Muster-Passwort-2027'])->assertRedirect('/anmelden');
         $this->withHeaders(['Accept' => 'application/json'])->travel(6)->days();
         $this->signIn($first);
-        $this->postJson("/api/v1/org/users/{$user->id}/two-factor-link", [], $etag($user))->assertStatus(409)->assertJsonPath('code', 'second_person_required');
+        $this->postJson("/api/v1/org/users/{$user->id}/two-factor-link", ['check' => 'in_person'], $etag($user))->assertStatus(409)->assertJsonPath('code', 'second_person_required');
         $this->signIn($second);
-        $this->postJson("/api/v1/org/users/{$user->id}/two-factor-link", [], $etag($user))->assertOk();
+        $this->postJson("/api/v1/org/users/{$user->id}/two-factor-link", ['check' => 'in_person'], $etag($user))->assertOk();
     }
 
     /** Sperren entwertet offene Links endgültig, auch wenn das Konto danach wieder offen ist. */
@@ -400,10 +400,10 @@ final class PasskeyTest extends TimeTestCase
         $etag = fn (User $of): array => ['If-Match' => sprintf('"%s.%d"', $of->id, $of->fresh()?->lock_version)];
         $user = $this->person();
         $this->signIn($this->person(Role::Admin));
-        $link = (string) $this->postJson("/api/v1/org/users/{$user->id}/setup-link", [], $etag($user))->assertOk()->json('setup_link');
+        $link = (string) $this->postJson("/api/v1/org/users/{$user->id}/setup-link", ['check' => 'in_person'], $etag($user))->assertOk()->json('setup_link');
         $this->travel(1)->minutes();
         foreach ([false, true] as $isActive) {
-            $this->putJson("/api/v1/org/users/{$user->id}/active", ['is_active' => $isActive], $etag($user))->assertOk();
+            $this->putJson("/api/v1/org/users/{$user->id}/active", ['is_active' => $isActive, 'check' => 'in_person'], $etag($user))->assertOk();
         }
         $this->withHeaders(['Accept' => 'text/html'])->get($link)->assertForbidden();
     }
@@ -423,6 +423,6 @@ final class PasskeyTest extends TimeTestCase
         $this->travel(2)->minutes();   // das Anlegen des Kontos zählt nicht als Eingriff
         $this->artisan('time:zweiten-faktor-zuruecksetzen', ['email' => $editor->email, '--force' => true])->assertSuccessful();
         $this->withHeaders(['Accept' => 'application/json'])->signIn($this->person(Role::Admin));
-        $this->postJson("/api/v1/org/users/{$editor->id}/setup-link", [], ['If-Match' => sprintf('"%s.%d"', $editor->id, $editor->fresh()?->lock_version)])->assertStatus(409);
+        $this->postJson("/api/v1/org/users/{$editor->id}/setup-link", ['check' => 'in_person'], ['If-Match' => sprintf('"%s.%d"', $editor->id, $editor->fresh()?->lock_version)])->assertStatus(409);
     }
 }

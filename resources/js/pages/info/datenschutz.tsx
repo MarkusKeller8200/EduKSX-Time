@@ -49,7 +49,10 @@ export default function Privacy({
                         Konto: Name, E-Mail, Rolle, Tag der letzten Anmeldung.
                         Das Passwort liegt nur als Prüfwert vor. Ändert sich
                         etwas an Ihrem Zugang, erhalten Sie eine Mail, wenn die
-                        Schule ihren Mailserver eingerichtet hat.
+                        Schule ihren Mailserver eingerichtet hat. Ändert die
+                        Administration Ihre E-Mail, bleibt die bisherige
+                        gespeichert, bis die neue bestätigt ist: Links gehen so
+                        lange dorthin.
                     </li>
                     <li>
                         Wenn Sie einen Passkey einrichten: Ihre Bezeichnung, der

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Auth\AddressChange;
 use App\Auth\SecondFactor;
 use App\Enums\Role;
 use App\Models\Concerns\TracksAuthor;
@@ -40,6 +41,9 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
  * @property CarbonImmutable|null $factor_link_required_at
  * @property CarbonImmutable|null $access_changed_at
  * @property CarbonImmutable|null $email_changed_at
+ * @property string|null $previous_email
+ * @property CarbonImmutable|null $email_unconfirmed_since
+ * @property string|null $email_changed_by_id
  * @property CarbonImmutable|null $role_changed_at
  * @property string|null $lock_reason
  * @property int $lock_version
@@ -75,6 +79,7 @@ class User extends Authenticatable
             'factor_link_required_at' => 'immutable_datetime',
             'access_changed_at' => 'immutable_datetime',
             'email_changed_at' => 'immutable_datetime',
+            'email_unconfirmed_since' => 'immutable_datetime',
             'role_changed_at' => 'immutable_datetime',
         ];
     }
@@ -99,6 +104,18 @@ class User extends Authenticatable
     public function supervisorAssignments(): HasMany
     {
         return $this->hasMany(SupervisorAssignment::class)->orderByDesc('valid_from');
+    }
+
+    /** Konto zur eingegebenen Adresse; die bisherige gilt, bis die neue bestätigt ist. */
+    public static function findByEmail(string $email): ?self
+    {
+        return self::query()->where('email', $email)->first() ?? self::query()->where('previous_email', $email)->first();
+    }
+
+    /** Adresse für Links, die ein Konto öffnen: die bisherige, bis die neue bestätigt ist ({@see AddressChange}). */
+    public function trustedEmail(): string
+    {
+        return $this->previous_email ?? $this->email;
     }
 
     public function isActive(): bool

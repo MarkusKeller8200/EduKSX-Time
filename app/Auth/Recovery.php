@@ -66,6 +66,12 @@ final class Recovery
         return self::recent($user)->where('recovery_kind', RecoveryKind::Password)->where('created_by_id', $by->id)->exists();
     }
 
+    /** Hat diese Person in den letzten 7 Tagen Passwort, E-Mail oder zweiten Faktor dieses Kontos zurückgesetzt? */
+    public static function hasTouched(User $user, User $by): bool
+    {
+        return self::recent($user)->whereIn('recovery_kind', [RecoveryKind::Password, RecoveryKind::SecondFactor])->where('created_by_id', $by->id)->exists();
+    }
+
     /**
      * Darf die Person ihren ersten zweiten Faktor freiwillig mit dem Passwort einrichten? Nicht, solange ein fremder
      * Passwort-Link oder eine fremde Änderung der E-Mail nachwirkt: Sonst übernähme eine einzelne Person der Administration

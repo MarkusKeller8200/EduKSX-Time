@@ -81,8 +81,8 @@ final class FactorResetTest extends TimeTestCase
         Mail::assertQueued(AccountManagementMail::class, fn (AccountManagementMail $mail): bool => $mail->hasTo($user->email) && ! str_contains($mail->render(), (string) $code));
 
         // weder das Passwort noch ein neuer Link daneben
-        $this->postJson("/api/v1/org/users/{$user->id}/two-factor-link", [], $this->etag($user))->assertStatus(409)->assertJsonPath('code', 'reset_again');
-        $this->postJson("/api/v1/org/users/{$user->id}/setup-link", [], $this->etag($user))->assertStatus(409);
+        $this->postJson("/api/v1/org/users/{$user->id}/two-factor-link", ['check' => 'in_person'], $this->etag($user))->assertStatus(409)->assertJsonPath('code', 'reset_again');
+        $this->postJson("/api/v1/org/users/{$user->id}/setup-link", ['check' => 'in_person'], $this->etag($user))->assertStatus(409);
         $this->withHeaders(['Accept' => 'text/html']);
         $this->login($user)->assertSessionHasErrors('email');
         $this->assertGuest();
@@ -127,10 +127,10 @@ final class FactorResetTest extends TimeTestCase
         // beide haben gehandelt: keine der zwei setzt auch das Passwort zurück
         foreach ([$first, $second] as $admin) {
             $this->signIn($admin);
-            $this->postJson("/api/v1/org/users/{$user->id}/setup-link", [], $this->etag($user))->assertStatus(409);
+            $this->postJson("/api/v1/org/users/{$user->id}/setup-link", ['check' => 'in_person'], $this->etag($user))->assertStatus(409);
         }
         $this->signIn($this->person(Role::Admin));
-        $this->postJson("/api/v1/org/users/{$user->id}/setup-link", [], $this->etag($user))->assertOk();
+        $this->postJson("/api/v1/org/users/{$user->id}/setup-link", ['check' => 'in_person'], $this->etag($user))->assertOk();
     }
 
     public function test_ablehnen_und_herabstufen(): void
@@ -164,7 +164,7 @@ final class FactorResetTest extends TimeTestCase
         $old = $user->email;
         $this->travel(2)->minutes();
         $this->signIn($this->person(Role::Admin));
-        $this->putJson("/api/v1/org/users/{$user->id}", ['name' => $user->name, 'email' => 'neu@schule.example', 'role' => 'reader'], $this->etag($user))->assertOk();
+        $this->putJson("/api/v1/org/users/{$user->id}", ['name' => $user->name, 'email' => 'neu@schule.example', 'role' => 'reader', 'check' => 'in_person'], $this->etag($user))->assertOk();
         Mail::assertQueued(AccountNotice::class, fn (AccountNotice $mail): bool => $mail->event === 'email_changed' && $mail->hasTo($old));
         $other = $this->person(Role::Admin);
         $this->signIn($other);
@@ -198,7 +198,7 @@ final class FactorResetTest extends TimeTestCase
         $user = User::factory()->role(Role::Editor)->create();
         $this->travel(2)->minutes();
         $this->signIn($this->person(Role::Admin));
-        $this->postJson("http://boese.example/api/v1/org/users/{$user->id}/two-factor-link", [], $this->etag($user) + ['X-Forwarded-Host' => 'boese.example'])->assertOk()->assertJsonPath('two_factor_link', null);
+        $this->postJson("http://boese.example/api/v1/org/users/{$user->id}/two-factor-link", ['check' => 'in_person'], $this->etag($user) + ['X-Forwarded-Host' => 'boese.example'])->assertOk()->assertJsonPath('two_factor_link', null);
         $mail = Mail::queued(AccountNotice::class, fn (AccountNotice $mail): bool => $mail->event === 'factor_link' && $mail->hasTo($user->email))->sole();
         $this->assertStringContainsString('Zweiten Faktor einrichten', (string) $mail->envelope()->subject);
         $this->assertStringNotContainsString('&amp;', $mail->render());
@@ -222,7 +222,7 @@ final class FactorResetTest extends TimeTestCase
         $this->signIn($admin);
         foreach ([$user, $fresh] as $account) {
             foreach ([false, true] as $isActive) {
-                $this->putJson("/api/v1/org/users/{$account->id}/active", ['is_active' => $isActive], $this->etag($account))->assertOk();
+                $this->putJson("/api/v1/org/users/{$account->id}/active", ['is_active' => $isActive, 'check' => 'in_person'], $this->etag($account))->assertOk();
             }
         }
         $this->app['auth']->forgetGuards();
@@ -260,7 +260,7 @@ final class FactorResetTest extends TimeTestCase
         $this->artisan('eduksx:zweiter-faktor', $command + ['--kuerzel' => 'cd', '--bestaetigen' => true])->expectsConfirmation('Alle Faktoren dieses Kontos löschen und seine Sitzungen beenden?', 'yes')->assertSuccessful();
         $this->assertNotNull($user->fresh()?->factor_link_required_at);
         $this->signIn($this->person(Role::Admin));
-        $this->postJson("/api/v1/org/users/{$user->id}/setup-link", [], $this->etag($user))->assertStatus(409);
+        $this->postJson("/api/v1/org/users/{$user->id}/setup-link", ['check' => 'in_person'], $this->etag($user))->assertStatus(409);
     }
 
     /** Eine heute begonnene Zuteilung hinterlässt beim Beenden keine Zeile; das Konto bleibt trotzdem 7 Tage geschützt. */

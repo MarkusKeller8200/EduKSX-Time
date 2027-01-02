@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Auth\AddressChange;
 use App\Auth\AdminRequests;
 use App\Auth\FactorResets;
 use App\Auth\PasskeyDuty;
@@ -16,6 +17,7 @@ use App\Models\User;
 use App\Support\MailDelivery;
 use App\Time\LocalTime;
 use Carbon\CarbonImmutable;
+use EduKSX\Core\Accounts\AccountManagement;
 use EduKSX\Core\Accounts\PasskeyExceptions;
 use EduKSX\Core\Accounts\RequestCheck;
 use EduKSX\Core\Auth\LocalLogin;
@@ -57,7 +59,12 @@ class UserController extends Controller
 
     public function update(Request $request, string $id): JsonResponse
     {
-        return DB::transaction(function () use ($request, $id): JsonResponse {
+        $email = User::query()->inOrganization()->findOrFail($id)->email;
+        if (self::email($request) !== $email) {
+            $this->assertRequestChecked($request, $id);
+        }
+
+        return DB::transaction(function () use ($request, $id, $email): JsonResponse {
             $user = $this->account($request, $id);
             $data = $this->validateUser($request, $user);
             if ($user->id === $this->me()->id && $data['role'] !== $user->role->value) {
@@ -68,6 +75,9 @@ class UserController extends Controller
                 $data['role'] = $user->role->value;   // erteilt erst die zweite Person
             }
             $isEmailChanged = $data['email'] !== $user->email;
+            if ($isEmailChanged && $email !== $user->email) {
+                throw new ProblemException(409, 'changed_meanwhile', 'Das Konto wurde gerade geändert. Bitte die Seite neu laden.');
+            }
             if ($isEmailChanged) {
                 $this->assertNotOpenAdministrator($user);
                 Recovery::assertAllowed($user, $this->me(), RecoveryKind::Password);
@@ -75,11 +85,16 @@ class UserController extends Controller
             $roleChanged = $data['role'] !== $user->role->value;
             $isAdminRevoked = $roleChanged && $user->role === Role::Admin;
             $previousEmail = $user->email;
-            $user->update([...$data, ...($roleChanged ? ['access_changed_at' => now(), 'role_changed_at' => now()] : []), ...($isEmailChanged ? ['email_changed_at' => now()] : [])]);
+            $isEmailRestored = $isEmailChanged && $data['email'] === $user->previous_email;
+            $user->update([...$data, ...($roleChanged ? ['access_changed_at' => now(), 'role_changed_at' => now()] : []), ...($isEmailChanged ? AddressChange::attributes($user, $data['email'], $this->me()) : [])]);
             if ($isEmailChanged) {
                 Recovery::record($user, RecoveryKind::Password, $this->me());
                 $this->log('account.email_changed', $user);
-                MailDelivery::notify($user, 'email_changed', address: $previousEmail);
+                MailDelivery::notify($user, match (true) {
+                    $isEmailRestored => 'email_restored',
+                    $user->previous_email !== null => 'email_changed',
+                    default => 'email_replaced',
+                }, address: $isEmailRestored ? $user->email : ($user->previous_email ?? $previousEmail));
             }
             if ($isAdminRevoked) {
                 Recovery::record($user, RecoveryKind::AdminRevoked, $this->me());
@@ -102,6 +117,9 @@ class UserController extends Controller
     public function setActive(Request $request, string $id): JsonResponse
     {
         $data = $request->validate(['is_active' => ['required', 'boolean']]);
+        if ($data['is_active']) {
+            $this->assertRequestChecked($request, $id);
+        }
 
         return DB::transaction(function () use ($request, $id, $data): JsonResponse {
             $user = $this->account($request, $id);
@@ -123,6 +141,8 @@ class UserController extends Controller
     /** Neuer Einrichtungslink, z. B. nach einem vergessenen Passwort. */
     public function setupLink(Request $request, string $id): JsonResponse
     {
+        $this->assertRequestChecked($request, $id);
+
         return DB::transaction(function () use ($request, $id): JsonResponse {
             $user = $this->account($request, $id);
             $this->assertNotOpenAdministrator($user);
@@ -141,6 +161,8 @@ class UserController extends Controller
      */
     public function twoFactorLink(Request $request, string $id): JsonResponse
     {
+        $this->assertRequestChecked($request, $id);
+
         return DB::transaction(function () use ($request, $id): JsonResponse {
             $user = $this->account($request, $id);
             if ($user->hasTwoFactor()) {
@@ -215,7 +237,7 @@ class UserController extends Controller
     /** Antrag ablehnen oder zurückziehen. */
     public function rejectReset(Request $request, FactorResets $resets, string $id): JsonResponse
     {
-        $resets->reject($request, $id);
+        $resets->reject($request, $id, $this->me());
 
         return $this->noContent();
     }
@@ -252,6 +274,19 @@ class UserController extends Controller
         }
     }
 
+    /** Neue E-Mail als andere Person der Administration bestätigen (Auflage 55); ab dann gehen Links dorthin. */
+    public function confirmEmail(Request $request, string $id): JsonResponse
+    {
+        $this->assertRequestChecked($request, $id);
+
+        return DB::transaction(function () use ($request, $id): JsonResponse {
+            $user = $this->account($request, $id);
+            AddressChange::confirmFor($user, $this->me());
+
+            return $this->json(Present::user($user), 200, $user);
+        });
+    }
+
     /** Rolle «Administration» als zweite Person erteilen (Auflage 32). */
     public function confirmAdmin(string $id): JsonResponse
     {
@@ -265,6 +300,24 @@ class UserController extends Controller
         AdminRequests::reject($id, $this->me());
 
         return $this->noContent();
+    }
+
+    /**
+     * Ab erhöhten Rechten gibt die handelnde Person an, wie sie die Anfrage geprüft hat (ZF11); der Core hält es fest. Ausserhalb der
+     * Transaktion, damit auch eine Abweisung im Protokoll bleibt. Das eigene Konto braucht keine Prüfung.
+     */
+    private function assertRequestChecked(Request $request, string $id): void
+    {
+        $check = $request->validate(['check' => ['nullable', Rule::enum(RequestCheck::class)]])['check'] ?? null;
+        $user = User::query()->inOrganization()->findOrFail($id);
+        if ($user->id !== $this->me()->id) {
+            app(AccountManagement::class)->requestChecked($request, $user->id, is_string($check) ? RequestCheck::from($check) : null);
+        }
+    }
+
+    private static function email(Request $request): string
+    {
+        return Str::lower(trim((string) $request->input('email')));
     }
 
     /** Ohne zweiten Faktor gehörte ein Konto der Administration dem, der das Passwort setzt; das umginge die zweite Person. */
@@ -302,12 +355,12 @@ class UserController extends Controller
     /** @return array{name: string, email: string, role: string} */
     private function validateUser(Request $request, ?User $user = null): array
     {
-        $request->merge(['email' => Str::lower(trim((string) $request->input('email')))]);
+        $request->merge(['email' => self::email($request)]);
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
-            'email' => ['required', 'string', 'email', 'max:254', Rule::unique('users', 'email')->ignore($user?->id)],
+            'email' => ['required', 'string', 'email', 'max:254', 'doesnt_end_with:@notfall.invalid', Rule::unique('users', 'email')->ignore($user?->id), Rule::unique('users', 'previous_email')->ignore($user?->id)],
             'role' => ['required', Rule::enum(Role::class)],
-        ]);
+        ], ['email.doesnt_end_with' => 'Diese Adresse ist den Notfallkonten vorbehalten.']);
 
         return ['name' => $data['name'], 'email' => $data['email'], 'role' => $data['role']];
     }
